@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.1.0dev - [YYYY-mm-dd]
+## v2.1.0 - [YYYY-mm-dd]
 
 ### `Added`
 
@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#624](https://github.com/nf-core/metatdenovo/pull/624) - Template updated to nf-core/tools 4.2.2 (@danilodileo)
+- [#624](https://github.com/nf-core/metatdenovo/pull/624) - Template updated to nf-core/tools 4.2.2 (@danilodileo, reviewed by @erikrikarddaniel)
 - [#616](https://github.com/nf-core/metatdenovo/pull/616) - All nf-core modules and subworkflows updated to their latest versions (@danilodileo, reviewed by @mashehu)
 - [#614](https://github.com/nf-core/metatdenovo/pull/614) - Template updated to nf-core/tools 4.2.1 and FastQC updated to 0.13.0 (@erikrikarddaniel, reviewed by @danilodileo)
 - [#609](https://github.com/nf-core/metatdenovo/pull/609) - The default `--kofamscan_batchsize` is 50 million residues, so a KofamScan batch finishes within the default time limit (@erikrikarddaniel, reviewed by @danilodileo)
@@ -22,9 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- [#623](https://github.com/nf-core/metatdenovo/pull/623) - BAM headers are trimmed for featureCounts from 512 MiB of idxstats instead of 1 GiB, because featureCounts already fails at about 40 million contigs, not 75 million (@erikrikarddaniel)
-- [#622](https://github.com/nf-core/metatdenovo/pull/622) - With `--save_bam`, `samtools/*.sorted.bam` is no longer replaced by the copy with a trimmed header that featureCounts reads, which did not match its `.bai` (@erikrikarddaniel)
-- [#621](https://github.com/nf-core/metatdenovo/pull/621) - EUKulele failures stop the pipeline with EUKulele's own error message, instead of an unrelated `gzip` error (@erikrikarddaniel)
+- [#623](https://github.com/nf-core/metatdenovo/pull/623) - BAM headers are trimmed for featureCounts from 512 MiB of idxstats instead of 1 GiB, because featureCounts already fails at about 40 million contigs, not 75 million (@erikrikarddaniel, reviewed by @FelixKrueger)
+- [#622](https://github.com/nf-core/metatdenovo/pull/622) - With `--save_bam`, `samtools/*.sorted.bam` is no longer replaced by the copy with a trimmed header that featureCounts reads, which did not match its `.bai` (@erikrikarddaniel, reviewed by @danilodileo)
+- [#621](https://github.com/nf-core/metatdenovo/pull/621) - EUKulele failures stop the pipeline with EUKulele's own error message, instead of an unrelated `gzip` error (@erikrikarddaniel, reviewed by @danilodileo)
 - [#617](https://github.com/nf-core/metatdenovo/pull/617) - Move the `diamondtax` subworkflow's two local format modules to `modules/local/format/diamond/tax/{ranklist,taxdump}`, matching the naming nf-core lint expects from their process names, clearing two `meta_include` warnings (@danilodileo, reviewed by @d4straub)
 - [#606](https://github.com/nf-core/metatdenovo/pull/606) - Launch the AWS tests with `seqeralabs/action-seqera-launch` and the v2 syntax parser, and stop uploading the debug log as an artifact (@erikrikarddaniel, reviewed by @piplus2)
 - [#603](https://github.com/nf-core/metatdenovo/pull/603) - KofamScan no longer fails at random with "Not in GZIP format" when some protein files are gzipped and others not (@erikrikarddaniel, reviewed by @danilodileo)
@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | fastqc       | 0.12.1           | 0.13.0      |
 | interproscan |                  | 5.59_91.0   |
 | samtools     | 1.24             | 1.25        |
+| nft-utils    | 1.2.0            | 1.2.1       |
+| nft-bam      |                  | 0.7.0       |
 
 ### `Deprecated`
 
