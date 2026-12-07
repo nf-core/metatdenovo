@@ -5,9 +5,9 @@ process INTERPROSCAN_DATABASE {
     conda "${moduleDir}/environment.yml"
     // storeDir can point at an s3:// path; Nextflow's AWS Batch executor stages that copy by
     // shelling out to `aws` inside the task's own container, which the plain wget image lacks.
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'oras://community.wave.seqera.io/library/wget_awscli:340260e7e9dd32f7':
-        'community.wave.seqera.io/library/wget_awscli:9510e6a6af2abe94' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bceb5c307eb199ae3eca0eecfd71a0a4a918ce90e6fd96ecc749603426337823/data'
+        : 'community.wave.seqera.io/library/wget_awscli_gzip_tar:1fad694ee6322b7d'}"
 
     input:
     path database_targz
@@ -20,11 +20,7 @@ process INTERPROSCAN_DATABASE {
 
     script:
     """
-    # The full upstream release tarball extracts to interproscan-<version>/{bin,data,lib,...} --
-    # the module supplies its own bin/lib via the container's conda install, so only the (large)
-    # data/ subdirectory is needed, staged directly as INTERPROSCAN's `data` input. The small
-    # test-only archive (nf-core/test-datasets, used by the vendored module's own tests) instead
-    # extracts data/ directly at the tarball's top level, with no version-named wrapper directory.
+    # Only data/ is needed. The release archive wraps it in interproscan-<version>/, the test archive does not.
     tar -zxf ${database_targz}
     if [ -d data ]; then
         mv data interproscan_db
