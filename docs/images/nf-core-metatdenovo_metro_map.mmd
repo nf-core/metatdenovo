@@ -29,6 +29,7 @@
 %%metro file: eggnog_out | TSV
 %%metro file: kofamscan_out | TSV
 %%metro file: dbcan_out | TSV
+%%metro file: interproscan_out | TSV
 %%metro file: hmmer_out | TSV
 %%metro file: eukulele_out | TSV
 %%metro file: diamond_out | TSV
@@ -46,6 +47,7 @@
 %%metro marker: eggnog | circle, #bdbdbd
 %%metro marker: kofamscan | circle, #bdbdbd
 %%metro marker: dbcan | circle, #bdbdbd
+%%metro marker: interproscan | circle, #bdbdbd
 %%metro marker: hmmer | circle, #bdbdbd
 %%metro marker: eukulele | circle, #bdbdbd
 %%metro marker: diamond | circle, #bdbdbd
@@ -111,6 +113,7 @@ graph LR
         eggnog[eggNOG-mapper]
         kofamscan[KofamScan]
         dbcan[dbCAN]
+        interproscan[InterProScan]
         hmmer[HMMER]
         eukulele[EUKulele]
         diamond[Diamond]
@@ -118,18 +121,21 @@ graph LR
         eggnog_out[ ]
         kofamscan_out[ ]
         dbcan_out[ ]
+        interproscan_out[ ]
         hmmer_out[ ]
         eukulele_out[ ]
         diamond_out[ ]
         _annot -->|consolidated| eggnog
         _annot -->|consolidated| kofamscan
         _annot -->|consolidated| dbcan
+        _annot -->|consolidated| interproscan
         _annot -->|consolidated| hmmer
         _annot -->|consolidated| eukulele
         _annot -->|consolidated| diamond
         eggnog -->|consolidated| eggnog_out
         kofamscan -->|consolidated| kofamscan_out
         dbcan -->|consolidated| dbcan_out
+        interproscan -->|consolidated| interproscan_out
         hmmer -->|consolidated| hmmer_out
         eukulele -->|consolidated| eukulele_out
         diamond -->|consolidated| diamond_out
