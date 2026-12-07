@@ -102,6 +102,10 @@
   > carbohydrate-active enzyme and substrate annotation. Nucleic Acids
   > Research, 51(W1):W115-W121, 2023. doi: 10.1093/nar/gkad328
 
+- [InterProScan](https://github.com/ebi-pf-team/interproscan)
+
+  > Jones P, Binns D, Chang HY, Fraser M, Li W, McAnulla C, McWilliam H, Maslen J, Mitchell A, Nuka G, Pesseat S, Quinn AF, Sangrador-Vegas A, Scheremetjew M, Yong SY, Lopez R, Hunter S. InterProScan 5: genome-scale protein function classification. Bioinformatics. 2014;30(9):1236-1240. doi: 10.1093/bioinformatics/btu031.
+
 - [HMMsearch](https://www.ebi.ac.uk/Tools/hmmer/search/hmmsearch)
 
   > Eddy SR. Accelerated Profile HMM Searches. PLoS Comput Biol. 2011;7(10):e1002195. doi: 10.1371/journal.pcbi.1002195.

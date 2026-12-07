@@ -57,7 +57,8 @@ On release, automated continuous integration tests run the pipeline on a full-si
     2. [`eggNOG-mapper`](https://github.com/eggnogdb/eggnog-mapper)
     3. [`KofamScan`](https://github.com/takaram/kofam_scan)
     4. [`dbCAN`](https://github.com/bcb-unl/run_dbcan) CAZyme annotation
-    5. [`HMMER`](https://www.ebi.ac.uk/Tools/hmmer/search/hmmsearch) search ORFs with a set of HMM profiles, and rank results
+    5. [`InterProScan`](https://github.com/ebi-pf-team/interproscan) protein domain and family annotation, Pfam and PANTHER by default
+    6. [`HMMER`](https://www.ebi.ac.uk/Tools/hmmer/search/hmmsearch) search ORFs with a set of HMM profiles, and rank results
 13. Taxonomic annotation:
     1. [`EUKulele`](https://github.com/AlexanderLabWHOI/EUKulele)
     2. [`Diamond`](https://github.com/bbuchfink/diamond)
