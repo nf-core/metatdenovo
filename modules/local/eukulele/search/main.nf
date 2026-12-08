@@ -22,9 +22,11 @@ process EUKULELE_SEARCH {
     def gunzip   = fasta =~ /\.gz$/ ? "gunzip -c ${fasta} > ./contigs/proteins.faa" : "mv ${fasta} contigs/proteins.faa"
     def database = dbname ? "--database ${dbname}" : ''
 
-    // BUSCO is not in the container, so without --no_busco every run exits 1.
+    // Without --no_busco every run exits 1.
     // EUKulele writes its errors only to ${prefix}/log/*.err, hence the tail on failure.
+    // On import, EUKulele reads the `free` column of `free -m` and retries forever if it is missing, as in a non-English locale.
     """
+    export LC_ALL=C
     mkdir contigs
     $gunzip
     EUKulele \\
@@ -54,7 +56,7 @@ process EUKULELE_SEARCH {
     mkdir -p ${prefix}/taxonomy_estimation ${prefix}/taxonomy_counts ${prefix}/mets_full/diamond
     gzip -c /dev/null > ${prefix}/taxonomy_estimation/empty.out.gz
     gzip -c /dev/null > ${prefix}/taxonomy_counts/empty.csv.gz
-    gzip -c /dev/null > ${prefix}/mets_full/diamond/empty
+    gzip -c /dev/null > ${prefix}/mets_full/diamond/empty.out.gz
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
