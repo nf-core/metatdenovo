@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#631](https://github.com/nf-core/metatdenovo/pull/631) - EUKulele no longer hangs forever under conda, where newer pandas broke it, or in a non-English locale (@erikrikarddaniel)
 - [#623](https://github.com/nf-core/metatdenovo/pull/623) - BAM headers are trimmed for featureCounts from 512 MiB of idxstats instead of 1 GiB, because featureCounts already fails at about 40 million contigs, not 75 million (@erikrikarddaniel, reviewed by @FelixKrueger)
 - [#622](https://github.com/nf-core/metatdenovo/pull/622) - With `--save_bam`, `samtools/*.sorted.bam` is no longer replaced by the copy with a trimmed header that featureCounts reads, which did not match its `.bai` (@erikrikarddaniel, reviewed by @danilodileo)
 - [#621](https://github.com/nf-core/metatdenovo/pull/621) - EUKulele failures stop the pipeline with EUKulele's own error message, instead of an unrelated `gzip` error (@erikrikarddaniel, reviewed by @danilodileo)

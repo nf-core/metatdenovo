@@ -7,7 +7,7 @@
                         {
                             "id": "test"
                         },
-                        "empty:md5,7029066c27ac6f5ef18d660d5741979a"
+                        "empty.out.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "taxonomy_counts": [
