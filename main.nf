@@ -12,7 +12,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     PARAMS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Types for the boolean and numeric params. Defaults stay in nextflow.config. Without a
+    Types for the boolean and some numeric params. Defaults stay in nextflow.config. Without a
     type, a value given on the command line stays a String, so `--skip_fastqc false` is truthy.
     `help` takes either a boolean or a string and cannot be typed.
 */
@@ -25,11 +25,20 @@ params {
     skip_eukulele:              Boolean
     skip_fastqc:                Boolean
     skip_kofamscan:             Boolean
+    skip_interproscan:          Boolean
     skip_protein_consolidation: Boolean
     skip_trimming:              Boolean
     bbnorm:                     Boolean
     featurecounts_fraction:     Boolean
+    save_trimmed:               Boolean
+    save_bbduk_fastq:           Boolean
     save_bbduk_removed_fastq:   Boolean
+    save_bbnorm_fastq:          Boolean
+    save_formatspades:          Boolean
+    save_bam:                   Boolean
+    save_samtools:              Boolean
+    save_idxstats:              Boolean
+    save_eukulele_alignments:   Boolean
     trim_nextseq:               Integer?
     min_contig_length:          Integer
     trim_bam_header_above:      Integer

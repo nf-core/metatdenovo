@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v2.1.0 - [YYYY-mm-dd]
 
+### `Breaking changes`
+
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
+
 ### `Added`
 
 - [#599](https://github.com/nf-core/metatdenovo/pull/599) - Reference database versions, or retrieval dates where a database has no version, are reported with the software versions, closes [#184](https://github.com/nf-core/metatdenovo/issues/184) (@danilodileo, reviewed by @erikrikarddaniel)
@@ -22,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#632](https://github.com/nf-core/metatdenovo/pull/632) - All boolean parameters are typed in `main.nf`, so `--skip_interproscan false` no longer skips InterProScan and `--save_bam false` no longer publishes BAMs; the manual InterProScan database recipe in the usage docs puts the data where the pipeline looks for it (@erikrikarddaniel)
 - [#631](https://github.com/nf-core/metatdenovo/pull/631) - EUKulele no longer hangs forever under conda, where newer pandas broke it, or in a non-English locale (@erikrikarddaniel)
 - [#623](https://github.com/nf-core/metatdenovo/pull/623) - BAM headers are trimmed for featureCounts from 512 MiB of idxstats instead of 1 GiB, because featureCounts already fails at about 40 million contigs, not 75 million (@erikrikarddaniel, reviewed by @FelixKrueger)
 - [#622](https://github.com/nf-core/metatdenovo/pull/622) - With `--save_bam`, `samtools/*.sorted.bam` is no longer replaced by the copy with a trimmed header that featureCounts reads, which did not match its `.bai` (@erikrikarddaniel, reviewed by @danilodileo)
@@ -29,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#617](https://github.com/nf-core/metatdenovo/pull/617) - Move the `diamondtax` subworkflow's two local format modules to `modules/local/format/diamond/tax/{ranklist,taxdump}`, matching the naming nf-core lint expects from their process names, clearing two `meta_include` warnings (@danilodileo, reviewed by @d4straub)
 - [#606](https://github.com/nf-core/metatdenovo/pull/606) - Launch the AWS tests with `seqeralabs/action-seqera-launch` and the v2 syntax parser, and stop uploading the debug log as an artifact (@erikrikarddaniel, reviewed by @piplus2)
 - [#603](https://github.com/nf-core/metatdenovo/pull/603) - KofamScan no longer fails at random with "Not in GZIP format" when some protein files are gzipped and others not (@erikrikarddaniel, reviewed by @danilodileo)
-- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Boolean and numeric parameters (including `--trim_nextseq`) are typed in `main.nf`, so a value given on the command line such as `--bbnorm false` or `--trim_nextseq 20` is accepted and a wrong one is rejected at launch, and a parameter the pipeline does not define is now an error instead of a warning. Requires Nextflow `!>=26.04.0`. Also drops 4 unused params (`clip_r1`, `clip_r2`, `three_prime_clip_r1`, `three_prime_clip_r2`) that have never been wired into any option (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Boolean and numeric parameters (including `--trim_nextseq`) are typed in `main.nf`, so a value given on the command line such as `--bbnorm false` or `--trim_nextseq 20` is accepted and a wrong one is rejected at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
 - [#594](https://github.com/nf-core/metatdenovo/pull/594) - dbCAN uses only the CPUs it was given, instead of every core on the machine (@erikrikarddaniel, reviewed by @piplus2)
 - [#588](https://github.com/nf-core/metatdenovo/pull/588) - A task that fails again after its last retry no longer kills other running tasks; they now finish first (@erikrikarddaniel, reviewed by @vagkaratzas)
 - [#587](https://github.com/nf-core/metatdenovo/pull/587) - Protein-cluster count summary uses far less memory on large assemblies (@erikrikarddaniel, reviewed by @d4straub)
@@ -37,15 +42,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
-| Tool         | Previous version | New version |
-| ------------ | ---------------- | ----------- |
-| fastqc       | 0.12.1           | 0.13.0      |
-| interproscan |                  | 5.59_91.0   |
-| samtools     | 1.24             | 1.25        |
-| nft-utils    | 1.2.0            | 1.2.1       |
-| nft-bam      |                  | 0.7.0       |
+| Tool                                                    | Previous version | New version |
+| ------------------------------------------------------- | ---------------- | ----------- |
+| fastqc                                                  | 0.12.1           | 0.13.0      |
+| interproscan                                            |                  | 5.59_91.0   |
+| samtools                                                | 1.24             | 1.25        |
+| nft-utils                                               | 1.2.0            | 1.2.1       |
+| nft-bam                                                 |                  | 0.7.0       |
+| r-base (`custom/collectstats`)                          | 4.3.1            | 4.5.3       |
+| r-dplyr (`custom/collectstats`)                         | 1.1.4            | 1.2.1       |
+| r-readr (`custom/collectstats`)                         | 2.1.5            | 2.2.0       |
+| r-stringr (`custom/collectstats`)                       | 1.5.2            | 1.6.0       |
+| gzip (`FORMAT_STRIPCDSPREFIX`, replaces its R packages) |                  | 1.11        |
+| busco (EUKulele, now pinned)                            |                  | 5.8.3       |
+| diamond (EUKulele, now pinned)                          |                  | 2.1.11      |
+| joblib (EUKulele, now pinned)                           |                  | 1.5.0       |
+| multiprocess (EUKulele, now pinned)                     |                  | 0.70.18     |
+| numpy (EUKulele, now pinned)                            |                  | 2.2.5       |
+| pandas (EUKulele, now pinned)                           |                  | 2.2.3       |
+| python (EUKulele, now pinned)                           |                  | 3.12.10     |
 
 ### `Deprecated`
+
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are removed; they were never wired into any option (@danilodileo)
 
 ## v2.0.0 - [2026-10-07]
 

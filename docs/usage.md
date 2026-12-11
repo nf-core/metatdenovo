@@ -566,13 +566,14 @@ run_dbcan database --db_dir dbcan --aws_s3 --no-cgc
 
 ##### InterProScan database
 
-Download and extract the release archive matching the pipeline's pinned InterProScan version (5.59-91.0), then point
-`--interproscan_dbpath` at the extracted `data/` directory:
+Download and extract the release archive matching the pipeline's pinned InterProScan version (5.59-91.0).
+Then move its `data/` directory to `interproscan_db/` inside the directory you give to `--interproscan_dbpath`, which is where the pipeline looks for it:
 
 ```bash
 wget https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.59-91.0/interproscan-5.59-91.0-64-bit.tar.gz
 tar -zxf interproscan-5.59-91.0-64-bit.tar.gz
-mv interproscan-5.59-91.0/data interproscan
+mkdir interproscan
+mv interproscan-5.59-91.0/data interproscan/interproscan_db
 ```
 
 ## Example pipeline command with some common features
