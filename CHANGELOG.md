@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.1.0 - [YYYY-mm-dd]
+## v2.1.0 - [2026-12-11]
 
 ### `Breaking changes`
 
@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
-- [#599](https://github.com/nf-core/metatdenovo/pull/599) - Reference database versions, or retrieval dates where a database has no version, are reported with the software versions, closes [#184](https://github.com/nf-core/metatdenovo/issues/184) (@danilodileo, reviewed by @erikrikarddaniel)
+- [#599](https://github.com/nf-core/metatdenovo/pull/599) - Reference database versions, or retrieval dates where a database has no version, are reported with the software versions: the release of the EggNOG and MetaEuk databases, and the source and date of the local copy of the KofamScan, dbCAN and user-supplied EUKulele databases. InterProScan's data version is its software version, and the Diamond taxonomy database is not reported. Closes [#184](https://github.com/nf-core/metatdenovo/issues/184) (@danilodileo, reviewed by @erikrikarddaniel)
 - [#597](https://github.com/nf-core/metatdenovo/pull/597) - Diamond taxonomy runs on batches of proteins, in parallel and resumable per batch (`--diamond_batchsize`); its raw output in `diamond_taxonomy/` is now one file per batch (@erikrikarddaniel, reviewed by @danilodileo)
 - [#589](https://github.com/nf-core/metatdenovo/pull/589) - KofamScan runs on batches of proteins, in parallel and resumable per batch (`--kofamscan_batchsize`); batching makes KofamScan's reported E-values depend on the batch size, so they are no longer comparable to earlier releases' or to a run using a different `--kofamscan_batchsize`, see [#591](https://github.com/nf-core/metatdenovo/issues/591) (@erikrikarddaniel, reviewed by @LouisLeNezet)
 - [#593](https://github.com/nf-core/metatdenovo/pull/593) - Add InterProScan annotation, Pfam and PANTHER by default (`--interproscan_applications`), batched with `--interproscan_batchsize` and skipped with `--skip_interproscan`, addresses [#413](https://github.com/nf-core/metatdenovo/issues/413) (@danilodileo, reviewed by @erikrikarddaniel)
@@ -46,7 +46,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | ------------------------------------------------------- | ---------------- | ----------- |
 | fastqc                                                  | 0.12.1           | 0.13.0      |
 | interproscan                                            |                  | 5.59_91.0   |
+| wget (`INTERPROSCAN_DATABASE`)                          |                  | 1.21.4      |
+| awscli (`INTERPROSCAN_DATABASE`)                        |                  | 2.36.42     |
+| tar (`INTERPROSCAN_DATABASE`)                           |                  | 1.35        |
+| gzip (`INTERPROSCAN_FORMAT`)                            |                  | 1.11        |
+| gawk (`INTERPROSCAN_FORMAT`)                            |                  | 5.3.0       |
+| r-base (`INTERPROSCAN_SUM`)                             |                  | 4.2.3       |
+| r-tidyverse (`INTERPROSCAN_SUM`)                        |                  | 2.0.0       |
+| r-dplyr (`INTERPROSCAN_SUM`)                            |                  | 1.1.2       |
+| r-purrr (`INTERPROSCAN_SUM`)                            |                  | 1.0.1       |
+| r-readr (`INTERPROSCAN_SUM`)                            |                  | 2.1.4       |
+| r-stringr (`INTERPROSCAN_SUM`)                          |                  | 1.5.0       |
+| r-tidyr (`INTERPROSCAN_SUM`)                            |                  | 1.3.0       |
+| r-dtplyr (`INTERPROSCAN_SUM`)                           |                  | 1.3.1       |
+| r-data.table (`INTERPROSCAN_SUM`)                       |                  | 1.14.8      |
 | samtools                                                | 1.24             | 1.25        |
+| htslib                                                  | 1.24             | 1.25        |
 | nft-utils                                               | 1.2.0            | 1.2.1       |
 | nft-bam                                                 |                  | 0.7.0       |
 | r-base (`custom/collectstats`)                          | 4.3.1            | 4.5.3       |
