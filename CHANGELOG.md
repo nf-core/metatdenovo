@@ -3,6 +3,84 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.1.0 - [2026-12-11]
+
+### `Breaking changes`
+
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
+
+### `Added`
+
+- [#599](https://github.com/nf-core/metatdenovo/pull/599) - Reference database versions, or retrieval dates where a database has no version, are reported with the software versions: the release of the EggNOG and MetaEuk databases, and the source and date of the local copy of the KofamScan, dbCAN and user-supplied EUKulele databases. InterProScan's data version is its software version, and the Diamond taxonomy database is not reported. Closes [#184](https://github.com/nf-core/metatdenovo/issues/184) (@danilodileo, reviewed by @erikrikarddaniel)
+- [#597](https://github.com/nf-core/metatdenovo/pull/597) - Diamond taxonomy runs on batches of proteins, in parallel and resumable per batch (`--diamond_batchsize`); its raw output in `diamond_taxonomy/` is now one file per batch (@erikrikarddaniel, reviewed by @danilodileo)
+- [#589](https://github.com/nf-core/metatdenovo/pull/589) - KofamScan runs on batches of proteins, in parallel and resumable per batch (`--kofamscan_batchsize`); batching makes KofamScan's reported E-values depend on the batch size, so they are no longer comparable to earlier releases' or to a run using a different `--kofamscan_batchsize`, see [#591](https://github.com/nf-core/metatdenovo/issues/591) (@erikrikarddaniel, reviewed by @LouisLeNezet)
+- [#593](https://github.com/nf-core/metatdenovo/pull/593) - Add InterProScan annotation, Pfam and PANTHER by default (`--interproscan_applications`), batched with `--interproscan_batchsize` and skipped with `--skip_interproscan`, addresses [#413](https://github.com/nf-core/metatdenovo/issues/413) (@danilodileo, reviewed by @erikrikarddaniel)
+
+### `Changed`
+
+- [#624](https://github.com/nf-core/metatdenovo/pull/624) - Template updated to nf-core/tools 4.2.2 (@danilodileo, reviewed by @erikrikarddaniel)
+- [#616](https://github.com/nf-core/metatdenovo/pull/616) - All nf-core modules and subworkflows updated to their latest versions (@danilodileo, reviewed by @mashehu)
+- [#614](https://github.com/nf-core/metatdenovo/pull/614) - Template updated to nf-core/tools 4.2.1 and FastQC updated to 0.13.0 (@erikrikarddaniel, reviewed by @danilodileo)
+- [#609](https://github.com/nf-core/metatdenovo/pull/609) - The default `--kofamscan_batchsize` is 50 million residues, so a KofamScan batch finishes within the default time limit (@erikrikarddaniel, reviewed by @danilodileo)
+- [#608](https://github.com/nf-core/metatdenovo/pull/608) - `--save_parquet` reads `NA` as missing, so missing values are NULL in the Parquet tables instead of the text `NA`, and an `NA` in a numeric column no longer fails or turns the column into text (@erikrikarddaniel, reviewed by @danilodileo)
+
+### `Fixed`
+
+- [#632](https://github.com/nf-core/metatdenovo/pull/632) - All boolean parameters are typed in `main.nf`, so `--skip_interproscan false` no longer skips InterProScan; the manual InterProScan database recipe in the usage docs puts the data where the pipeline looks for it (@erikrikarddaniel, reviewed by @FelixKrueger)
+- [#631](https://github.com/nf-core/metatdenovo/pull/631) - EUKulele no longer hangs forever under conda, where newer pandas broke it, or in a non-English locale (@erikrikarddaniel)
+- [#623](https://github.com/nf-core/metatdenovo/pull/623) - BAM headers are trimmed for featureCounts from 512 MiB of idxstats instead of 1 GiB, because featureCounts already fails at about 40 million contigs, not 75 million (@erikrikarddaniel, reviewed by @FelixKrueger)
+- [#622](https://github.com/nf-core/metatdenovo/pull/622) - With `--save_bam`, `samtools/*.sorted.bam` is no longer replaced by the copy with a trimmed header that featureCounts reads, which did not match its `.bai` (@erikrikarddaniel, reviewed by @danilodileo)
+- [#621](https://github.com/nf-core/metatdenovo/pull/621) - EUKulele failures stop the pipeline with EUKulele's own error message, instead of an unrelated `gzip` error (@erikrikarddaniel, reviewed by @danilodileo)
+- [#617](https://github.com/nf-core/metatdenovo/pull/617) - Move the `diamondtax` subworkflow's two local format modules to `modules/local/format/diamond/tax/{ranklist,taxdump}`, matching the naming nf-core lint expects from their process names, clearing two `meta_include` warnings (@danilodileo, reviewed by @d4straub)
+- [#606](https://github.com/nf-core/metatdenovo/pull/606) - Launch the AWS tests with `seqeralabs/action-seqera-launch` and the v2 syntax parser, and stop uploading the debug log as an artifact (@erikrikarddaniel, reviewed by @piplus2)
+- [#603](https://github.com/nf-core/metatdenovo/pull/603) - KofamScan no longer fails at random with "Not in GZIP format" when some protein files are gzipped and others not (@erikrikarddaniel, reviewed by @danilodileo)
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Boolean parameters and some numeric ones (including `--trim_nextseq`) are typed in `main.nf`, so a value given on the command line such as `--bbnorm false` or `--trim_nextseq 20` is accepted and a wrong one is rejected at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
+- [#594](https://github.com/nf-core/metatdenovo/pull/594) - dbCAN uses only the CPUs it was given, instead of every core on the machine (@erikrikarddaniel, reviewed by @piplus2)
+- [#588](https://github.com/nf-core/metatdenovo/pull/588) - A task that fails again after its last retry no longer kills other running tasks; they now finish first (@erikrikarddaniel, reviewed by @vagkaratzas)
+- [#587](https://github.com/nf-core/metatdenovo/pull/587) - Protein-cluster count summary uses far less memory on large assemblies (@erikrikarddaniel, reviewed by @d4straub)
+- [#581](https://github.com/nf-core/metatdenovo/pull/581) - Fix the step that tidies TransDecoder ORF names in count tables running out of memory on large runs (@erikrikarddaniel, reviewed by @nschan, @vagkaratzas)
+
+### `Dependencies`
+
+| Tool                                                    | Previous version | New version |
+| ------------------------------------------------------- | ---------------- | ----------- |
+| fastqc                                                  | 0.12.1           | 0.13.0      |
+| interproscan                                            |                  | 5.59_91.0   |
+| wget (`INTERPROSCAN_DATABASE`)                          |                  | 1.21.4      |
+| awscli (`INTERPROSCAN_DATABASE`)                        |                  | 2.36.42     |
+| tar (`INTERPROSCAN_DATABASE`)                           |                  | 1.35        |
+| gzip (`INTERPROSCAN_FORMAT`)                            |                  | 1.11        |
+| gawk (`INTERPROSCAN_FORMAT`)                            |                  | 5.3.0       |
+| r-base (`INTERPROSCAN_SUM`)                             |                  | 4.2.3       |
+| r-tidyverse (`INTERPROSCAN_SUM`)                        |                  | 2.0.0       |
+| r-dplyr (`INTERPROSCAN_SUM`)                            |                  | 1.1.2       |
+| r-purrr (`INTERPROSCAN_SUM`)                            |                  | 1.0.1       |
+| r-readr (`INTERPROSCAN_SUM`)                            |                  | 2.1.4       |
+| r-stringr (`INTERPROSCAN_SUM`)                          |                  | 1.5.0       |
+| r-tidyr (`INTERPROSCAN_SUM`)                            |                  | 1.3.0       |
+| r-dtplyr (`INTERPROSCAN_SUM`)                           |                  | 1.3.1       |
+| r-data.table (`INTERPROSCAN_SUM`)                       |                  | 1.14.8      |
+| samtools                                                | 1.24             | 1.25        |
+| htslib                                                  | 1.24             | 1.25        |
+| nft-utils                                               | 1.2.0            | 1.2.1       |
+| nft-bam                                                 |                  | 0.7.0       |
+| r-base (`custom/collectstats`)                          | 4.3.1            | 4.5.3       |
+| r-dplyr (`custom/collectstats`)                         | 1.1.4            | 1.2.1       |
+| r-readr (`custom/collectstats`)                         | 2.1.5            | 2.2.0       |
+| r-stringr (`custom/collectstats`)                       | 1.5.2            | 1.6.0       |
+| gzip (`FORMAT_STRIPCDSPREFIX`, replaces its R packages) |                  | 1.11        |
+| busco (EUKulele, now pinned)                            |                  | 5.8.3       |
+| diamond (EUKulele, now pinned)                          |                  | 2.1.11      |
+| joblib (EUKulele, now pinned)                           |                  | 1.5.0       |
+| multiprocess (EUKulele, now pinned)                     |                  | 0.70.18     |
+| numpy (EUKulele, now pinned)                            |                  | 2.2.5       |
+| pandas (EUKulele, now pinned)                           |                  | 2.2.3       |
+| python (EUKulele, now pinned)                           |                  | 3.12.10     |
+
+### `Deprecated`
+
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are removed; they were never wired into any option (@danilodileo)
+
 ## v2.0.0 - [2026-10-07]
 
 Better support for mixed communities and mixed data types.
