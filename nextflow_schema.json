@@ -546,7 +546,7 @@
                     "default": "interproscan",
                     "description": "Specify the InterProScan database path.",
                     "fa_icon": "far fa-file-code",
-                    "help_text": "InterProScan's (large) member-database data will be downloaded to this directory if it doesn't already exist there."
+                    "help_text": "InterProScan's (large) member-database data will be downloaded to `interproscan_db/` in this directory if it doesn't already exist there."
                 },
                 "interproscan_applications": {
                     "type": "string",
