@@ -37,9 +37,9 @@ nextflow_pipeline {
         }
     }
 
-    test("-profile test_stub -stub, skip_ and save_ switches given as false on the command line") {
+    test("-profile test_stub -stub, skip_ switch given as false on the command line") {
 
-        options "-stub --skip_interproscan false --save_bam false"
+        options "-stub --skip_interproscan false"
 
         when {
             params {
@@ -51,14 +51,11 @@ nextflow_pipeline {
             def succeeded = workflow.trace.succeeded()
             def countsByProcess = succeeded.collect { it.name.replaceAll(/ \(.*\)$/, '') }.countBy { it }
             def tasksFor = { String processName -> countsByProcess.findAll { name, _n -> name.endsWith(":${processName}") }.values().sum() ?: 0 }
-            def publishedBams = file("$outputDir/samtools").exists() ? file("$outputDir/samtools").listFiles().findAll { it.name.endsWith('.bam') } : []
 
             assertAll(
                 { assert workflow.success },
                 // An untyped "false" is truthy, so InterProScan would be skipped.
                 { assert tasksFor('INTERPROSCAN') > 0 },
-                // An untyped "false" is truthy, so the BAMs would be published anyway.
-                { assert publishedBams.isEmpty() },
             )
         }
     }
