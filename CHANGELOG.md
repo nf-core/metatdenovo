@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#NN](https://github.com/nf-core/metatdenovo/pull/NN) - eggNOG-mapper runs on batches of proteins, in parallel and resumable per batch (`--eggnog_batchsize`). The files in `eggnog/` are one set per batch. Closes [#576](https://github.com/nf-core/metatdenovo/issues/576) (@erikrikarddaniel)
 - [#639](https://github.com/nf-core/metatdenovo/pull/639) - The KofamScan, InterProScan and Diamond taxonomy output files, one per batch of proteins, are numbered with five digits instead of three, so that they sort correctly in runs with more than 999 batches (@erikrikarddaniel)
 - [#638](https://github.com/nf-core/metatdenovo/pull/638) - dbCAN runs on batches of proteins, in parallel and resumable per batch (`--dbcan_batchsize`). Closes [#575](https://github.com/nf-core/metatdenovo/issues/575) (@erikrikarddaniel)
 

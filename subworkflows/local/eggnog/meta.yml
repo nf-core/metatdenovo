@@ -28,11 +28,10 @@ input:
   - taxa_url:
       type: string
       description: URL of eggnog.taxa.tar.gz
+  - batchsize:
+      type: integer
+      description: Number of residues per batch of proteins eggNOG-mapper is run on
 output:
-  - hits:
-      type: file
-      description: eggNOG-mapper hits file
-      pattern: "*.emapper.hits.gz"
   - emappertsv:
       type: file
       description: eggNOG-mapper TSV output file
