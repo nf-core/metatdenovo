@@ -32,14 +32,15 @@ workflow DBCAN {
             .mix( ch_dbcan_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
             .map { meta, f -> [ meta, f, f.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_dbcan_split.empty.map { meta, f -> [ meta, f, 1 ] } )
-            .map { meta, f, n -> [ meta + [ id: String.format('%s.%03d', meta.id, n), parent: meta ], f ] },
+            .map { meta, f, n -> [ meta + [ id: String.format('%s.%03d', meta.id, n), batch: n, parent: meta ], f ] },
         RUNDBCAN_DATABASE.out.dbcan_db
     )
 
     // Sorted by batch number: input order is part of the downstream task hashes and the merged row order
     ch_dbcan_overview = RUNDBCAN_CAZYMEANNOTATION.out.cazyme_annotation
-        .map { meta, tsv -> [ meta.parent, tsv ] }
-        .groupTuple(sort: { a, b -> a.name <=> b.name })
+        .map { meta, tsv -> [ meta.parent, [ meta.batch, tsv ] ] }
+        .groupTuple()
+        .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
 
     DBCAN_FORMAT(ch_dbcan_overview)
 
