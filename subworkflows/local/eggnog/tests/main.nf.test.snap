@@ -1,0 +1,31 @@
+{
+    "one protein per batch - same annotation as one eggNOG-mapper run": {
+        "content": [
+            {
+                "emappertsv": [
+                    [
+                        {
+                            "caller": "prodigal",
+                            "id": "test"
+                        },
+                        "test.emapper.tsv.gz:md5,5d74fa5018dbcf4d9b17f92abed275a4"
+                    ]
+                ],
+                "sumtable": [
+                    [
+                        {
+                            "caller": "prodigal",
+                            "id": "test"
+                        },
+                        "test.eggnog_summary.tsv.gz:md5,49145964ce128a7c793a2732065a8969"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-12T13:01:01.500555662",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

@@ -312,13 +312,15 @@ Quantification of CDS features with `featureCounts` from the [subread](https://s
 
 [EggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) will perform an analysis to assign functions to the ORFs.
 
+The files in `eggnog/` are one set per batch of proteins, numbered `00001`, `00002`, ... (see `--eggnog_batchsize`).
+
 <details markdown="1">
 <summary>Output files</summary>
 
 - `eggnog/`
-  - `<assembly_name>.<orfcaller_name>.emapper.annotations.gz`: a file with the results from the annotation phase, see the [EggNOG-mapper documentation](https://github.com/eggnogdb/eggnog-mapper/wiki/).
-  - `<assembly_name>.<orfcaller_name>.emapper.hits.gz`: a file with the results from the search phase, from HMMER, Diamond or MMseqs2.
-  - `<assembly_name>.<orfcaller_name>.emapper.seed_orthologs.gz`: a file with the results from parsing the hits. Each row links a query with a seed ortholog. This file has the same format independently of which searcher was used, except that it can be in short format (4 fields), or full.
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.emapper.annotations.gz`: a file with the results from the annotation phase, see the [EggNOG-mapper documentation](https://github.com/eggnogdb/eggnog-mapper/wiki/).
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.emapper.hits.gz`: a file with the results from the search phase, from HMMER, Diamond or MMseqs2.
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.emapper.seed_orthologs.gz`: a file with the results from parsing the hits. Each row links a query with a seed ortholog. This file has the same format independently of which searcher was used, except that it can be in short format (4 fields), or full.
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.emapper.tsv.gz`: reformatted eggnog-mapper output
 

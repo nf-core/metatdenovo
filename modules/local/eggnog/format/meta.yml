@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "eggnog_format"
-description: Reformat EggNOG-mapper's raw annotations output into a cleaned-up summary-table-ready TSV
+description: Merge and reformat EggNOG-mapper's raw annotations output into a cleaned-up summary-table-ready TSV
 keywords:
   - eggnog
   - eggnog-mapper
@@ -21,7 +21,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - annotations:
         type: file
-        description: Gzipped raw EggNOG-mapper annotations output
+        description: Gzipped raw EggNOG-mapper annotations output, one file per batch of proteins, in batch order
         pattern: "*.emapper.annotations.gz"
 
 output:

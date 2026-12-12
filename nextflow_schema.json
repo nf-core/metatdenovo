@@ -462,6 +462,15 @@
                     "fa_icon": "far fa-file-code",
                     "help_text": "This parameter specifies the location of the EGGNOG database or where it will be created using the --create_eggnog_db parameter. The directory must exist."
                 },
+                "eggnog_batchsize": {
+                    "type": "integer",
+                    "description": "Number of amino acid residues per batch eggNOG-mapper is run on.",
+                    "default": 1000000000,
+                    "minimum": 1,
+                    "hidden": true,
+                    "help_text": "eggNOG-mapper runs on batches of the protein fasta so that large sets run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence residues only, not header lines. The annotation does not depend on the batch size.",
+                    "fa_icon": "fas fa-expand-alt"
+                },
                 "eggnog_db_url": {
                     "type": "string",
                     "default": "http://eggnog5.embl.de/download/emapperdb-5.0.2/eggnog.db.gz",
