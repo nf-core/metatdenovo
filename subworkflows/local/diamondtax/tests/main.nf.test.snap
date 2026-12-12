@@ -74,7 +74,7 @@
                             "id": "test"
                         },
                         [
-                            "test.001.gtdb-r220-test.tsv.gz:md5,0e55511a7381c61caea840b3a720d2c4"
+                            "test.00001.gtdb-r220-test.tsv.gz:md5,0e55511a7381c61caea840b3a720d2c4"
                         ]
                     ],
                     [
@@ -84,7 +84,7 @@
                             "id": "test"
                         },
                         [
-                            "test.001.ncbi-refseq-test.tsv.gz:md5,f8990c13506684d3a8c684d52161aeaf"
+                            "test.00001.ncbi-refseq-test.tsv.gz:md5,f8990c13506684d3a8c684d52161aeaf"
                         ]
                     ]
                 ]
@@ -171,11 +171,11 @@
                             "id": "test"
                         },
                         [
-                            "test.001.gtdb-r220-test.tsv.gz:md5,4f13bb33f8cab75764e844867ff5fcfc",
-                            "test.002.gtdb-r220-test.tsv.gz:md5,de91f1009e18722f9a287916690d9798",
-                            "test.003.gtdb-r220-test.tsv.gz:md5,2b0f56c06a18861229fdba6fe8fe40da",
-                            "test.004.gtdb-r220-test.tsv.gz:md5,89df99f97fd975ca0bbb1f3e0e8296f0",
-                            "test.005.gtdb-r220-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "test.00001.gtdb-r220-test.tsv.gz:md5,4f13bb33f8cab75764e844867ff5fcfc",
+                            "test.00002.gtdb-r220-test.tsv.gz:md5,de91f1009e18722f9a287916690d9798",
+                            "test.00003.gtdb-r220-test.tsv.gz:md5,2b0f56c06a18861229fdba6fe8fe40da",
+                            "test.00004.gtdb-r220-test.tsv.gz:md5,89df99f97fd975ca0bbb1f3e0e8296f0",
+                            "test.00005.gtdb-r220-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ],
                     [
@@ -185,11 +185,11 @@
                             "id": "test"
                         },
                         [
-                            "test.001.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.002.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.003.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.004.ncbi-refseq-test.tsv.gz:md5,bc2620b3808b75c194956670848ad23a",
-                            "test.005.ncbi-refseq-test.tsv.gz:md5,68a66c863067ba52c7d3133b7f914573"
+                            "test.00001.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.00002.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.00003.ncbi-refseq-test.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.00004.ncbi-refseq-test.tsv.gz:md5,bc2620b3808b75c194956670848ad23a",
+                            "test.00005.ncbi-refseq-test.tsv.gz:md5,68a66c863067ba52c7d3133b7f914573"
                         ]
                     ]
                 ]

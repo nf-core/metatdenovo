@@ -12,10 +12,10 @@
                             "id": "test"
                         },
                         [
-                            "test.001.kofamscan_output.tsv.gz:md5,7babbc11fdffbdd02d989ec506323e26",
-                            "test.002.kofamscan_output.tsv.gz:md5,0609eba8977a8cd44a811e8455d211d5",
-                            "test.003.kofamscan_output.tsv.gz:md5,37cd8e6845fbda8f922fc76b647a7bec",
-                            "test.004.kofamscan_output.tsv.gz:md5,4069effdb629790236e4679333be694e"
+                            "test.00001.kofamscan_output.tsv.gz:md5,7babbc11fdffbdd02d989ec506323e26",
+                            "test.00002.kofamscan_output.tsv.gz:md5,0609eba8977a8cd44a811e8455d211d5",
+                            "test.00003.kofamscan_output.tsv.gz:md5,37cd8e6845fbda8f922fc76b647a7bec",
+                            "test.00004.kofamscan_output.tsv.gz:md5,4069effdb629790236e4679333be694e"
                         ]
                     ]
                 ],
@@ -67,7 +67,7 @@
                             "id": "test"
                         },
                         [
-                            "test.001.kofamscan_output.tsv.gz:md5,60a50a76538fb6de84899ca60f483666"
+                            "test.00001.kofamscan_output.tsv.gz:md5,60a50a76538fb6de84899ca60f483666"
                         ]
                     ]
                 ],

@@ -31,7 +31,7 @@ Unless `--skip_protein_consolidation` is set, `MMSEQS_FASTA_CLUSTER` clusters th
 
 Prokka, MetaEuk, TransDecoder, KofamScan, dbCAN, InterProScan and Diamond taxonomy run on batches of their input.
 The `*_batchsize` parameters are in bytes or residues, not sequence counts.
-New batched processes number their batches with `%03d` so that files sort.
+New batched processes number their batches with `%05d` so that files sort, and merge them by batch number.
 Pair a batch with its other inputs by `.join()` on a key, never by channel order: tasks finish out of submission order.
 
 ### Local modules

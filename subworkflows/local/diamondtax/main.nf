@@ -33,7 +33,7 @@ workflow DIAMONDTAX {
         .mix( ch_proteins_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
         .map { meta, faa -> [ meta, faa, faa.baseName.tokenize('.').last() as Integer ] }
         .mix( ch_proteins_split.empty.map { meta, faa -> [ meta, faa, 1 ] } )
-        .map { meta, faa, n -> [ meta + [ id: String.format('%s.%03d', meta.id, n), batch: n, parent: meta ], faa ] }
+        .map { meta, faa, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], faa ] }
 
     // E-values depend on the database size, not the number of queries
     def ch_diamond_input = ch_batches.combine( dbs.map { db -> [ db[0], db[1] ] } )
