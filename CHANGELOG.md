@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#NN](https://github.com/nf-core/metatdenovo/pull/NN) - dbCAN runs on batches of proteins, in parallel and resumable per batch (`--dbcan_batchsize`). Closes [#575](https://github.com/nf-core/metatdenovo/issues/575) (@erikrikarddaniel)
+- [#638](https://github.com/nf-core/metatdenovo/pull/638) - dbCAN runs on batches of proteins, in parallel and resumable per batch (`--dbcan_batchsize`). Closes [#575](https://github.com/nf-core/metatdenovo/issues/575) (@erikrikarddaniel)
 
 ### `Fixed`
 
