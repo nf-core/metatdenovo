@@ -37,15 +37,16 @@ workflow KOFAMSCAN {
             .mix( ch_kofamscan_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
             .map { meta, faa -> [ meta, faa, faa.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_kofamscan_split.empty.map { meta, faa -> [ meta, faa, 1 ] } )
-            .map { meta, faa, n -> [ meta + [ id: String.format('%s.%03d', meta.id, n), parent: meta ], faa ] },
+            .map { meta, faa, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], faa ] },
         KOFAMSCAN_DOWNLOAD.out.koprofiles,
         KOFAMSCAN_DOWNLOAD.out.ko_list
     )
 
     // Sorted by batch number: input order is part of the downstream task hashes and the merged row order
     ch_kofamscan_tsv = KOFAMSCAN_SCAN.out.tsv
-        .map { meta, tsv -> [ meta.parent, tsv ] }
-        .groupTuple(sort: { a, b -> a.name <=> b.name })
+        .map { meta, tsv -> [ meta.parent, [ meta.batch, tsv ] ] }
+        .groupTuple()
+        .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
 
     KOFAMSCAN_FORMAT( ch_kofamscan_tsv )
 

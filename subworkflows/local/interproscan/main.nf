@@ -33,14 +33,15 @@ workflow INTERPROSCAN_ANNOTATION {
             .mix( ch_interproscan_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
             .map { meta, f -> [ meta, f, f.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_interproscan_split.empty.map { meta, f -> [ meta, f, 1 ] } )
-            .map { meta, f, n -> [ meta + [ id: String.format('%s.%03d', meta.id, n), parent: meta ], f ] },
+            .map { meta, f, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], f ] },
         INTERPROSCAN_DATABASE.out.db
     )
 
     // Sorted by batch number: input order is part of the downstream task hashes and the merged row order
     ch_interproscan_tsv = INTERPROSCAN.out.tsv
-        .map { meta, tsv -> [ meta.parent, tsv ] }
-        .groupTuple(sort: { a, b -> a.name <=> b.name })
+        .map { meta, tsv -> [ meta.parent, [ meta.batch, tsv ] ] }
+        .groupTuple()
+        .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
 
     INTERPROSCAN_FORMAT(ch_interproscan_tsv)
 

@@ -335,7 +335,7 @@ E-values are computed per batch, so they scale with the number of proteins in a 
 <summary>Output files</summary>
 
 - `kofamscan/`
-  - `<assembly_name>.<orfcaller_name>.<nnn>.kofamscan_output.tsv.gz`: kofamscan output, one file per batch of proteins, numbered `001`, `002`, ... (see `--kofamscan_batchsize`).
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.kofamscan_output.tsv.gz`: kofamscan output, one file per batch of proteins, numbered `00001`, `00002`, ... (see `--kofamscan_batchsize`).
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.kofamscan.tsv.gz`: reformatted kofamscan output
   - `<assembly_name>.<orfcaller_name>.kofamscan-uniq.tsv.gz`: reformatted kofamscan output subset to the best hit for each ORF
@@ -364,7 +364,7 @@ member databases (Pfam and PANTHER by default, configurable with `--interproscan
 <summary>Output files</summary>
 
 - `interproscan/`
-  - `<assembly_name>.<orfcaller_name>.<nnn>.{tsv,xml,gff3,json}`: raw InterProScan output in each of its supported formats, one set per batch of proteins, numbered `001`, `002`, ... (see `--interproscan_batchsize`).
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.{tsv,xml,gff3,json}`: raw InterProScan output in each of its supported formats, one set per batch of proteins, numbered `00001`, `00002`, ... (see `--interproscan_batchsize`).
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.interproscan.tsv.gz`: reformatted InterProScan output, with a header row added
 
@@ -398,7 +398,7 @@ A GTDB database is provided, and you can build your own, see the [usage document
 <summary>Output files</summary>
 
 - `diamond_taxonomy/`
-  - `<assembly_name>.<orfcaller_name>.<nnn>.<database>.tsv.gz`: Output directly from the Diamond aligner, one file per batch of proteins, numbered `001`, `002`, ... (see `--diamond_batchsize`)
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.<database>.tsv.gz`: Output directly from the Diamond aligner, one file per batch of proteins, numbered `00001`, `00002`, ... (see `--diamond_batchsize`)
   - `<assembly_name>.<orfcaller_name>.<database>.lineage.tsv.gz`: Output of all batches after `taxonkit lineage` added the full taxonomic lineage
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.<database>.diamond.taxonomy.tsv.gz`: Cleaned up output, including addition of a header row and, if a list of ranks was given, the taxonomy parsed into individual taxa
