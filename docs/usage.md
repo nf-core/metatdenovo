@@ -495,6 +495,10 @@ once, then reuse the data" advice above applies here too).
 Since the pipeline only runs dbCAN's protein-mode CAZyme annotation (not its gene-cluster/CGC analysis), the download skips the CGC-related
 database assets to save space and time.
 
+dbCAN runs on batches of proteins, by default 150 million amino acids each (`--dbcan_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
+A batch of the default size takes about 3 hours with the default 6 CPUs, within the default 8 hour time limit for `RUNDBCAN_CAZYMEANNOTATION`; raise the time limit too if you raise the batch size.
+The annotation does not depend on the batch size.
+
 A fourth option is [InterProScan](https://interproscan-docs.readthedocs.io) (Pfam, PANTHER, and other member-database domain/GO
 annotation), run by default and skippable with `--skip_interproscan`.
 Its (large) member-database data is downloaded automatically, with the path settable through `--interproscan_dbpath directory`

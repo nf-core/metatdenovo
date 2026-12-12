@@ -821,7 +821,7 @@ workflow METATDENOVO {
     // SUBWORKFLOW: run dbCAN CAZyme annotation on the ORF-called amino acid sequences
     //
     if( !skip_dbcan ) {
-        DBCAN( ch_protein, ch_fcs_for_summary )
+        DBCAN( ch_protein, ch_fcs_for_summary, params.dbcan_batchsize )
         ch_merge_tables   = ch_merge_tables.mix ( DBCAN.out.sumtable )
         ch_parquet_tables = ch_parquet_tables.mix( DBCAN.out.cazyme_annotation.map { _meta, tsv -> tsv } )
         // dbCAN has no release tag: record the date of the local copy.

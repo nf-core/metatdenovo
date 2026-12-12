@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "dbcan_format"
-description: Reformat dbCAN's CAZyme annotation overview table into a summary-table-ready TSV
+description: Merge and reformat dbCAN's CAZyme annotation overview tables into one summary-table-ready TSV
 keywords:
   - dbcan
   - cazyme
@@ -21,7 +21,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - overview:
         type: file
-        description: dbCAN CAZyme annotation overview table
+        description: dbCAN CAZyme annotation overview tables, one per batch of proteins
         pattern: "*_overview.tsv"
 
 output:

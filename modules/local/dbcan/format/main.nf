@@ -21,7 +21,7 @@ process DBCAN_FORMAT {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    sed 's/^Gene ID/orf/' ${overview} | gzip -c > ${prefix}.dbcan.tsv.gz
+    awk 'NR == 1 { sub(/^Gene ID/, "orf"); print } FNR > 1' ${overview} | gzip -c > ${prefix}.dbcan.tsv.gz
     """
 
     stub:
