@@ -1,5 +1,5 @@
 name: dbcan
-description: Runs dbCAN CAZyme annotation on called ORFs and summarizes the results
+description: Runs dbCAN CAZyme annotation on called ORFs in batches and summarizes the results
 keywords:
   - dbcan
   - cazyme
@@ -19,6 +19,9 @@ input:
       type: file
       description: Feature count files
       pattern: "*.counts.tsv.gz"
+  - batchsize:
+      type: integer
+      description: Residues per batch RUNDBCAN_CAZYMEANNOTATION is run on
 output:
   - cazyme_annotation:
       type: file

@@ -1,0 +1,31 @@
+{
+    "proteins in several batches - same annotation as one run_dbcan run": {
+        "content": [
+            {
+                "cazyme_annotation": [
+                    [
+                        {
+                            "caller": "prodigal",
+                            "id": "test"
+                        },
+                        "test.dbcan.tsv.gz:md5,330b1b6f1ba1c4599494c0855f22c3c2"
+                    ]
+                ],
+                "sumtable": [
+                    [
+                        {
+                            "caller": "prodigal",
+                            "id": "test"
+                        },
+                        "test.dbcan_summary.tsv.gz:md5,6580b709e901cdafa8e065916efdfcec"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-12T08:27:28.246184078",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

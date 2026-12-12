@@ -536,6 +536,15 @@
                     "fa_icon": "far fa-file-code",
                     "help_text": "The dbCAN CAZyme database will be downloaded to this directory if it doesn't already exist there."
                 },
+                "dbcan_batchsize": {
+                    "type": "integer",
+                    "description": "Number of amino acid residues per batch dbCAN is run on.",
+                    "default": 150000000,
+                    "minimum": 1,
+                    "hidden": true,
+                    "help_text": "dbCAN runs on batches of the protein fasta so that large sets run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence residues only, not header lines. The annotation does not depend on the batch size.",
+                    "fa_icon": "fas fa-expand-alt"
+                },
                 "skip_interproscan": {
                     "type": "boolean",
                     "description": "If enabled, skips InterProScan functional annotation.",
