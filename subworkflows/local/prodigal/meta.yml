@@ -1,5 +1,5 @@
 name: "prodigal"
-description: Runs Prodigal for ORF calling and formats the resulting GFF file
+description: Runs Prodigal on batches of contigs, concatenates the output and formats the resulting GFF file
 keywords:
   - prodigal
   - orf calling
@@ -7,17 +7,21 @@ keywords:
   - gff format
 components:
   - prodigal
+  - find/concatenate
   - format/prodigal/gff
 input:
   - fastafile:
       type: file
       description: Input FASTA file containing nucleotide sequences
-      pattern: "*.{fa,fasta,fna}"
+      pattern: "*.{fa,fasta,fna}.gz"
+  - batchsize:
+      type: integer
+      description: Number of base pairs per batch of contigs Prodigal is run on
 output:
   - faa:
       type: file
       description: Amino acid sequences of predicted genes in FASTA format
-      pattern: "*.faa"
+      pattern: "*.faa.gz"
   - gff:
       type: file
       description: Formatted GFF file containing gene predictions

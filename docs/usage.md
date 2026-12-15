@@ -132,6 +132,9 @@ This is suitable for prokaryotes, as is the Prokka alternative (`--orf_caller pr
 The latter uses Prodigal to identify ORFs, but also identifies other types of features.
 It also performs functional annotation of ORFs.
 
+Prodigal runs on batches of contigs, by default 1 billion base pairs each (`--prodigal_batchsize`), so a large assembly runs as parallel tasks and an interrupted run only repeats the unfinished batches.
+The batch size does not change which ORFs are called.
+
 For eukaryotic genes, we recommend users to use Transdecoder (`--orf_caller transdecoder`) to call ORFs.
 
 MetaEuk (`--orf_caller metaeuk`) is a second eukaryote-targeted alternative.

@@ -190,9 +190,13 @@ Basic ORF statistics (number of ORFs, total and mean amino acid length) are incl
   - `<assembly_name>.prodigal.fna.gz`: ORFs in nucleotide format fasta file
   - `<assembly_name>.prodigal.faa.gz`: ORFs in amino acids format fasta file
   - `<assembly_name>.prodigal.gff.gz`: ORFs in genome feature file format
-  - `<assembly_name>.prodigal_format.gff.gz`: ORFs in alternative genome feature file format
+  - `<assembly_name>.prodigal_format.gff.gz`: ORFs in genome feature file format, with the contig name in the `ID` of each ORF
 
 </details>
+
+Prodigal numbers the contigs from one in each batch (see `--prodigal_batchsize`), and uses that number in the `ID` of an ORF.
+When an assembly is larger than one batch, those `ID`s are therefore not unique in the files that come directly from Prodigal.
+Use `<assembly_name>.prodigal_format.gff.gz` if you need a GFF file with unique `ID`s.
 
 #### Prokka
 

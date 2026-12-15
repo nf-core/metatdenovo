@@ -1,7 +1,7 @@
 {
     "-profile test_diamond": {
         "content": [
-            68,
+            72,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -97,6 +97,11 @@
                     "pigz": 2.8
                 },
                 "PIGZ_PE_READS_REV": {
+                    "pigz": 2.8
+                },
+                "PRODIGAL_CAT": {
+                    "coreutils": 9.4,
+                    "find": "4.6.0",
                     "pigz": 2.8
                 },
                 "PRODIGAL_MODULE": {

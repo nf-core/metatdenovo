@@ -1,7 +1,7 @@
 {
     "-profile test_single": {
         "content": [
-            79,
+            83,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -73,6 +73,11 @@
                     "pigz": 2.8
                 },
                 "PIGZ_SE_READS": {
+                    "pigz": 2.8
+                },
+                "PRODIGAL_CAT": {
+                    "coreutils": 9.4,
+                    "find": "4.6.0",
                     "pigz": 2.8
                 },
                 "PRODIGAL_MODULE": {
