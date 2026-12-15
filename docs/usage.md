@@ -474,7 +474,8 @@ and `--kofam_dbpath dir` parameters respectively.
 It is practical to let the pipeline download the files on the first run, and then reuse the data by setting the parameters.
 
 eggNOG-mapper runs on batches of proteins, by default 1 billion amino acids each (`--eggnog_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
-A batch of the default size takes about 4 hours with the default 12 CPUs, within the default 16 hour time limit for `EGGNOGMAPPER`; raise the time limit too if you raise the batch size.
+In our tests, 1 billion amino acids took about 4 hours with the default 12 CPUs and the full eggNOG 5.0.2 database, well within the default 16 hour time limit for `EGGNOGMAPPER`.
+The time depends on your hardware and grows with the batch size, so raise the time limit too if you raise the batch size.
 Each task loads its own copy of the database, about 41 GB, so memory limits how many batches run side by side.
 The annotation does not depend on the batch size.
 
