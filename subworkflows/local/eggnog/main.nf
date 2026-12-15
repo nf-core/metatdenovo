@@ -9,11 +9,12 @@ include { EGGNOG_SUM      } from '../../../modules/local/eggnog/sum/main'
 
 workflow EGGNOG {
     take:
-    faa           // channel: [ val(meta), path(faa) ]
+    faa            // channel: [ val(meta), path(faa) ]
     feature_counts // channel: [ val(meta), path(fcs) ] -- meta.caller must match faa's
     db_url         // string: URL of eggnog.db.gz
     dmnd_url       // string: URL of eggnog_proteins.dmnd.gz
     taxa_url       // string: URL of eggnog.taxa.tar.gz
+    batchsize      // integer: residues per batch EGGNOGMAPPER is run on
 
     main:
 
@@ -32,9 +33,33 @@ workflow EGGNOG {
         // .combine() demotes to a one-item queue channel, which would cap EGGNOGMAPPER at one task.
         .first()
 
-    EGGNOGMAPPER(faa, ch_search_mode_db, ch_eggnog_data_dir)
+    // splitFasta cannot read a zero-byte gzip, which stub runs produce.
+    // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
+    ch_eggnog_split = faa
+        .branch { _meta, f ->
+            empty: f.size() == 0
+            gz:    f.name.endsWith('.gz')
+            plain: true
+        }
 
-    EGGNOG_FORMAT(EGGNOGMAPPER.out.annotations)
+    EGGNOGMAPPER(
+        ch_eggnog_split.gz
+            .splitFasta(size: batchsize, file: true, elem: 1)
+            .mix( ch_eggnog_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
+            .map { meta, f -> [ meta, f, f.baseName.tokenize('.').last() as Integer ] }
+            .mix( ch_eggnog_split.empty.map { meta, f -> [ meta, f, 1 ] } )
+            .map { meta, f, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], f ] },
+        ch_search_mode_db,
+        ch_eggnog_data_dir
+    )
+
+    // Sorted by batch number: input order is part of the downstream task hashes and the merged row order
+    ch_eggnog_annotations = EGGNOGMAPPER.out.annotations
+        .map { meta, tsv -> [ meta.parent, [ meta.batch, tsv ] ] }
+        .groupTuple()
+        .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
+
+    EGGNOG_FORMAT(ch_eggnog_annotations)
 
     ch_eggnog_sum_input = EGGNOG_FORMAT.out.emappertsv
         .map { meta, tsv -> [ meta.caller, meta, tsv ] }
@@ -44,7 +69,6 @@ workflow EGGNOG {
     EGGNOG_SUM(ch_eggnog_sum_input)
 
     emit:
-    hits       = EGGNOGMAPPER.out.hits
     emappertsv = EGGNOG_FORMAT.out.emappertsv
     sumtable   = EGGNOG_SUM.out.eggnog_summary
 }

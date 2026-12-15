@@ -1,0 +1,110 @@
+// Database: https://github.com/nf-core/test-datasets/tree/metatdenovo#eggnog-subworkflow-test-database
+def inputs = """
+    def seqs = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true)
+        .splitFasta(record: [seqString: true]).collect { r -> r.seqString }
+
+    // The database annotates only the first protein; the cut copies get their own scores.
+    // spike and orf3a have a hit but no annotation, nohit has no hit.
+    def proteins = [
+        full:    seqs[0],
+        spike:   seqs[2],
+        cut6000: seqs[0].take(6000),
+        nohit:   'MKW' * 60,
+        orf3a:   seqs[4],
+        cut5000: seqs[0].take(5000)
+    ]
+    def fasta = proteins.collect { id, s -> ">\${id}\\n\${s}\\n" }.join('')
+    def faa   = file("\${workDir}/test.faa.gz")
+    new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter { w -> w << fasta }
+
+    // S1 counts every protein once, S2 one annotated protein and one without hits
+    def counts = file("\${workDir}/test.counts.tsv.gz")
+    new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
+        w << 'orf\\tsample\\tcount\\n'
+        proteins.keySet().each { id -> w << "\${id}\\tS1\\t1\\n" }
+        w << 'cut5000\\tS2\\t5\\n'
+        w << 'nohit\\tS2\\t3\\n'
+    }
+
+    def meta = [ id: 'test', caller: 'prodigal' ]
+    input[0] = channel.of([ meta, faa ])
+    input[1] = channel.of([ meta, counts ])
+    input[2] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.db.gz'
+    input[3] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog_proteins.dmnd.gz'
+    input[4] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.taxa.tar.gz'
+    input[5] = params.batchsize
+"""
+
+// Annotation table, from the header down, of running emapper.py once on all proteins
+def expected_md5  = '5d74fa5018dbcf4d9b17f92abed275a4'
+def expected_sums = [ S1: '3', S2: '5' ]
+
+nextflow_workflow {
+
+    name "Test Subworkflow EGGNOG"
+    script "../main.nf"
+    workflow "EGGNOG"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "eggnog"
+
+    test("one protein per batch - same annotation as one eggNOG-mapper run") {
+
+        when {
+            params {
+                batchsize     = 100
+                eggnog_dbpath = "$outputDir/eggnog"
+            }
+            workflow {
+                inputs
+            }
+        }
+
+        then {
+            def lines = path(workflow.out.emappertsv[0][1]).linesGzip
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.succeeded().count { t -> t.name.contains('EGGNOGMAPPER') } == 6 },
+                // Header once, rows in input order, also when the batch in between has no hits
+                { assert lines.collect { l -> l.split('\t')[0] } == [ 'orf', 'full', 'cut6000', 'cut5000' ] },
+                { assert lines.drop(1).collect { l -> l.split('\t')[3] } == [ '14179.0', '11933.0', '9892.0' ] },
+                { assert (lines.join('\n') + '\n').md5() == expected_md5 },
+                { assert path(workflow.out.sumtable[0][1]).linesGzip.drop(1).collectEntries { l -> [ l.split('\t')[0], l.split('\t')[3] ] } == expected_sums },
+                { assert snapshot(
+                    sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'emappertsv', 'sumtable' ] }
+                ).match() }
+            )
+        }
+    }
+
+    // A splitFasta that has read a gzip file reads every later file as gzip
+    test("one batch each for a gzipped and a plain protein set - same annotation for both") {
+
+        when {
+            params {
+                batchsize     = 1000000000
+                eggnog_dbpath = "$outputDir/eggnog"
+            }
+            workflow {
+                inputs + """
+                    def plain = file("\${workDir}/test.plain.faa")
+                    plain.text = fasta
+                    def plain_meta = [ id: 'plain', caller: 'plain' ]
+                    input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])
+                    input[1] = channel.of([ meta, counts ], [ plain_meta, counts ])
+                """
+            }
+        }
+
+        then {
+            def md5 = { caller -> (path(workflow.out.emappertsv.find { m, _f -> m.caller == caller }[1]).linesGzip.join('\n') + '\n').md5() }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.succeeded().count { t -> t.name.contains('EGGNOGMAPPER') } == 2 },
+                { assert md5('prodigal') == expected_md5 },
+                { assert md5('plain') == expected_md5 }
+            )
+        }
+    }
+}

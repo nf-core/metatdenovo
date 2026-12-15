@@ -21,8 +21,8 @@ process EGGNOG_FORMAT {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    zgrep -v '^##' ${annotations} | \\
-        sed 's/^#// ; s/^query/orf/' | \\
+    zcat ${annotations} | \\
+        awk '/^#query/ && !header++ { sub(/^#query/, "orf"); print; next } !/^#/' | \\
         gzip -c > ${prefix}.emapper.tsv.gz
     """
 
