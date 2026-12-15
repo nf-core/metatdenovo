@@ -1,23 +1,31 @@
 name: "eukulele"
-description: Runs EUKulele for taxonomic classification of eukaryotic sequences and summarizes the results
+description: Sets up the EUKulele database, runs EUKulele on batches of proteins and summarizes the results
 keywords:
   - eukulele
   - taxonomy
   - eukaryotes
   - classification
 components:
+  - eukulele/setup
   - eukulele/search
   - format/eukulele/tax
   - sumtaxonomy
 input:
-  - eukulele:
-      type: tuple
-      description: Channel containing metadata, protein FASTA, database name, and database directory
-      pattern: "[ val(meta), path(fasta), val(database), path(directory) ]"
+  - proteins:
+      type: file
+      description: Protein FASTA files; meta.caller names the ORF source
+      pattern: "[ val(meta), path(faa) ]"
+  - database:
+      type: directory
+      description: Database name, empty for a user-provided database, and database directory
+      pattern: "[ val(name), path(directory) ]"
   - feature_counts:
       type: file
       description: Feature count files
       pattern: "*.counts.tsv.gz"
+  - batchsize:
+      type: integer
+      description: Number of residues per batch EUKulele is run on
 output:
   - taxonomy_summary:
       type: file
@@ -25,16 +33,12 @@ output:
       pattern: "*.taxonomy_summary.tsv.gz"
   - taxonomy_estimation:
       type: file
-      description: EUKulele taxonomy estimation output
+      description: EUKulele taxonomy estimation output, one file per batch
       pattern: "*/taxonomy_estimation/*.out.gz"
-  - taxonomy_counts:
-      type: file
-      description: EUKulele taxonomy counts output
-      pattern: "*/taxonomy_counts/*.csv.gz"
   - diamond:
       type: directory
-      description: DIAMOND alignment results
-      pattern: "*/mets_full/diamond/*"
+      description: DIAMOND alignment results, one file per batch
+      pattern: "*/{mets,mags}_full/diamond/*"
   - versions:
       type: file
       description: File containing software versions

@@ -81,6 +81,9 @@
                 "EUKULELE_SEARCH": {
                     "eukulele": "2.1.2"
                 },
+                "EUKULELE_SETUP": {
+                    "eukulele": "2.1.2"
+                },
                 "FAA_CAT": {
                     "coreutils": 9.4,
                     "find": "4.6.0",

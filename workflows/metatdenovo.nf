@@ -875,11 +875,7 @@ workflow METATDENOVO {
             ch_eukulele_db = channel.fromPath(params.eukulele_dbpath, checkIfExists: true)
                 .map { path -> [ [], path ] }
         }
-        def ch_eukulele = ch_protein
-            .map { meta, protein -> [ [ id: meta.id, caller: meta.caller ], protein ] }
-            .combine( ch_eukulele_db )
-            .map { meta, fasta, database, directory -> [ [ id: "${meta.id}.${database}", caller: meta.caller ], fasta, database, directory ] }
-        EUKULELE(ch_eukulele, ch_fcs_for_summary)
+        EUKULELE( ch_protein, ch_eukulele_db, ch_fcs_for_summary, params.eukulele_batchsize )
 
         ch_merge_tables   = ch_merge_tables.mix(EUKULELE.out.taxonomy_summary)
         ch_parquet_tables = ch_parquet_tables.mix( EUKULELE.out.tax.map { _meta, tsv -> tsv } )

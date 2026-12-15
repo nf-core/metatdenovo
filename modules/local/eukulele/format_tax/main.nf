@@ -8,7 +8,7 @@ process FORMAT_EUKULELE_TAX {
         'biocontainers/mulled-v2-b2ec1fea5791d428eebb8c8ea7409c350d31dada:a447f6b7a6afde38352b24c30ae9cd6e39df95c4-1' }"
 
     input:
-    tuple val(meta), path(taxtable)
+    tuple val(meta), path(taxtables, stageAs: "?/*")
 
     output:
     tuple val(meta), path("*.taxonomy_classification.tsv.gz"), emit: tax
@@ -19,6 +19,7 @@ process FORMAT_EUKULELE_TAX {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def tables = [ taxtables ].flatten().collect { table -> "'${table}'" }.join(', ')
 
     """
     #!/usr/bin/env Rscript
@@ -27,7 +28,8 @@ process FORMAT_EUKULELE_TAX {
     library(dplyr)
     library(tidyr)
 
-    read_tsv("${taxtable}") %>%
+    # Typed, as a guess from the first rows can be wrong for the rest
+    read_tsv(c(${tables}), col_types = cols(.default = col_character(), max_score = col_double())) %>%
         select(-1) %>%
         rename(orf = transcript_name) %>%
         group_by(orf) %>%

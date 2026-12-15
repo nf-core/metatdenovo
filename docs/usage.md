@@ -308,6 +308,12 @@ You can also provide your own database, see the [EUKulele documentation](https:/
 Databases are automatically downloaded by the workflow, but if you already have them available you can use the `--eukulele_dbpath path/to/db` pointing
 to the root directory of the EUKulele databases.
 (The default for this parameter is `eukulele`.)
+The pipeline also builds EUKulele's Diamond database there, if it is missing.
+
+EUKulele runs on batches of proteins, by default 500 million amino acids each (`--eukulele_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
+In our tests, 500 million amino acids took about 2 hours with 12 CPUs and the GTDB database, well within the default 16 hour time limit for `EUKULELE_SEARCH`.
+The time depends on your hardware and grows with the batch size, so raise the time limit too if you raise the batch size.
+The taxonomy does not depend on the batch size.
 
 > Please, check the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#) for more information about the databases.
 

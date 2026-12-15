@@ -9,10 +9,10 @@ input:
   - meta:
       type: map
       description: Groovy Map containing sample information
-  - taxtable:
+  - taxtables:
       type: file
-      description: EUKulele taxonomy classification table
-      pattern: "*.tsv"
+      description: EUKulele taxonomy estimation tables, one per batch of proteins, in the order they should be merged
+      pattern: "*.out.gz"
 output:
   - meta:
       type: map

@@ -26,13 +26,14 @@ nextflow_pipeline {
                 { assert tasksFor('EGGNOGMAPPER') == 4 },
                 { assert tasksFor('KOFAMSCAN_SCAN') == 4 },
                 { assert tasksFor('RUNDBCAN_CAZYMEANNOTATION') == 4 },
+                { assert tasksFor('EUKULELE_SETUP') == 1 },
                 { assert tasksFor('EUKULELE_SEARCH') == 4 },
                 { assert tasksFor('INTERPROSCAN') == 4 },
                 { assert tasksFor('HMMER_HMMSEARCH') == 16 }, // 4 protein sets * 4 hmmfiles
                 { assert tasksFor('DIAMOND_TAXONOMY') == 4 }, // 4 protein sets * 1 db, one batch each
                 { assert tasksFor('FORMAT_DIAMOND_TAX_TAXDUMP') == 4 },
                 { assert tasksFor('DUCKDB_TABLE2PARQUET') == 46 }, // one per summary_tables/ tsv
-                { assert succeeded.size() == 266 },
+                { assert succeeded.size() == 267 },
                 { assert snapshot(
                     VersionsYaml.maskRetrievedDate(removeNextflowVersion("$outputDir/pipeline_info/nf_core_metatdenovo_software_mqc_versions.yml"))
                 ).match() }

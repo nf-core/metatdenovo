@@ -1,0 +1,41 @@
+name: "eukulele_setup"
+description: Downloads an EUKulele database and builds its Diamond index, both only if missing, inside the database directory
+keywords:
+  - eukulele
+  - taxonomy
+  - database
+  - download
+tools:
+  - "eukulele":
+      description: "Easy taxonomic annotation for eukaryotic microbes."
+      homepage: "https://github.com/AlexanderLabWHOI/EUKulele"
+      documentation: "https://eukulele.readthedocs.io"
+      tool_dev_url: "https://github.com/AlexanderLabWHOI/EUKulele"
+      licence: ["MIT"]
+input:
+  - - dbname:
+        type: string
+        description: Name of a database EUKulele can download, or empty for a user-provided database
+    - eukdb:
+        type: directory
+        description: Directory the database is in, or is downloaded to
+output:
+  ready:
+    - "true":
+        type: boolean
+        description: Emitted when the database is ready to use
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+topics:
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+authors:
+  - "@erikrikarddaniel"
+maintainers:
+  - "@erikrikarddaniel"

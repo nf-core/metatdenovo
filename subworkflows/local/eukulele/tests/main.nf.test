@@ -1,0 +1,140 @@
+def inputs = """
+    def rng  = new Random(1)
+    def aa   = 'ACDEFGHIKLMNPQRSTVWY'
+    def seqs = [ 'a', 'b', 'c', 'nohit' ].collectEntries { id -> [ id, (1..300).collect { aa[rng.nextInt(20)] }.join('') ] }
+
+    // No Diamond index, as in a newly made user-provided database.
+    // Two species of genus G0 have protein a, so its taxonomy stops at the genus.
+    def db = file("\${workDir}/eukdb")
+    db.mkdirs()
+    db.resolve('reference.pep.fa').text = ">r0\\n\${seqs.a}\\n>r1\\n\${seqs.a}\\n>r2\\n\${seqs.b}\\n>r3\\n\${seqs.c}\\n"
+    db.resolve('prot-map.json').text    = '{"r0": "S0", "r1": "S1", "r2": "S2", "r3": "S3"}'
+    db.resolve('tax-table.txt').text    = [
+        '\\tDomain\\tSupergroup\\tDivision\\tClass\\tOrder\\tFamily\\tGenus\\tSpecies\\tSource_ID',
+        '0\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_x\\tS0',
+        '1\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_y\\tS1',
+        '2\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO2\\tF2\\tG2\\tG2_x\\tS2',
+        '3\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO3\\tF3\\tG3\\tG3_x\\tS3'
+    ].join('\\n') + '\\n'
+
+    // 60% identity: EUKulele assigns an order from 50%, a family from 65%
+    def c60 = seqs.c.toList().withIndex().collect { r, i -> i % 30 < 18 ? r : aa[(aa.indexOf(r) + 1) % 20] }.join('')
+
+    def fasta = ">a\\n\${seqs.a}\\n>nohit\\n\${seqs.nohit}\\n>b\\n\${seqs.b}\\n>c60\\n\${c60}\\n"
+    def faa   = file("\${workDir}/test.faa.gz")
+    new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter { w -> w << fasta }
+
+    def counts = file("\${workDir}/test.counts.tsv")
+    counts.text = 'orf\\tsample\\tcount\\na\\tS1\\t1\\nnohit\\tS1\\t10\\nb\\tS1\\t100\\nc60\\tS1\\t1000\\nnohit\\tS2\\t10\\nb\\tS2\\t5\\n'
+
+    def meta = [ id: 'test', caller: 'prodigal' ]
+    input[0] = channel.of([ meta, faa ])
+    input[1] = channel.of([ [], db ])
+    input[2] = channel.of([ meta, counts ])
+    input[3] = params.batchsize
+"""
+
+// From running EUKulele once on all proteins
+def expected_header = 'orf classification_level domain phylum class order family genus species classification max_score ambiguous'
+def expected_tax    = [
+    'a genus Eukaryota SAR Ochrophyta Bacillariophyta O0 F0 G0 G0 666 1',
+    'b species Eukaryota SAR Ochrophyta Bacillariophyta O2 F2 G2 G2_x 641 0',
+    'c60 order Eukaryota SAR Ochrophyta Bacillariophyta O3 NA NA O3 352 0'
+]
+def expected_sums   = [ S1: '1101', S2: '5' ]
+
+// The database column lists equally good sources in an order that differs between runs
+def table = { f -> path(f).linesGzip.collect { l -> l.split('\t').toList().dropRight(1).join(' ') } }
+def sums  = { f -> path(f).linesGzip.drop(1).collectEntries { l -> [ l.split('\t')[0], l.split('\t').last() ] } }
+
+nextflow_workflow {
+
+    name "Test Subworkflow EUKULELE"
+    script "../main.nf"
+    workflow "EUKULELE"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "eukulele"
+
+    test("user-provided database, one protein per batch - same taxonomy as one EUKulele run") {
+
+        when {
+            params {
+                batchsize = 100
+            }
+            workflow {
+                inputs
+            }
+        }
+
+        then {
+            def tasks = { String name -> workflow.trace.succeeded().count { t -> t.name.contains(name) } }
+            assertAll(
+                { assert workflow.success },
+                { assert tasks('EUKULELE_SETUP') == 1 },
+                { assert tasks('EUKULELE_SEARCH') == 4 },
+                // Batches that build the index side by side would overwrite each other's
+                { assert workflow.out.diamond.every { _m, f -> path(f).parent.parent.parent.parent.resolve('.command.log').text.contains('Diamond database file already created') } },
+                // Rows in input order, also when a batch in between has no hits
+                { assert table(workflow.out.tax[0][1]) == [ expected_header ] + expected_tax },
+                { assert sums(workflow.out.taxonomy_summary[0][1]) == expected_sums },
+                { assert workflow.out.tax[0][0].id == 'test.userdb' },
+                { assert workflow.out.taxonomy_estimation.collect { m, _f, _db -> m.id }.sort() == (1..4).collect { n -> "test.userdb.0000${n}".toString() } }
+            )
+        }
+    }
+
+    // A splitFasta that has read a gzip file reads every later file as gzip
+    test("one batch each for a gzipped and a plain protein set - same taxonomy for both") {
+
+        when {
+            params {
+                batchsize = 1000000000
+            }
+            workflow {
+                inputs + """
+                    def plain = file("\${workDir}/test.plain.faa")
+                    plain.text = fasta
+                    def plain_meta = [ id: 'plain', caller: 'plain' ]
+                    input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])
+                    input[2] = channel.of([ meta, counts ], [ plain_meta, counts ])
+                """
+            }
+        }
+
+        then {
+            def tax = { caller -> table(workflow.out.tax.find { m, _f -> m.caller == caller }[1]) }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.succeeded().count { t -> t.name.contains('EUKULELE_SEARCH') } == 2 },
+                { assert tax('prodigal') == [ expected_header ] + expected_tax },
+                { assert tax('plain') == [ expected_header ] + expected_tax }
+            )
+        }
+    }
+
+    test("protein set without hits - empty taxonomy table") {
+
+        when {
+            params {
+                batchsize = 1000000000
+            }
+            workflow {
+                inputs + """
+                    faa = file("\${workDir}/nohit.faa")
+                    faa.text = ">nohit\\n\${seqs.nohit}\\n"
+                    input[0] = channel.of([ meta, faa ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert table(workflow.out.tax[0][1]) == [ expected_header ] },
+                { assert sums(workflow.out.taxonomy_summary[0][1]) == [:] }
+            )
+        }
+    }
+}

@@ -382,12 +382,15 @@ member databases (Pfam and PANTHER by default, configurable with `--interproscan
 A number of databases are supported: MMETSP, PhyloDB and GTDB.
 GTDB currently only works as a user provided database, i.e. data must be downloaded before running nf-core/metatdenovo.
 
+The directories in `eukulele/` are one per batch of proteins, numbered `00001`, `00002`, ... (see `--eukulele_batchsize`).
+With a user-provided database, `<database>` is `userdb`.
+EUKulele's own tables of counts per rank are not part of the output, since [EUKulele mixes up the ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70).
+
 <details markdown="1">
 <summary>Output files</summary>
 
-- `eukulele/<assembly_name>.<orfcaller_name>.<database>_<database>/`
-  - `mets_full/diamond/proteins.diamond.out.gz`: EUKulele's raw Diamond alignments, only written with `--save_eukulele_alignments`
-  - `taxonomy_counts/*.csv.gz`: counts for different ranks, see [EUKulele documentation](https://eukulele.readthedocs.io)
+- `eukulele/<assembly_name>.<orfcaller_name>.<database>.<nnnnn>/`
+  - `mets_full/diamond/proteins.diamond.out.gz`: EUKulele's raw Diamond alignments, only written with `--save_eukulele_alignments` (`mags_full` with `--eukulele_method mags`)
   - `taxonomy_estimation/proteins-estimated-taxonomy.out.gz`: EUKulele taxonomy assignment
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.<database>.eukulele.taxonomy.tsv.gz`: reformatted EUKulele output
