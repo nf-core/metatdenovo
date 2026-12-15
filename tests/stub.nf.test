@@ -23,16 +23,16 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.success },
                 // One task per protein set (prokka, transdecoder, consolidated) for each annotation tool.
-                { assert tasksFor('EGGNOGMAPPER') == 3 },
-                { assert tasksFor('KOFAMSCAN_SCAN') == 3 },
-                { assert tasksFor('RUNDBCAN_CAZYMEANNOTATION') == 3 },
-                { assert tasksFor('EUKULELE_SEARCH') == 3 },
-                { assert tasksFor('INTERPROSCAN') == 3 },
-                { assert tasksFor('HMMER_HMMSEARCH') == 12 }, // 3 protein sets * 4 hmmfiles
-                { assert tasksFor('DIAMOND_TAXONOMY') == 3 }, // 3 protein sets * 1 db, one batch each
-                { assert tasksFor('FORMAT_DIAMOND_TAX_TAXDUMP') == 3 },
-                { assert tasksFor('DUCKDB_TABLE2PARQUET') == 35 }, // one per summary_tables/ tsv
-                { assert succeeded.size() == 211 },
+                { assert tasksFor('EGGNOGMAPPER') == 4 },
+                { assert tasksFor('KOFAMSCAN_SCAN') == 4 },
+                { assert tasksFor('RUNDBCAN_CAZYMEANNOTATION') == 4 },
+                { assert tasksFor('EUKULELE_SEARCH') == 4 },
+                { assert tasksFor('INTERPROSCAN') == 4 },
+                { assert tasksFor('HMMER_HMMSEARCH') == 16 }, // 4 protein sets * 4 hmmfiles
+                { assert tasksFor('DIAMOND_TAXONOMY') == 4 }, // 4 protein sets * 1 db, one batch each
+                { assert tasksFor('FORMAT_DIAMOND_TAX_TAXDUMP') == 4 },
+                { assert tasksFor('DUCKDB_TABLE2PARQUET') == 46 }, // one per summary_tables/ tsv
+                { assert succeeded.size() == 266 },
                 { assert snapshot(
                     VersionsYaml.maskRetrievedDate(removeNextflowVersion("$outputDir/pipeline_info/nf_core_metatdenovo_software_mqc_versions.yml"))
                 ).match() }

@@ -1,0 +1,102 @@
+// Twelve contigs cut from a Bacteroides fragilis genome. k141_0 is much longer than the others, so in
+// one-contig batches it finishes late, and k141_5 is too short to hold a gene.
+def inputs = """
+    def genome = file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz', checkIfExists: true)
+        .splitFasta(record: [seqString: true])[0].seqString
+
+    def fasta = (0..11).collect { i ->
+        def length = i == 0 ? 60000 : i == 5 ? 60 : 2000 + 500 * i
+        ">k141_\${i} flag=1 multi=2.0000 len=\${length}\\n\${genome.substring(i * 100000, i * 100000 + length)}\\n"
+    }.join('')
+
+    // Users name their assembly file: the batch number must be found without a fasta extension and next to other numbers
+    def contigs = file("\${workDir}/\${params.contigs_name}")
+    new java.util.zip.GZIPOutputStream(contigs.newOutputStream()).withWriter { w -> w << fasta }
+
+    input[0] = channel.of([ [ id: 'test.prodigal', caller: 'prodigal' ], contigs ])
+    input[1] = params.batchsize
+"""
+
+// From running Prodigal once on all twelve contigs. Prodigal numbers the contigs in "ID=<contig number>_<gene number>"
+// from one in each run, so that number is left out of the sequence headers; the formatted gff has the contig name instead.
+def expected_gff_md5 = 'b5a3fd028fa62625660afd3f6317d824'
+def expected_faa_md5 = '78347199b70b823240a55bcd1078c104'
+def expected_fna_md5 = '22c51df6093c97c495cb5450a289ea15'
+def expected_txt_md5 = '2d0d62066e2d0a6f6e44a367d2dbfb8c'
+
+def md5          = { lines -> (lines.join('\n') + '\n').md5() }
+def genes        = { gff -> path(gff).linesGzip.findAll { l -> ! l.startsWith('#') } }
+def sequences    = { fasta -> path(fasta).linesGzip.collect { l -> l.replaceFirst(/ID=\d+_/, 'ID=') } }
+def starts       = { txt -> path(txt).linesGzip.findAll { l -> l ==~ /\d.*/ } }
+
+nextflow_workflow {
+
+    name "Test Subworkflow PRODIGAL"
+    script "../main.nf"
+    workflow "PRODIGAL"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "prodigal"
+
+    test("one contig per batch - same genes as one Prodigal run") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                batchsize    = 1
+                contigs_name = 'contigs_v2.gz'
+            }
+            workflow {
+                inputs
+            }
+        }
+
+        then {
+            def ids = genes(workflow.out.gff[0][1]).collect { l -> (l =~ /\tID=([^;]+)/)[0][1] }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.succeeded().count { t -> t.name.contains('PRODIGAL_MODULE') } == 12 },
+                { assert workflow.out.gff.size() == 1 && workflow.out.faa.size() == 1 },
+                { assert workflow.out.faa[0][0] == [ id: 'test.prodigal', caller: 'prodigal' ] },
+                { assert workflow.out.gff[0][0] == [ id: 'test.prodigal', caller: 'prodigal' ] },
+                // Contigs in input order, k141_5 without genes
+                { assert ids.collect { id -> id.replaceFirst(/_\d+$/, '') }.unique() == [ 0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 ].collect { i -> "k141_${i}".toString() } },
+                { assert ids.size() == 101 && ids.toSet().size() == 101 },
+                { assert sequences(workflow.out.faa[0][1]).findAll { l -> l.startsWith('>') }.collect { l -> l.drop(1).tokenize(' ')[0] } == ids },
+                { assert md5(genes(workflow.out.gff[0][1])) == expected_gff_md5 },
+                { assert md5(sequences(workflow.out.faa[0][1])) == expected_faa_md5 },
+                { assert file("$outputDir/prodigal").list().sort() == [
+                    'test.prodigal.faa.gz', 'test.prodigal.fna.gz', 'test.prodigal.gff.gz', 'test.prodigal_all.txt.gz', 'test.prodigal_format.gff.gz'
+                ] },
+                { assert md5(sequences("$outputDir/prodigal/test.prodigal.fna.gz")) == expected_fna_md5 },
+                { assert md5(starts("$outputDir/prodigal/test.prodigal_all.txt.gz")) == expected_txt_md5 }
+            )
+        }
+    }
+
+    test("all contigs in one batch - same genes as one Prodigal run") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                batchsize    = 1000000000
+                contigs_name = 'megahit_assembly.v2.fa.gz'
+            }
+            workflow {
+                inputs
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.succeeded().count { t -> t.name.contains('PRODIGAL_MODULE') } == 1 },
+                { assert md5(genes(workflow.out.gff[0][1])) == expected_gff_md5 },
+                { assert md5(sequences(workflow.out.faa[0][1])) == expected_faa_md5 },
+                { assert md5(sequences("$outputDir/prodigal/test.prodigal.fna.gz")) == expected_fna_md5 },
+                { assert md5(starts("$outputDir/prodigal/test.prodigal_all.txt.gz")) == expected_txt_md5 }
+            )
+        }
+    }
+}

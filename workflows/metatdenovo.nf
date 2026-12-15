@@ -467,18 +467,22 @@ workflow METATDENOVO {
     }
 
     //
-    // MODULE: Run PRODIGAL on assembly output.
+    // SUBWORKFLOW: Run PRODIGAL on batches of the assembly
     //
     if ( 'prodigal' in orf_callers ) {
-        PRODIGAL( ch_assembly_contigs.map { _meta, contigs -> [ [id: "${assembly_name}.prodigal", caller: 'prodigal'], contigs  ] } )
+        PRODIGAL(
+            ch_assembly_contigs.map { _meta, contigs -> [ [id: "${assembly_name}.prodigal", caller: 'prodigal'], contigs  ] },
+            params.prodigal_batchsize
+        )
         ch_protein      = ch_protein.mix(PRODIGAL.out.faa)
         ch_gff_gz       = ch_gff_gz.mix(PRODIGAL.out.gff)
         // No MultiQC module for Prodigal, so write custom content
         ch_multiqc_files = ch_multiqc_files.mix(
             PRODIGAL.out.faa.collectFile { meta, faa ->
                 def n_orfs   = 0
-                def total_aa = 0
-                def reader   = faa.name.endsWith('.gz') ?
+                def total_aa = 0L
+                // FIND_CONCATENATE's stub writes a zero-byte .gz, which GZIPInputStream cannot open
+                def reader   = faa.name.endsWith('.gz') && faa.size() > 0 ?
                     new java.util.zip.GZIPInputStream(faa.newInputStream()).newReader() :
                     faa.newReader()
                 reader.eachLine { line ->
@@ -515,7 +519,7 @@ workflow METATDENOVO {
         ch_multiqc_files = ch_multiqc_files.mix(
             TRANSDECODER.out.pep.collectFile { meta, pep ->
                 def n_orfs   = 0
-                def total_aa = 0
+                def total_aa = 0L
                 def reader   = pep.name.endsWith('.gz') ?
                     new java.util.zip.GZIPInputStream(pep.newInputStream()).newReader() :
                     pep.newReader()
@@ -558,7 +562,7 @@ workflow METATDENOVO {
         ch_multiqc_files = ch_multiqc_files.mix(
             METAEUK.out.faa.collectFile { meta, faa ->
                 def n_orfs   = 0
-                def total_aa = 0
+                def total_aa = 0L
                 def reader   = faa.name.endsWith('.gz') ?
                     new java.util.zip.GZIPInputStream(faa.newInputStream()).newReader() :
                     faa.newReader()

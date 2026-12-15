@@ -385,6 +385,15 @@
                     "description": "Specify a training file for prodigal. By default prodigal will learn from the input sequences",
                     "fa_icon": "fas fa-phone-volume"
                 },
+                "prodigal_batchsize": {
+                    "type": "integer",
+                    "description": "Number of base pairs per batch Prodigal is run on.",
+                    "default": 1000000000,
+                    "minimum": 1,
+                    "hidden": true,
+                    "help_text": "Prodigal runs on batches of the assembly so that large assemblies run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence characters only, not header lines. The genes called do not depend on the batch size.",
+                    "fa_icon": "fas fa-expand-alt"
+                },
                 "prokka_batchsize": {
                     "type": ["integer", "string"],
                     "description": "Size of individual files annotated by Prokka in one batch.",

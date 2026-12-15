@@ -125,6 +125,9 @@
                 "FORMAT_LOCUSFAA": {
                     "gzip": 1.11
                 },
+                "FORMAT_PRODIGAL_GFF": {
+                    "gzip": 1.11
+                },
                 "FORMAT_STRIPCDSPREFIX": {
                     "gzip": 1.11
                 },
@@ -202,6 +205,14 @@
                 },
                 "PIGZ_TRANSDECODER_PEP": {
                     "pigz": 2.8
+                },
+                "PRODIGAL_CAT": {
+                    "coreutils": 9.4,
+                    "find": "4.6.0",
+                    "pigz": 2.8
+                },
+                "PRODIGAL_MODULE": {
+                    "prodigal": "2.6.3"
                 },
                 "PROKKA": {
                     "prokka": "1.15.6"
@@ -294,7 +305,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-02T16:59:17.650813",
+        "timestamp": "2026-12-15T16:16:27.454276012",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
