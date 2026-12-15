@@ -664,6 +664,7 @@
                     "default": "mets",
                     "description": "Specify which method to use for EUKulele. the alternatives are: mets (metatranscriptomics) or  mags (Metagenome Assembled Genomes). default: mets",
                     "enum": ["mets", "mags"],
+                    "help_text": "With `mags`, EUKulele stops with an error if a protein matches two domains, e.g. bacteria and eukaryotes, equally well. The pipeline's output tables are the same with both methods.",
                     "fa_icon": "fas fa-bezier-curve"
                 },
                 "eukulele_db": {
@@ -686,7 +687,7 @@
                     "default": 500000000,
                     "minimum": 1,
                     "hidden": true,
-                    "help_text": "EUKulele runs on batches of the protein fasta so that large sets run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence residues only, not header lines. The taxonomy does not depend on the batch size.",
+                    "help_text": "EUKulele runs on batches of the protein fasta so that large sets run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence residues only, not header lines. The batch size has practically no effect on the taxonomy.",
                     "fa_icon": "fas fa-expand-alt"
                 },
                 "save_eukulele_alignments": {

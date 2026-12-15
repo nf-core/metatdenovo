@@ -172,6 +172,11 @@ workflow METATDENOVO {
         }
     }
 
+    // Without a name and a database, EUKulele downloads one nobody asked for
+    if ( ! skip_eukulele && ! params.eukulele_db && ! [ 'reference.pep.fa', 'reference.pep.fa.gz' ].any { f -> file(params.eukulele_dbpath).resolve(f).exists() } ) {
+        error "EUKulele needs a database: choose one with `--eukulele_db`, or point `--eukulele_dbpath` to the directory of your own, with a `reference.pep.fa` file. Use `--skip_eukulele` to run without EUKulele."
+    }
+
     // Read synchronously so name collisions can `error` before any task runs. User ORF names act as
     // caller names downstream, so must not clash with callers, each other or reserved names.
     def user_orf_names = ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +

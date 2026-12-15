@@ -10,11 +10,11 @@ def inputs = """
     db.resolve('reference.pep.fa').text = ">r0\\n\${seqs.a}\\n>r1\\n\${seqs.a}\\n>r2\\n\${seqs.b}\\n>r3\\n\${seqs.c}\\n"
     db.resolve('prot-map.json').text    = '{"r0": "S0", "r1": "S1", "r2": "S2", "r3": "S3"}'
     db.resolve('tax-table.txt').text    = [
-        '\\tDomain\\tSupergroup\\tDivision\\tClass\\tOrder\\tFamily\\tGenus\\tSpecies\\tSource_ID',
-        '0\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_x\\tS0',
-        '1\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_y\\tS1',
-        '2\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO2\\tF2\\tG2\\tG2_x\\tS2',
-        '3\\tEukaryota\\tSAR\\tOchrophyta\\tBacillariophyta\\tO3\\tF3\\tG3\\tG3_x\\tS3'
+        '\\tDomain\\tDivision\\tClass\\tOrder\\tFamily\\tGenus\\tSpecies\\tSource_ID',
+        '0\\tEukaryota\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_x\\tS0',
+        '1\\tEukaryota\\tOchrophyta\\tBacillariophyta\\tO0\\tF0\\tG0\\tG0_y\\tS1',
+        '2\\tEukaryota\\tOchrophyta\\tBacillariophyta\\tO2\\tF2\\tG2\\tG2_x\\tS2',
+        '3\\tEukaryota\\tOchrophyta\\tBacillariophyta\\tO3\\tF3\\tG3\\tG3_x\\tS3'
     ].join('\\n') + '\\n'
 
     // 60% identity: EUKulele assigns an order from 50%, a family from 65%
@@ -37,9 +37,9 @@ def inputs = """
 // From running EUKulele once on all proteins
 def expected_header = 'orf classification_level domain phylum class order family genus species classification max_score ambiguous'
 def expected_tax    = [
-    'a genus Eukaryota SAR Ochrophyta Bacillariophyta O0 F0 G0 G0 666 1',
-    'b species Eukaryota SAR Ochrophyta Bacillariophyta O2 F2 G2 G2_x 641 0',
-    'c60 order Eukaryota SAR Ochrophyta Bacillariophyta O3 NA NA O3 352 0'
+    'a genus Eukaryota Ochrophyta Bacillariophyta O0 F0 G0 NA G0 666 1',
+    'b species Eukaryota Ochrophyta Bacillariophyta O2 F2 G2 G2_x G2_x 641 0',
+    'c60 order Eukaryota Ochrophyta Bacillariophyta O3 NA NA NA O3 352 0'
 ]
 def expected_sums   = [ S1: '1101', S2: '5' ]
 
@@ -69,13 +69,16 @@ nextflow_workflow {
         }
 
         then {
-            def tasks = { String name -> workflow.trace.succeeded().count { t -> t.name.contains(name) } }
+            def tasks    = { String name -> workflow.trace.succeeded().count { t -> t.name.contains(name) } }
+            def workdirs = workflow.out.diamond.collect { _m, f -> path(f).parent.parent.parent.parent }
             assertAll(
                 { assert workflow.success },
                 { assert tasks('EUKULELE_SETUP') == 1 },
                 { assert tasks('EUKULELE_SEARCH') == 4 },
                 // Batches that build the index side by side would overwrite each other's
-                { assert workflow.out.diamond.every { _m, f -> path(f).parent.parent.parent.parent.resolve('.command.log').text.contains('Diamond database file already created') } },
+                { assert workdirs.every { d -> d.resolve('.command.log').text.contains('Diamond database file already created') } },
+                // Batch files with the default name can be shared with, and truncated by, another splitFasta
+                { assert workdirs.every { d -> d.resolve('.command.sh').text.contains('mv eukulele.') } },
                 // Rows in input order, also when a batch in between has no hits
                 { assert table(workflow.out.tax[0][1]) == [ expected_header ] + expected_tax },
                 { assert sums(workflow.out.taxonomy_summary[0][1]) == expected_sums },
@@ -94,7 +97,7 @@ nextflow_workflow {
             }
             workflow {
                 inputs + """
-                    def plain = file("\${workDir}/test.plain.faa")
+                    def plain = file("\${workDir}/proteins")
                     plain.text = fasta
                     def plain_meta = [ id: 'plain', caller: 'plain' ]
                     input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])

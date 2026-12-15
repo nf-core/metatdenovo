@@ -28,10 +28,12 @@ workflow EUKULELE {
             plain: true
         }
 
+    // With `file: true`, splits of the same file in the same size, such as DIAMONDTAX's, share their batch files
+    // and can truncate them while a task reads them. A name of its own gives this split its own files.
     ch_batches = ch_proteins_split.gz
-        .splitFasta(size: batchsize, file: true, elem: 1)
-        .mix( ch_proteins_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
-        .map { meta, faa -> [ meta, faa, faa.baseName.tokenize('.').last() as Integer ] }
+        .splitFasta(size: batchsize, file: 'eukulele', elem: 1)
+        .mix( ch_proteins_split.plain.splitFasta(size: batchsize, file: 'eukulele', elem: 1) )
+        .map { meta, faa -> [ meta, faa, faa.name.tokenize('.').last() as Integer ] }
         .mix( ch_proteins_split.empty.map { meta, faa -> [ meta, faa, 1 ] } )
 
     EUKULELE_SEARCH(

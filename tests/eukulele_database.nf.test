@@ -1,0 +1,27 @@
+nextflow_pipeline {
+
+    name "EUKulele without a database"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_stub"
+    options "-stub"
+
+    test("neither --eukulele_db nor a database in --eukulele_dbpath - stops before any task") {
+
+        when {
+            params {
+                outdir          = "$outputDir"
+                eukulele_db     = null
+                eukulele_dbpath = "$outputDir/eukulele"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('EUKulele needs a database') } }
+            )
+        }
+    }
+}

@@ -28,8 +28,9 @@ process FORMAT_EUKULELE_TAX {
     library(dplyr)
     library(tidyr)
 
-    # Typed, as a guess from the first rows can be wrong for the rest
-    read_tsv(c(${tables}), col_types = cols(.default = col_character(), max_score = col_double())) %>%
+    # One at a time: read_tsv() opens all files of a vector at once, which can exceed the limit on open files
+    lapply(c(${tables}), read_tsv, col_types = cols(.default = col_character(), max_score = col_double())) %>%
+        bind_rows() %>%
         select(-1) %>%
         rename(orf = transcript_name) %>%
         group_by(orf) %>%
