@@ -27,19 +27,21 @@ process FORMAT_LOCUSFAA {
     def proteins = [callers, faas].transpose().collect { caller, faa ->
         def cat_input = faa.name.endsWith('.gz') ? "gunzip -c ${faa}" : "cat ${faa}"
         """${cat_input} | awk -v caller='${caller}' '
+            { sub(/\\r\$/, "") }
             /^>/ { if (NR > 1) printf "\\n"; split(substr(\$0, 2), a, " "); printf "%s:%s\\t", caller, a[1]; next }
             { printf "%s", \$0 }
             END { if (NR > 0) printf "\\n" }'"""
     }.join('\n        ')
 
     // Longest sequence per locus, ties broken on smallest "<caller>:<ORF id>", in members-table order.
+    // Awk compares ids that look like numbers as numbers (1.1 equals 1.10); appending "" compares text.
     // Sorting and joining on disk keeps the proteins out of memory; GNU sort spills above its -S limit.
     def sort = "sort -s -S 2G -T . --parallel=${task.cpus} -t \$'\\t'"
     """
     export LC_ALL=C
 
     gunzip -c ${members} \\
-        | awk 'BEGIN { FS = OFS = "\\t" } NR > 1 { if (\$1 != id) { id = \$1; n++ } print \$2 ":" \$3, n, id }' \\
+        | awk 'BEGIN { FS = OFS = "\\t" } NR > 1 { if (\$1 "" != id) { id = \$1; n++ } print \$2 ":" \$3, n, id }' \\
         | ${sort} -k1,1 > members.sorted
 
     {

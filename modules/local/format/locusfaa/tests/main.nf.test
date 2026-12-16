@@ -156,6 +156,51 @@ nextflow_process {
         }
     }
 
+    test("ids that look like numbers, lengths of 9 and 10 residues and Windows line endings") {
+
+        when {
+            process {
+                """
+                // 1.1 and 1.10 are equal as numbers, and 0 equals an unset awk variable.
+                def members = file("\${workDir}/numbers.members.tsv")
+                members.text = [
+                    ['ID', 'caller', 'orf'],
+                    ['0', 'user', '0'],
+                    ['1.1', 'user', '1.1'],
+                    ['1.10', 'user', '1.10'],
+                    ['locus_1', 'transdecoder', 't1.p1'],
+                    ['locus_1', 'user', '2']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+                def gzipped = file("\${workDir}/numbers.members.tsv.gz")
+                ['gzip', '-c', members.toString()].execute().getInputStream().withStream { s ->
+                    gzipped.withOutputStream { o -> o << s }
+                }
+
+                def user = file("\${workDir}/numbers.user.faa")
+                user.text = ['>0', 'MAA', '>1.1', 'MCC', '>1.10', 'MDD', '>2', 'MEEEE', 'EEEEE'].join('\\r\\n') + '\\r\\n'
+
+                // 9 residues, which is more than 10 when compared as text.
+                def transdecoder = file("\${workDir}/numbers.transdecoder.pep")
+                transdecoder.text = '>t1.p1 GENE.t1\\nMTTTTTTTT\\n'
+
+                input[0] = [ [ id:'test' ], gzipped, ['transdecoder', 'user'], [ transdecoder, user ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.faa[0][1]).linesGzip == [
+                    '>0', 'MAA',
+                    '>1.1', 'MCC',
+                    '>1.10', 'MDD',
+                    '>locus_1', 'MEEEEEEEEE'
+                ] }
+            )
+        }
+    }
+
     test("three loci, one of them multi-caller - stub") {
 
         options "-stub"

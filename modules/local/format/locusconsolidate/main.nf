@@ -28,6 +28,7 @@ process FORMAT_LOCUSCONSOLIDATE {
     // they overlap on the same strand and come from a caller not yet in it: same-caller genes overlap
     // routinely and must stay separate. Single-contributor loci keep the ORF ID.
     // The sweep is greedy, so the input is sorted on a total order to make ties deterministic.
+    // Awk compares fields that look like numbers as numbers (1.1 equals 1.10); appending "" compares text.
     // Only one contig is in memory at a time; GNU sort spills to disk above its -S limit.
     def sort = "sort -S 2G -T . --parallel=${task.cpus}"
     """
@@ -85,7 +86,7 @@ process FORMAT_LOCUSCONSOLIDATE {
             key    = \$1 SEP strand
             caller = substr(name, 1, index(name, ":") - 1)
 
-            if (\$1 != contig) {
+            if (\$1 "" != contig) {
                 flush_contig()
                 contig = \$1
             }
@@ -118,7 +119,7 @@ process FORMAT_LOCUSCONSOLIDATE {
     gunzip -c ${prefix}.members.tsv.gz \\
         | awk 'BEGIN { FS = OFS = "\\t"; print "ID", "callers", "n_calls" }
             NR == 1 { next }
-            \$1 != id {
+            \$1 "" != id {
                 if (NR > 2) print id, callers, n
                 id = \$1
                 callers = caller = \$2
@@ -126,7 +127,7 @@ process FORMAT_LOCUSCONSOLIDATE {
                 next
             }
             { n++ }
-            \$2 != caller { caller = \$2; callers = callers "," caller }
+            \$2 "" != caller { caller = \$2; callers = callers "," caller }
             END { if (NR > 1) print id, callers, n }' \\
         | gzip -c > ${prefix}.provenance.tsv.gz
     """

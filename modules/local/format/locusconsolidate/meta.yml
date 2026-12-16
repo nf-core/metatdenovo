@@ -24,7 +24,7 @@ output:
           description: Groovy Map containing sample information
       - "${prefix}.gff.gz":
           type: file
-          description: Consolidated CDS GFF, one row per merged locus
+          description: Consolidated CDS GFF, one row per merged CDS interval. A spliced gene has several rows with the same ID
           pattern: "*.gff.gz"
   provenance:
     - - meta:
