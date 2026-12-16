@@ -1,3 +1,4 @@
+// .nf-core.yml excludes this file from the nf_test_content lint rule: every run here must fail, so there are no versions to snapshot.
 nextflow_pipeline {
 
     name "EUKulele without a database"

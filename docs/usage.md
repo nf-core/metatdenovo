@@ -309,7 +309,7 @@ The directory must contain `reference.pep.fa` (uncompressed), `tax-table.txt` an
 
 Databases are automatically downloaded by the workflow, but if you already have them available you can use the `--eukulele_dbpath path/to/db` pointing
 to the root directory of the EUKulele databases.
-(The default for this parameter is `eukulele`.)
+(The default for this parameter is `./eukulele/`.)
 The pipeline also builds EUKulele's Diamond database there, if it is missing.
 If the directory is in cloud storage, e.g. `s3://`, make sure that it contains a complete database with a Diamond database, since otherwise every batch may download and build its own copy.
 

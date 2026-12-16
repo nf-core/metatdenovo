@@ -867,15 +867,14 @@ workflow METATDENOVO {
     // SUBWORKFLOW: Eukulele
     //
     if ( ! skip_eukulele ) {
-        // file(), not java.io.File, so s3:// paths work
-        def d = file(params.eukulele_dbpath)
-        if ( ! d.exists() ) {
-            d.mkdirs()
-        }
-
         // No --eukulele_db means a user-provided database directory
         def ch_eukulele_db = channel.empty()
         if ( params.eukulele_db ) {
+            // file(), not java.io.File, so s3:// paths work
+            def d = file(params.eukulele_dbpath)
+            if ( ! d.exists() ) {
+                d.mkdirs()
+            }
             ch_eukulele_db = channel
                 .of ( params.eukulele_db )
                 .map { db -> [ db, file(params.eukulele_dbpath) ] }
