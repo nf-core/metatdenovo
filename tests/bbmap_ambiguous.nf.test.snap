@@ -1,7 +1,7 @@
 {
     "-profile test_bbmap_ambiguous": {
         "content": [
-            56,
+            55,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

@@ -1,7 +1,7 @@
 {
     "-profile test_metaeuk_transdecoder": {
         "content": [
-            78,
+            77,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

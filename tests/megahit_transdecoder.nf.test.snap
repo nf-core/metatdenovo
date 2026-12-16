@@ -1,7 +1,7 @@
 {
     "-profile test_megahit_transdecoder": {
         "content": [
-            59,
+            58,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

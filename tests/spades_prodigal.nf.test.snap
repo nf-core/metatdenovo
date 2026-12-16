@@ -1,7 +1,7 @@
 {
     "-profile test_spades_prodigal": {
         "content": [
-            58,
+            57,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

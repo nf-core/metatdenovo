@@ -1,7 +1,7 @@
 {
     "-profile test_diamond": {
         "content": [
-            72,
+            71,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

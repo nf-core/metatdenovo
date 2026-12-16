@@ -1,7 +1,7 @@
 {
     "-profile test_megahit_prokka_transdecoder": {
         "content": [
-            97,
+            96,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

@@ -1,7 +1,7 @@
 {
     "-profile test_metaeuk": {
         "content": [
-            51,
+            50,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

@@ -1,7 +1,7 @@
 {
     "-profile test_single": {
         "content": [
-            83,
+            82,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

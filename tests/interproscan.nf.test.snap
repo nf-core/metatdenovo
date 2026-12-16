@@ -1,7 +1,7 @@
 {
     "-profile test_interproscan": {
         "content": [
-            62,
+            61,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

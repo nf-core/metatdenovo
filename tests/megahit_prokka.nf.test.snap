@@ -1,7 +1,7 @@
 {
     "-profile test_megahit_prokka": {
         "content": [
-            55,
+            54,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

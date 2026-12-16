@@ -1,7 +1,7 @@
 {
     "-profile test_kofamscan": {
         "content": [
-            68,
+            67,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

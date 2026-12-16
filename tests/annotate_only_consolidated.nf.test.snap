@@ -1,7 +1,7 @@
 {
     "-profile test_annotate_only_consolidated": {
         "content": [
-            85,
+            84,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
