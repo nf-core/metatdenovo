@@ -177,6 +177,57 @@ nextflow_process {
         }
     }
 
+    test("several contigs - every table is sorted and an ORF id on two contigs gives one locus row") {
+
+        when {
+            process {
+                """
+                // k9 and k10 sort differently as text and as numbers. ORF_A is on both contigs, as can
+                // happen in a user-supplied GFF.
+                def bed = file("\${workDir}/contigs.bed")
+                bed.text = [
+                    ['k9',  '500', '900', 'prokka:GENE_2',       '0', '+'],
+                    ['k9',  '0',   '300', 'user:ORF_A',          '0', '-'],
+                    ['k10', '0',   '300', 'user:ORF_A',          '0', '-'],
+                    ['k9',  '510', '900', 'transdecoder:k9.p1',  '0', '+'],
+                    ['k10', '700', '990', 'transdecoder:k10.p1', '0', '+'],
+                    ['k10', '400', '600', 'prokka:GENE_1',       '0', '-']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff[0][1]).linesGzip == [
+                    'k10\tlocus_consolidate\tCDS\t1\t300\t.\t-\t.\tID=ORF_A',
+                    'k10\tlocus_consolidate\tCDS\t401\t600\t.\t-\t.\tID=GENE_1',
+                    'k10\tlocus_consolidate\tCDS\t701\t990\t.\t+\t.\tID=k10.p1',
+                    'k9\tlocus_consolidate\tCDS\t1\t300\t.\t-\t.\tID=ORF_A',
+                    'k9\tlocus_consolidate\tCDS\t501\t900\t.\t+\t.\tID=locus_k9_501_900_+'
+                ] },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    'GENE_1\tprokka\tGENE_1',
+                    'ORF_A\tuser\tORF_A',
+                    'k10.p1\ttransdecoder\tk10.p1',
+                    'locus_k9_501_900_+\tprokka\tGENE_2',
+                    'locus_k9_501_900_+\ttransdecoder\tk9.p1'
+                ] },
+                { assert path(process.out.provenance[0][1]).linesGzip == [
+                    'ID\tcallers\tn_calls',
+                    'GENE_1\tprokka\t1',
+                    'ORF_A\tuser\t1',
+                    'k10.p1\ttransdecoder\t1',
+                    'locus_k9_501_900_+\tprokka,transdecoder\t2'
+                ] }
+            )
+        }
+    }
+
     test("bed - stub") {
 
         options "-stub"

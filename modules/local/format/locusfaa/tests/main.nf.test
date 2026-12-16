@@ -73,6 +73,89 @@ nextflow_process {
         }
     }
 
+    test("ties, wrapped and gzipped sequences, unused proteins and an empty file") {
+
+        when {
+            process {
+                """
+                def members = file("\${workDir}/ties.members.tsv")
+                members.text = [
+                    ['ID', 'caller', 'orf'],
+                    ['locus_1', 'prokka', 'GENE_2'],
+                    ['locus_1', 'transdecoder', 'k1.p1'],
+                    ['locus_2', 'prokka', 'GENE_9'],
+                    ['locus_2', 'transdecoder', 'k2.p1']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+                def gzipped = file("\${workDir}/ties.members.tsv.gz")
+                ['gzip', '-c', members.toString()].execute().getInputStream().withStream { s ->
+                    gzipped.withOutputStream { o -> o << s }
+                }
+
+                // Wrapped lines: 12 residues in GENE_2, as many as in k1.p1. GENE_1 is in no locus.
+                def prokka_plain = file("\${workDir}/ties.prokka.faa")
+                prokka_plain.text = '>GENE_9 x\\nMAA\\n>GENE_1 hypothetical protein\\nMWWWWWWWWWWWWWWWWWWW\\n>GENE_2 hypothetical protein\\nMPPPPP\\nPPPPPP\\n'
+                def prokka = file("\${workDir}/ties.prokka.faa.gz")
+                ['gzip', '-c', prokka_plain.toString()].execute().getInputStream().withStream { s ->
+                    prokka.withOutputStream { o -> o << s }
+                }
+
+                def transdecoder = file("\${workDir}/ties.transdecoder.pep")
+                transdecoder.text = '>k2.p1 GENE.k2\\nMTT\\nTTT\\nT\\n>k1.p1 GENE.k1\\nMTTTTTTTTTTT\\n'
+
+                def empty = file("\${workDir}/ties.metaeuk.faa")
+                empty.text = ''
+
+                input[0] = [ [ id:'test' ], gzipped, ['metaeuk', 'prokka', 'transdecoder'], [ empty, prokka, transdecoder ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.faa[0][1]).linesGzip == [
+                    // As long as k1.p1, so the first name in alphabetical order wins.
+                    '>locus_1', 'MPPPPPPPPPPP',
+                    // Longer over three lines than GENE_9 on one.
+                    '>locus_2', 'MTTTTTT'
+                ] }
+            )
+        }
+    }
+
+    test("locus without a protein sequence - fails") {
+
+        when {
+            process {
+                """
+                def members = file("\${workDir}/missing.members.tsv")
+                members.text = [
+                    ['ID', 'caller', 'orf'],
+                    ['GENE_1', 'prokka', 'GENE_1'],
+                    ['GENE_2', 'prokka', 'GENE_2']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+                def gzipped = file("\${workDir}/missing.members.tsv.gz")
+                ['gzip', '-c', members.toString()].execute().getInputStream().withStream { s ->
+                    gzipped.withOutputStream { o -> o << s }
+                }
+
+                def prokka = file("\${workDir}/missing.prokka.faa")
+                prokka.text = '>GENE_1 hypothetical protein\\nMAA\\n'
+
+                input[0] = [ [ id:'test' ], gzipped, ['prokka'], [ prokka ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                // Newer Nextflow versions write task errors to stderr.
+                { assert (process.stdout + process.stderr).any { l -> l.contains('ERROR: 1 of 2 loci had no matching protein sequence, e.g. GENE_2') } }
+            )
+        }
+    }
+
     test("three loci, one of them multi-caller - stub") {
 
         options "-stub"

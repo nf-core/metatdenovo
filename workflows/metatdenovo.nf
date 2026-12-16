@@ -57,7 +57,6 @@ include { BBMAP_ALIGN                                } from '../modules/nf-core/
 include { BBMAP_BBDUK                                } from '../modules/nf-core/bbmap/bbduk/'
 include { BBMAP_BBNORM                               } from '../modules/nf-core/bbmap/bbnorm/'
 include { BBMAP_INDEX                                } from '../modules/nf-core/bbmap/index/'
-include { BEDTOOLS_SORT                              } from '../modules/nf-core/bedtools/sort/'
 include { SEQKIT_GREP                                } from '../modules/nf-core/seqkit/grep/'
 include { CAT_FASTQ            	                     } from '../modules/nf-core/cat/fastq/'
 include { CUSTOM_COLLECTFEATURECOUNTS                } from '../modules/nf-core/custom/collectfeaturecounts/main'
@@ -614,8 +613,7 @@ workflow METATDENOVO {
         .collectFile(name: "${assembly_name}.combined.bed", sort: true)
         .map { bed -> [ [ id: "${assembly_name}.locus_consolidate", caller: 'locus_consolidate' ], bed ] }
 
-    BEDTOOLS_SORT ( ch_locus_bed, [], [] )
-    FORMAT_LOCUSCONSOLIDATE ( BEDTOOLS_SORT.out.sorted )
+    FORMAT_LOCUSCONSOLIDATE ( ch_locus_bed )
 
     ch_gff = ch_gff.mix(FORMAT_LOCUSCONSOLIDATE.out.gff)
 
