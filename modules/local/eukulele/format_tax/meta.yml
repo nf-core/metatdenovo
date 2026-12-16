@@ -13,6 +13,10 @@ input:
       type: file
       description: EUKulele taxonomy estimation tables, one per batch of proteins, in the order they should be merged
       pattern: "*.out.gz"
+  - header:
+      type: file
+      description: Header of the database's taxonomy table, which names its ranks
+      pattern: "*.txt"
 output:
   - meta:
       type: map

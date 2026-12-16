@@ -9,6 +9,7 @@ process FORMAT_EUKULELE_TAX {
 
     input:
     tuple val(meta), path(taxtables, stageAs: "?/*")
+    path  header
 
     output:
     tuple val(meta), path("*.taxonomy_classification.tsv.gz"), emit: tax
@@ -28,19 +29,30 @@ process FORMAT_EUKULELE_TAX {
     library(dplyr)
     library(tidyr)
 
+    # The ranks in full_classification are the columns EUKulele knows, in the order of the database's taxonomy table
+    ranks <- trimws(tolower(strsplit(readLines("${header}", n = 1), "\\t")[[1]]))
+    ranks <- ranks[ranks %in% c("domain", "supergroup", "division", "class", "order", "family", "genus", "species")]
+
     # One at a time: read_tsv() opens all files of a vector at once, which can exceed the limit on open files
-    lapply(c(${tables}), read_tsv, col_types = cols(.default = col_character(), max_score = col_double())) %>%
+    taxonomy <- lapply(c(${tables}), read_tsv, col_types = cols(.default = col_character(), max_score = col_double())) %>%
         bind_rows() %>%
         select(-1) %>%
         rename(orf = transcript_name) %>%
         group_by(orf) %>%
         filter(max_score == max(max_score)) %>%
-        ungroup() %>%
-        separate(
-            full_classification,
-            c("domain","phylum", "class", "order", "family", "genus", "species"),
-            sep = "\\\\s*;\\\\s*"
-        ) %>%
+        ungroup()
+
+    n_ranks <- nchar(gsub("[^;]", "", taxonomy\$full_classification)) + 1
+    if (any(n_ranks != match(taxonomy\$classification_level, ranks), na.rm = TRUE)) {
+        stop("EUKulele's classifications do not match the ranks of the database: ", paste(ranks, collapse = ", "))
+    }
+
+    columns <- sub("division", "phylum", ranks)
+    # EukProt calls its first rank supergroup, but fills it with the domain
+    if ("${meta.db}" == "eukprot") columns <- sub("supergroup", "domain", columns)
+
+    taxonomy %>%
+        separate(full_classification, columns, sep = "\\\\s*;\\\\s*") %>%
         write_tsv("${prefix}.taxonomy_classification.tsv.gz")
 
     writeLines(

@@ -2,8 +2,8 @@
     "user-provided database without index - index is built": {
         "content": [
             {
-                "ready": [
-                    true
+                "header": [
+                    "tax-table.header.txt:md5,efb543755a85fb4de8c1981b05543354"
                 ],
                 "versions": [
                     "versions.yml:md5,31d0d911fadb555c2903cef0ea1a6024"
@@ -19,8 +19,8 @@
     "stub": {
         "content": [
             {
-                "ready": [
-                    true
+                "header": [
+                    "tax-table.header.txt:md5,290f8d2517b9ba4ea086b791eeca331e"
                 ],
                 "versions": [
                     "versions.yml:md5,31d0d911fadb555c2903cef0ea1a6024"
