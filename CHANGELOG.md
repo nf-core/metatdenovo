@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- [#646](https://github.com/nf-core/metatdenovo/pull/646) - The rank columns in `summary_tables/*.eukulele.taxonomy.tsv.gz` hold the ranks they are named after. With PhyloDB and MarRef-MMETSP, every column after `domain` held the rank above; these tables now also have a `supergroup` column. With MMETSP and EukProt, the first column is now called `supergroup` instead of `domain`. Do not combine these tables with tables from earlier versions. Tables made with GTDB are unchanged. Closes [#643](https://github.com/nf-core/metatdenovo/issues/643) (@erikrikarddaniel)
+- [#646](https://github.com/nf-core/metatdenovo/pull/646) - The rank columns in `summary_tables/*.eukulele.taxonomy.tsv.gz` change for three databases, so that each holds the rank it is named after. With PhyloDB and MarRef-MMETSP there is a new `supergroup` column, and every column after `domain` used to hold the rank above. With MMETSP, the first column is called `supergroup` instead of `domain`. Do not combine these tables with tables from earlier versions. Tables made with GTDB and EukProt are unchanged. Closes [#643](https://github.com/nf-core/metatdenovo/issues/643) (@erikrikarddaniel, reviewed by @piplus2)
 - [#645](https://github.com/nf-core/metatdenovo/pull/645) - Tools that split the same file in batches of the same size no longer share batch files, which could make one of them miss sequences without an error. TransDecoder and MetaEuk did this with default settings. A resumed run repeats the batched steps. Closes [#644](https://github.com/nf-core/metatdenovo/issues/644) (@erikrikarddaniel, reviewed by @piplus2)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele works with a user-provided database (`--eukulele_dbpath` without `--eukulele_db`) and with `--eukulele_method mags`; both always failed after EUKulele had finished. Without any database, the pipeline stops at the start (@erikrikarddaniel, reviewed by @piplus2)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's database is downloaded and indexed once, before the searches, so that parallel searches do not write to it at the same time (@erikrikarddaniel, reviewed by @piplus2)
@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Deprecated`
 
 ## v2.1.0 - [2026-12-11]
+
+### `Breaking changes`
+
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
 
 ### `Added`
 
@@ -47,7 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#614](https://github.com/nf-core/metatdenovo/pull/614) - Template updated to nf-core/tools 4.2.1 and FastQC updated to 0.13.0 (@erikrikarddaniel, reviewed by @danilodileo)
 - [#609](https://github.com/nf-core/metatdenovo/pull/609) - The default `--kofamscan_batchsize` is 50 million residues, so a KofamScan batch finishes within the default time limit (@erikrikarddaniel, reviewed by @danilodileo)
 - [#608](https://github.com/nf-core/metatdenovo/pull/608) - `--save_parquet` reads `NA` as missing, so missing values are NULL in the Parquet tables instead of the text `NA`, and an `NA` in a numeric column no longer fails or turns the column into text (@erikrikarddaniel, reviewed by @danilodileo)
-- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
 
 ### `Fixed`
 
