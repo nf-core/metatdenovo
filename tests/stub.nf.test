@@ -18,7 +18,7 @@ nextflow_pipeline {
             def succeeded = workflow.trace.succeeded()
             // Trace names carry a "(tag)" suffix; strip it before counting.
             def countsByProcess = succeeded.collect { it.name.replaceAll(/ \(.*\)$/, '') }.countBy { it }
-            // Subworkflow -> names of its splitFasta files
+            // Subworkflow -> names of its splitFasta files. Only finds calls written on one line.
             def splitNames = [:]
             new File("$projectDir/subworkflows/local").eachFileRecurse { f ->
                 def names = f.name == 'main.nf' ? f.text.findAll(/splitFasta\(.*?file: *([^,)]+)/) { _all, name -> name } : []
