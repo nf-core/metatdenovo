@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#645](https://github.com/nf-core/metatdenovo/pull/645) - Tools that split the same file in batches of the same size no longer share batch files, which could make one of them miss sequences without an error. TransDecoder and MetaEuk did this with default settings. A resumed run repeats the batched steps. Closes [#644](https://github.com/nf-core/metatdenovo/issues/644) (@erikrikarddaniel, reviewed by @piplus2)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele works with a user-provided database (`--eukulele_dbpath` without `--eukulele_db`) and with `--eukulele_method mags`; both always failed after EUKulele had finished. Without any database, the pipeline stops at the start (@erikrikarddaniel)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's database is downloaded and indexed once, before the searches, so that parallel searches do not write to it at the same time (@erikrikarddaniel)
 - [#641](https://github.com/nf-core/metatdenovo/pull/641) - The total and mean amino acid lengths of Prodigal, TransDecoder and MetaEuk ORFs in the MultiQC report are correct also above 2.1 billion amino acids (@erikrikarddaniel)

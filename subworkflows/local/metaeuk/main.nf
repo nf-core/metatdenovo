@@ -31,7 +31,7 @@ workflow METAEUK {
     METAEUK_EASYPREDICT (
         fasta
             .map { _meta, contigs -> contigs }
-            .splitFasta(size: batchsize, file: true)
+            .splitFasta(size: batchsize, file: 'metaeuk.fna')
             .map { ctg -> [ [ id: ctg.getBaseName() ], ctg ] },
         ch_database
     )
