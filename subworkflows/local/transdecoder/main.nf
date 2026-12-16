@@ -21,7 +21,7 @@ workflow TRANSDECODER {
     // Predict self-trains per batch, so a batch size above the assembly size recovers unbatched results.
     ch_batches = fasta
         .map { _meta, contigs -> contigs }
-        .splitFasta(size: batchsize, file: true)
+        .splitFasta(size: batchsize, file: 'transdecoder.fna')
         .map { ctg -> [ [ id: ctg.getBaseName() ], ctg ] }
 
     TRANSDECODER_LONGORF ( ch_batches )

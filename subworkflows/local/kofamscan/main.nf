@@ -33,8 +33,8 @@ workflow KOFAMSCAN {
     // E-values are relative to each batch's size; KO assignment uses score thresholds only
     KOFAMSCAN_SCAN(
         ch_kofamscan_split.gz
-            .splitFasta(size: batchsize, file: true, elem: 1)
-            .mix( ch_kofamscan_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
+            .splitFasta(size: batchsize, file: 'kofamscan.faa', elem: 1)
+            .mix( ch_kofamscan_split.plain.splitFasta(size: batchsize, file: 'kofamscan.faa', elem: 1) )
             .map { meta, faa -> [ meta, faa, faa.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_kofamscan_split.empty.map { meta, faa -> [ meta, faa, 1 ] } )
             .map { meta, faa, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], faa ] },

@@ -18,6 +18,12 @@ nextflow_pipeline {
             def succeeded = workflow.trace.succeeded()
             // Trace names carry a "(tag)" suffix; strip it before counting.
             def countsByProcess = succeeded.collect { it.name.replaceAll(/ \(.*\)$/, '') }.countBy { it }
+            // Subworkflow -> names of its splitFasta files. Only finds calls written on one line.
+            def splitNames = [:]
+            new File("$projectDir/subworkflows/local").eachFileRecurse { f ->
+                def names = f.name == 'main.nf' ? f.text.findAll(/splitFasta\(.*?file: *([^,)]+)/) { _all, name -> name } : []
+                if ( names ) { splitNames[f.path] = names.toSet() }
+            }
             def tasksFor = { String processName -> countsByProcess.findAll { name, _n -> name.endsWith(":${processName}") }.values().sum() ?: 0 }
 
             assertAll(
@@ -34,6 +40,10 @@ nextflow_pipeline {
                 { assert tasksFor('FORMAT_DIAMOND_TAX_TAXDUMP') == 4 },
                 { assert tasksFor('DUCKDB_TABLE2PARQUET') == 46 }, // one per summary_tables/ tsv
                 { assert succeeded.size() == 267 },
+                // Splits with the same file name, or `file: true`, can share batch files and truncate them while a task reads them
+                { assert splitNames.size() >= 10 },
+                { assert ! splitNames.values().flatten().contains('true') },
+                { assert splitNames.values().flatten().countBy { n -> n }.findAll { _n, count -> count > 1 } == [:] },
                 { assert snapshot(
                     VersionsYaml.maskRetrievedDate(removeNextflowVersion("$outputDir/pipeline_info/nf_core_metatdenovo_software_mqc_versions.yml"))
                 ).match() }

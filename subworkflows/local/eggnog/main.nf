@@ -44,8 +44,8 @@ workflow EGGNOG {
 
     EGGNOGMAPPER(
         ch_eggnog_split.gz
-            .splitFasta(size: batchsize, file: true, elem: 1)
-            .mix( ch_eggnog_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
+            .splitFasta(size: batchsize, file: 'eggnog.faa', elem: 1)
+            .mix( ch_eggnog_split.plain.splitFasta(size: batchsize, file: 'eggnog.faa', elem: 1) )
             .map { meta, f -> [ meta, f, f.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_eggnog_split.empty.map { meta, f -> [ meta, f, 1 ] } )
             .map { meta, f, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], f ] },
