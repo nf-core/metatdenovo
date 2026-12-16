@@ -7,12 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Breaking changes`
 
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - The directories in `eukulele/` are renamed: there is one per batch of proteins, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>` (@erikrikarddaniel)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel)
+
 ### `Added`
 
 ### `Changed`
 
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele runs on batches of proteins, in parallel and resumable per batch (`--eukulele_batchsize`). The directories in `eukulele/` are one per batch, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>`. Closes [#574](https://github.com/nf-core/metatdenovo/issues/574) (@erikrikarddaniel)
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele runs on batches of proteins, in parallel and resumable per batch (`--eukulele_batchsize`). Closes [#574](https://github.com/nf-core/metatdenovo/issues/574) (@erikrikarddaniel)
 - [#641](https://github.com/nf-core/metatdenovo/pull/641) - Prodigal runs on batches of contigs, in parallel and resumable per batch (`--prodigal_batchsize`). In assemblies larger than one batch, the `ID`s in `prodigal/*.prodigal.gff.gz` are not unique; use `*.prodigal_format.gff.gz` instead. Closes [#577](https://github.com/nf-core/metatdenovo/issues/577) (@erikrikarddaniel)
 - [#640](https://github.com/nf-core/metatdenovo/pull/640) - eggNOG-mapper runs on batches of proteins, in parallel and resumable per batch (`--eggnog_batchsize`). The files in `eggnog/` are one set per batch. Closes [#576](https://github.com/nf-core/metatdenovo/issues/576) (@erikrikarddaniel)
 - [#639](https://github.com/nf-core/metatdenovo/pull/639) - The KofamScan, InterProScan and Diamond taxonomy output files, one per batch of proteins, are numbered with five digits instead of three, so that they sort correctly in runs with more than 999 batches (@erikrikarddaniel)
