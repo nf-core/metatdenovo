@@ -172,6 +172,14 @@ workflow METATDENOVO {
         }
     }
 
+    // EUKulele downloads a database nobody asked for unless it has a name or finds all three files
+    if ( ! skip_eukulele && ! params.eukulele_db ) {
+        def missing_db_files = [ 'reference.pep.fa', 'tax-table.txt', 'prot-map.json' ].findAll { f -> ! file(params.eukulele_dbpath).resolve(f).exists() }
+        if ( missing_db_files ) {
+            error "EUKulele needs a database: choose one with `--eukulele_db`, or point `--eukulele_dbpath` to the directory of your own (${params.eukulele_dbpath} is missing ${missing_db_files.join(', ')}). Use `--skip_eukulele` to run without EUKulele."
+        }
+    }
+
     // Read synchronously so name collisions can `error` before any task runs. User ORF names act as
     // caller names downstream, so must not clash with callers, each other or reserved names.
     def user_orf_names = ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
@@ -859,15 +867,14 @@ workflow METATDENOVO {
     // SUBWORKFLOW: Eukulele
     //
     if ( ! skip_eukulele ) {
-        // file(), not java.io.File, so s3:// paths work
-        def d = file(params.eukulele_dbpath)
-        if ( ! d.exists() ) {
-            d.mkdirs()
-        }
-
         // No --eukulele_db means a user-provided database directory
         def ch_eukulele_db = channel.empty()
         if ( params.eukulele_db ) {
+            // file(), not java.io.File, so s3:// paths work
+            def d = file(params.eukulele_dbpath)
+            if ( ! d.exists() ) {
+                d.mkdirs()
+            }
             ch_eukulele_db = channel
                 .of ( params.eukulele_db )
                 .map { db -> [ db, file(params.eukulele_dbpath) ] }
@@ -875,11 +882,7 @@ workflow METATDENOVO {
             ch_eukulele_db = channel.fromPath(params.eukulele_dbpath, checkIfExists: true)
                 .map { path -> [ [], path ] }
         }
-        def ch_eukulele = ch_protein
-            .map { meta, protein -> [ [ id: meta.id, caller: meta.caller ], protein ] }
-            .combine( ch_eukulele_db )
-            .map { meta, fasta, database, directory -> [ [ id: "${meta.id}.${database}", caller: meta.caller ], fasta, database, directory ] }
-        EUKULELE(ch_eukulele, ch_fcs_for_summary)
+        EUKULELE( ch_protein, ch_eukulele_db, ch_fcs_for_summary, params.eukulele_batchsize )
 
         ch_merge_tables   = ch_merge_tables.mix(EUKULELE.out.taxonomy_summary)
         ch_parquet_tables = ch_parquet_tables.mix( EUKULELE.out.tax.map { _meta, tsv -> tsv } )

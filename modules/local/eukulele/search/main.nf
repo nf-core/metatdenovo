@@ -12,17 +12,17 @@ process EUKULELE_SEARCH {
 
     output:
     tuple val(meta), path("${prefix}/taxonomy_estimation/*.out.gz"), val("${dbname}"), emit: taxonomy_estimation
-    tuple val(meta), path("${prefix}/taxonomy_counts/*.csv.gz")                      , emit: taxonomy_counts, optional: true
-    tuple val(meta), path("${prefix}/mets_full/diamond/*")                           , emit: diamond
+    tuple val(meta), path("${prefix}/*_full/diamond/*")                              , emit: diamond
     path("versions.yml"), emit: versions, topic: versions
 
     script:
     def args     = task.ext.args ?: ''
-    prefix       = task.ext.prefix ?: ("${dbname}" ? "${meta.id}_${dbname}" : "${meta.id}")
+    prefix       = task.ext.prefix ?: "${meta.id}"
     def gunzip   = fasta =~ /\.gz$/ ? "gunzip -c ${fasta} > ./contigs/proteins.faa" : "mv ${fasta} contigs/proteins.faa"
     def database = dbname ? "--database ${dbname}" : ''
 
     // Without --no_busco every run exits 1.
+    // EUKulele's taxonomy_counts tables are not output: it shuffles the ranks, so most of them are wrong.
     // EUKulele writes its errors only to ${prefix}/log/*.err, hence the tail on failure.
     // On import, EUKulele reads the `free` column of `free -m` and retries forever if it is missing, as in a non-English locale.
     """
@@ -41,7 +41,6 @@ process EUKULELE_SEARCH {
         contigs || { rc=\$?; tail -n 20 ${prefix}/log/*.err >&2 || true; exit \$rc; }
 
     gzip ${prefix}/*_full/diamond/*.out
-    find ${prefix}/ -name "*.csv" -exec gzip {} +
     gzip ${prefix}/taxonomy_estimation/*.out
 
     cat <<-END_VERSIONS > versions.yml
@@ -51,11 +50,10 @@ process EUKULELE_SEARCH {
     """
 
     stub:
-    prefix   = task.ext.prefix ?: ("${dbname}" ? "${meta.id}_${dbname}" : "${meta.id}")
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
-    mkdir -p ${prefix}/taxonomy_estimation ${prefix}/taxonomy_counts ${prefix}/mets_full/diamond
+    mkdir -p ${prefix}/taxonomy_estimation ${prefix}/mets_full/diamond
     gzip -c /dev/null > ${prefix}/taxonomy_estimation/empty.out.gz
-    gzip -c /dev/null > ${prefix}/taxonomy_counts/empty.csv.gz
     gzip -c /dev/null > ${prefix}/mets_full/diamond/empty.out.gz
 
     cat <<-END_VERSIONS > versions.yml

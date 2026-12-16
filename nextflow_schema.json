@@ -664,6 +664,7 @@
                     "default": "mets",
                     "description": "Specify which method to use for EUKulele. the alternatives are: mets (metatranscriptomics) or  mags (Metagenome Assembled Genomes). default: mets",
                     "enum": ["mets", "mags"],
+                    "help_text": "With `mags`, EUKulele stops with an error if a protein matches two domains, e.g. bacteria and eukaryotes, equally well. The pipeline's output tables are the same with both methods.",
                     "fa_icon": "fas fa-bezier-curve"
                 },
                 "eukulele_db": {
@@ -680,9 +681,18 @@
                     "help_text": "If this parameter is set, EUKulele will look for a database to use in this folder. If --eukulele_db also is set, the specified database will be searched for in this directory and if it is not present it will be downloaded. If a custom database (see EUKulele documentation) should be used, EUKulele will assume that it is present in this folder - N.B. only works with one custom database (if using a custom database, point to a directory that only contains that database).",
                     "fa_icon": "far fa-file-code"
                 },
+                "eukulele_batchsize": {
+                    "type": "integer",
+                    "description": "Number of amino acid residues per batch EUKulele is run on.",
+                    "default": 500000000,
+                    "minimum": 1,
+                    "hidden": true,
+                    "help_text": "EUKulele runs on batches of the protein fasta so that large sets run in parallel tasks and an interrupted run loses at most the unfinished batches. The size counts sequence residues only, not header lines. The batch size has practically no effect on the taxonomy.",
+                    "fa_icon": "fas fa-expand-alt"
+                },
                 "save_eukulele_alignments": {
                     "type": "boolean",
-                    "description": "Also publish EUKulele's raw Diamond alignment file, on top of the taxonomy estimation and counts.",
+                    "description": "Also publish EUKulele's raw Diamond alignment files, on top of the taxonomy estimation.",
                     "fa_icon": "fas fa-download"
                 }
             },

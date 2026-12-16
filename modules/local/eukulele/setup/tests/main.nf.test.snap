@@ -1,0 +1,36 @@
+{
+    "user-provided database without index - index is built": {
+        "content": [
+            {
+                "ready": [
+                    true
+                ],
+                "versions": [
+                    "versions.yml:md5,31d0d911fadb555c2903cef0ea1a6024"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T22:00:46.516394112",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "ready": [
+                    true
+                ],
+                "versions": [
+                    "versions.yml:md5,31d0d911fadb555c2903cef0ea1a6024"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T22:01:42.155701276",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

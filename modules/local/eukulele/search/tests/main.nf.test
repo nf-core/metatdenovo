@@ -48,8 +48,25 @@ nextflow_process {
                 { assert process.success },
                 { assert estimation.size() == 20 },
                 { assert estimation == (0..<20).collectEntries { i -> [ ("q${i}".toString()): "G${i % 4}_sp".toString() ] } },
-                // EUKulele's counts tables change column order between runs
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["taxonomy_counts"])).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    // EUKulele names its Diamond directory after the method
+    test("custom database - mags method") {
+
+        config "./nextflow.mags.config"
+
+        when {
+            process { inputs('Source_ID') }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.taxonomy_estimation[0][1]).linesGzip.size() == 21 },
+                { assert process.out.diamond[0][1].endsWith('/test/mags_full/diamond/proteins.diamond.out.gz') }
             )
         }
     }

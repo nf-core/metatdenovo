@@ -7,6 +7,8 @@ lint:
     - docs/images/nf-core-metatdenovo_logo_light.png
     - docs/images/nf-core-metatdenovo_logo_dark.png
     - .gitignore
+  nf_test_content:
+    - tests/eukulele_database.nf.test
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
