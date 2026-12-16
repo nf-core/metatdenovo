@@ -33,7 +33,9 @@ nextflow_pipeline {
             def staged = { String process ->
                 def files = []
                 new File("$workDir").eachFileRecurse { f ->
-                    if ( f.name == '.command.run' && f.text.contains(":${process}") ) { files += f.text.findAll(/ln -s (\S+)/) { _all, target -> target } }
+                    if ( f.name == '.command.run' && f.text.contains(":${process}") ) {
+                        files += f.parentFile.listFiles().findAll { i -> java.nio.file.Files.isSymbolicLink(i.toPath()) }*.canonicalPath
+                    }
                 }
                 files.toSet()
             }
