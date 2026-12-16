@@ -16,7 +16,7 @@ workflow PRODIGAL {
     // Batches are named <name>.<n>.<extension>, or <name>.<n> if the assembly's name has no extension.
     PRODIGAL_MODULE (
         fastafile
-            .splitFasta(size: batchsize, file: true, elem: 1)
+            .splitFasta(size: batchsize, file: 'prodigal.fna', elem: 1)
             .map { meta, f ->
                 def n = f.name.find(/(?<=\.)\d+(?=(\.[^.]*)?$)/) as Integer
                 [ meta + [ id: String.format('%s.%05d', meta.id, n), parent: meta ], f ]

@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#NN](https://github.com/nf-core/metatdenovo/pull/NN) - Tools that split the same file in batches of the same size no longer share batch files, which could make one of them miss sequences without an error. TransDecoder and MetaEuk did this with default settings. A resumed run repeats the batched steps. Closes [#644](https://github.com/nf-core/metatdenovo/issues/644) (@erikrikarddaniel)
 - [#641](https://github.com/nf-core/metatdenovo/pull/641) - The total and mean amino acid lengths of Prodigal, TransDecoder and MetaEuk ORFs in the MultiQC report are correct also above 2.1 billion amino acids (@erikrikarddaniel)
 
 ### `Dependencies`

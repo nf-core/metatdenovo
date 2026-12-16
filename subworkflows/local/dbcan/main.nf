@@ -28,8 +28,8 @@ workflow DBCAN {
 
     RUNDBCAN_CAZYMEANNOTATION(
         ch_dbcan_split.gz
-            .splitFasta(size: batchsize, file: true, elem: 1)
-            .mix( ch_dbcan_split.plain.splitFasta(size: batchsize, file: true, elem: 1) )
+            .splitFasta(size: batchsize, file: 'dbcan.faa', elem: 1)
+            .mix( ch_dbcan_split.plain.splitFasta(size: batchsize, file: 'dbcan.faa', elem: 1) )
             .map { meta, f -> [ meta, f, f.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_dbcan_split.empty.map { meta, f -> [ meta, f, 1 ] } )
             .map { meta, f, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], f ] },

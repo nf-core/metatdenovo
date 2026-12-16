@@ -29,9 +29,21 @@ nextflow_pipeline {
                 path("${params.outdir}/summary_tables/${name}").csv(sep: '\t', decompress: true, header: true).rows
                     .collect { r -> r.collectEntries { k, v -> [ (k): v instanceof String ? renamed(v) : v ] } }
             }
+            // Files staged by the tasks of a process
+            def staged = { String process ->
+                def files = []
+                new File("$workDir").eachFileRecurse { f ->
+                    if ( f.name == '.command.run' && f.text.contains(":${process}") ) { files += f.text.findAll(/ln -s (\S+)/) { _all, target -> target } }
+                }
+                files.toSet()
+            }
             assertAll(
                 { assert contig_names.size() == 2 },
                 { assert workflow.success },
+                // Batch files shared by two callers can be truncated by one while the other reads them
+                { assert staged('METAEUK_EASYPREDICT').size() == 2 }, // one batch and the database
+                { assert staged('TRANSDECODER_LONGORF').size() == 1 },
+                { assert staged('METAEUK_EASYPREDICT').intersect(staged('TRANSDECODER_LONGORF')).isEmpty() },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),

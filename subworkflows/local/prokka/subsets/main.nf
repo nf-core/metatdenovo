@@ -18,7 +18,7 @@ workflow PROKKA_SUBSETS {
     PROKKA(
         contigs
             .map { _meta, ctg -> ctg }
-            .splitFasta(size: batchsize, file: true)
+            .splitFasta(size: batchsize, file: 'prokka.fna')
             .map { ctg -> [ [ id: ctg.getBaseName() ], ctg] },
         [],
         []
