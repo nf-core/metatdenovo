@@ -305,6 +305,7 @@ There is no default, so choose one, provide your own or skip EUKulele with `--sk
 PhyloDB (`--eukulele_db phylodb`) works for mixed communities of prokaryotes and eukaryotes.
 Other database options for running the pipeline are MMETSP (`--eukulele_db mmetsp`; for marine protists) and GTDB (`--eukulele_db gtdb`; for prokaryotes, both bacteria and archaea).
 You can also provide your own database with `--eukulele_dbpath` and without `--eukulele_db`, see the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#).
+The directory must contain `reference.pep.fa` (uncompressed), `tax-table.txt` and `prot-map.json`.
 
 Databases are automatically downloaded by the workflow, but if you already have them available you can use the `--eukulele_dbpath path/to/db` pointing
 to the root directory of the EUKulele databases.

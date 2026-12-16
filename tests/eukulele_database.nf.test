@@ -24,4 +24,27 @@ nextflow_pipeline {
             )
         }
     }
+
+    // EUKulele downloads a database of its own choice unless it finds all three files, the proteins uncompressed
+    test("--eukulele_dbpath with compressed proteins - stops before any task") {
+
+        when {
+            def db = new File("$outputDir/userdb")
+            db.mkdirs()
+            ['reference.pep.fa.gz', 'tax-table.txt', 'prot-map.json'].each { name -> new File(db, name).text = 'x' }
+            params {
+                outdir          = "$outputDir"
+                eukulele_db     = null
+                eukulele_dbpath = "$outputDir/userdb"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('is missing reference.pep.fa)') } }
+            )
+        }
+    }
 }

@@ -172,9 +172,12 @@ workflow METATDENOVO {
         }
     }
 
-    // Without a name and a database, EUKulele downloads one nobody asked for
-    if ( ! skip_eukulele && ! params.eukulele_db && ! [ 'reference.pep.fa', 'reference.pep.fa.gz' ].any { f -> file(params.eukulele_dbpath).resolve(f).exists() } ) {
-        error "EUKulele needs a database: choose one with `--eukulele_db`, or point `--eukulele_dbpath` to the directory of your own, with a `reference.pep.fa` file. Use `--skip_eukulele` to run without EUKulele."
+    // EUKulele downloads a database nobody asked for unless it has a name or finds all three files
+    if ( ! skip_eukulele && ! params.eukulele_db ) {
+        def missing_db_files = [ 'reference.pep.fa', 'tax-table.txt', 'prot-map.json' ].findAll { f -> ! file(params.eukulele_dbpath).resolve(f).exists() }
+        if ( missing_db_files ) {
+            error "EUKulele needs a database: choose one with `--eukulele_db`, or point `--eukulele_dbpath` to the directory of your own (${params.eukulele_dbpath} is missing ${missing_db_files.join(', ')}). Use `--skip_eukulele` to run without EUKulele."
+        }
     }
 
     // Read synchronously so name collisions can `error` before any task runs. User ORF names act as
