@@ -1,0 +1,93 @@
+nextflow_process {
+
+    name "Test Process FORMAT_EUKULELE_TAX"
+    script "../main.nf"
+    process "FORMAT_EUKULELE_TAX"
+
+    tag "modules"
+    tag "modules_local"
+    tag "eukulele"
+    tag "eukulele/format_tax"
+
+    // Headers as in the databases EUKulele downloads; rows are: level, full classification, classification
+    def inputs = { String header, List rows ->
+        def table = rows.withIndex().collect { r, i -> "0\\tp${i}\\t${r.join('\\t')}\\t100\\t0\\tS1\\n" }.join('')
+        """
+        def header = file("\${workDir}/tax-table.header.txt")
+        header.text = '${header.replace(' ', '\\t')}\\n'
+        def table = file("\${workDir}/taxonomy.out")
+        table.text = '\\ttranscript_name\\tclassification_level\\tfull_classification\\tclassification\\tmax_score\\tambiguous\\tdatabase\\n${table}'
+        input[0] = [ [ id: 'test' ], table ]
+        input[1] = header
+        """
+    }
+    def ranks = { out -> path(out.tax[0][1]).linesGzip.collect { l -> l.split('\t')[2..-5].join(' ') } }
+
+    test("PhyloDB, MarRef-MMETSP: eight ranks - supergroup has a column of its own") {
+        when {
+            process { inputs('Source_ID Domain Supergroup Division Class Order Family Genus Species', [
+                [ 'species', 'Eukaryota;SAR;Ochrophyta;Bacillariophyta;Naviculales;Phaeodactylaceae;Phaeodactylum;P.tricornutum', 'P.tricornutum' ],
+                [ 'division', 'Eukaryota;SAR;Ochrophyta', 'Ochrophyta' ]
+            ]) }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert ranks(process.out) == [
+                    'domain supergroup phylum class order family genus species',
+                    'Eukaryota SAR Ochrophyta Bacillariophyta Naviculales Phaeodactylaceae Phaeodactylum P.tricornutum',
+                    'Eukaryota SAR Ochrophyta NA NA NA NA NA'
+                ] }
+            )
+        }
+    }
+
+    test("GTDB: seven ranks from domain") {
+        when {
+            process { inputs('0 Domain Division Class Order Family Genus Species Source_ID', [
+                [ 'genus', 'Bacteria;Actinobacteriota;Actinomycetia;Mycobacteriales;Micromonosporaceae;Glycomyces', 'Glycomyces' ]
+            ]) }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert ranks(process.out) == [
+                    'domain phylum class order family genus species',
+                    'Bacteria Actinobacteriota Actinomycetia Mycobacteriales Micromonosporaceae Glycomyces NA'
+                ] }
+            )
+        }
+    }
+
+    // EUKulele does not know the rank phylum, so it leaves that column out
+    test("EukZoo: ranks from supergroup, with phylum instead of division") {
+        when {
+            process { inputs('Source_ID Strain Supergroup Phylum Class Order Family Genus Species Notes', [
+                [ 'order', 'Alveolate;Chromerida;Chromeraceae', 'Chromeraceae' ]
+            ]) }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert ranks(process.out) == [
+                    'supergroup class order family genus species',
+                    'Alveolate Chromerida Chromeraceae NA NA NA'
+                ] }
+            )
+        }
+    }
+
+    test("classification that does not fit the ranks - fails") {
+        when {
+            process { inputs('Source_ID Domain Supergroup Division Class Order Family Genus Species', [
+                [ 'class', 'Bacteria;Actinobacteriota;Actinomycetia', 'Actinomycetia' ]
+            ]) }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('do not match the ranks of the database: domain, supergroup, division') }
+            )
+        }
+    }
+}

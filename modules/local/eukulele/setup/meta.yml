@@ -20,10 +20,11 @@ input:
         type: directory
         description: Directory the database is in, or is downloaded to
 output:
-  ready:
-    - "true":
-        type: boolean
-        description: Emitted when the database is ready to use
+  header:
+    - tax-table.header.txt:
+        type: file
+        description: Header of the database's taxonomy table, which names its ranks. Written when the database is ready to use
+        pattern: "tax-table.header.txt"
   versions:
     - versions.yml:
         type: file

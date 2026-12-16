@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Breaking changes`
 
+- [#NN](https://github.com/nf-core/metatdenovo/pull/NN) - The rank columns in the EUKulele taxonomy table follow the ranks of the database. With PhyloDB and MarRef-MMETSP, every column after `domain` held the rank above the one it is named after; these databases now also get a `supergroup` column. With MMETSP, EukProt and EukZoo, the first column is now `supergroup` instead of `domain`. The columns are unchanged for GTDB. Closes [#643](https://github.com/nf-core/metatdenovo/issues/643) (@erikrikarddaniel)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - The directories in `eukulele/` are renamed: there is one per batch of proteins, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>` (@erikrikarddaniel)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel)
 

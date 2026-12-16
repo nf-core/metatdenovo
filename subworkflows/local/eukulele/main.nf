@@ -40,8 +40,8 @@ workflow EUKULELE {
         ch_batches
             .combine(database)
             // EUKulele builds what the database lacks inside its directory, so no batch may start before the setup is done
-            .combine(EUKULELE_SETUP.out.ready)
-            .map { meta, faa, n, dbname, directory, _ready ->
+            .combine(EUKULELE_SETUP.out.header)
+            .map { meta, faa, n, dbname, directory, _header ->
                 def parent = [ id: "${meta.id}.${dbname ?: 'userdb'}", caller: meta.caller, db: dbname ?: '' ]
                 [ parent + [ id: String.format('%s.%05d', parent.id, n), batch: n, parent: parent ], faa, parent.db, directory ]
             }
@@ -52,7 +52,8 @@ workflow EUKULELE {
         EUKULELE_SEARCH.out.taxonomy_estimation
             .map { meta, taxonomy, _dbname -> [ meta.parent, [ meta.batch, taxonomy ] ] }
             .groupTuple()
-            .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
+            .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] },
+        EUKULELE_SETUP.out.header.first()
     )
 
     ch_sum_taxonomy = FORMAT_EUKULELE_TAX.out.tax

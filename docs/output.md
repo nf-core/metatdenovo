@@ -384,6 +384,10 @@ GTDB currently only works as a user provided database, i.e. data must be downloa
 
 The directories in `eukulele/` are one per batch of proteins, numbered `00001`, `00002`, ... (see `--eukulele_batchsize`).
 With a user-provided database, `<database>` is `userdb`.
+The rank columns in the summary table are those of the database, e.g. `domain`, `phylum`, `class`, `order`, `family`, `genus` and `species` for GTDB.
+PhyloDB and MarRef-MMETSP also have `supergroup`, and databases without a domain, such as MMETSP, start with `supergroup`.
+EUKulele fills PhyloDB's supergroup with the domain.
+The `phylum` column holds the rank that EUKulele calls division.
 EUKulele's own tables of counts per rank are not part of the output, since [EUKulele mixes up the ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70).
 
 <details markdown="1">

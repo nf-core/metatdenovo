@@ -31,7 +31,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.ready == [ true ] },
+                { assert path(process.out.header[0]).text == '\tDomain\tSource_ID\n' },
                 { assert file("$workDir/eukdb/diamond/reference.pep.dmnd").size() > 0 },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
@@ -47,7 +47,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert file("$workDir/eukdb/phylodb/diamond/reference.pep.dmnd").size() > 0 }
+                { assert file("$workDir/eukdb/phylodb/diamond/reference.pep.dmnd").size() > 0 },
+                { assert path(process.out.header[0]).text == '\tDomain\tSource_ID\n' }
             )
         }
     }

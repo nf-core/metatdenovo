@@ -11,8 +11,8 @@ process EUKULELE_SETUP {
     tuple val(dbname), path(eukdb)
 
     output:
-    val true           , emit: ready
-    path "versions.yml", emit: versions, topic: versions
+    path "tax-table.header.txt", emit: header
+    path "versions.yml"        , emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -44,6 +44,13 @@ process EUKULELE_SETUP {
         exit 1
     fi
 
+    # EUKulele uses ${eukdb} itself only if it holds all three files
+    db=$eukdb
+    if [ ! -e \$db/reference.pep.fa ] || [ ! -e \$db/prot-map.json ] || [ ! -e \$db/tax-table.txt ]; then
+        db=$eukdb/$dbname
+    fi
+    head -n 1 \$db/tax-table.txt > tax-table.header.txt
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         eukulele: \$(EUKulele --version 2>&1 | grep "current EUKulele version" | sed "s/The current EUKulele version is //")
@@ -52,6 +59,8 @@ process EUKULELE_SETUP {
 
     stub:
     """
+    printf 'Source_ID\\tDomain\\n' > tax-table.header.txt
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         eukulele: 2.1.2
