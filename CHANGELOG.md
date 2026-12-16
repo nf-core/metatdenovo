@@ -9,19 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele runs on batches of proteins, in parallel and resumable per batch (`--eukulele_batchsize`). The directories in `eukulele/` are one per batch, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>`. Closes [#574](https://github.com/nf-core/metatdenovo/issues/574) (@erikrikarddaniel)
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel)
-- [#641](https://github.com/nf-core/metatdenovo/pull/641) - Prodigal runs on batches of contigs, in parallel and resumable per batch (`--prodigal_batchsize`). In assemblies larger than one batch, the `ID`s in `prodigal/*.prodigal.gff.gz` are not unique; use `*.prodigal_format.gff.gz` instead. Closes [#577](https://github.com/nf-core/metatdenovo/issues/577) (@erikrikarddaniel)
-- [#640](https://github.com/nf-core/metatdenovo/pull/640) - eggNOG-mapper runs on batches of proteins, in parallel and resumable per batch (`--eggnog_batchsize`). The files in `eggnog/` are one set per batch. Closes [#576](https://github.com/nf-core/metatdenovo/issues/576) (@erikrikarddaniel)
-- [#639](https://github.com/nf-core/metatdenovo/pull/639) - The KofamScan, InterProScan and Diamond taxonomy output files, one per batch of proteins, are numbered with five digits instead of three, so that they sort correctly in runs with more than 999 batches (@erikrikarddaniel)
-- [#638](https://github.com/nf-core/metatdenovo/pull/638) - dbCAN runs on batches of proteins, in parallel and resumable per batch (`--dbcan_batchsize`). Closes [#575](https://github.com/nf-core/metatdenovo/issues/575) (@erikrikarddaniel)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele runs on batches of proteins, in parallel and resumable per batch (`--eukulele_batchsize`). The directories in `eukulele/` are one per batch, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>`. Closes [#574](https://github.com/nf-core/metatdenovo/issues/574) (@erikrikarddaniel, reviewed by @piplus2)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel, reviewed by @piplus2)
+- [#641](https://github.com/nf-core/metatdenovo/pull/641) - Prodigal runs on batches of contigs, in parallel and resumable per batch (`--prodigal_batchsize`). In assemblies larger than one batch, the `ID`s in `prodigal/*.prodigal.gff.gz` are not unique; use `*.prodigal_format.gff.gz` instead. Closes [#577](https://github.com/nf-core/metatdenovo/issues/577) (@erikrikarddaniel, reviewed by @apeltzer)
+- [#640](https://github.com/nf-core/metatdenovo/pull/640) - eggNOG-mapper runs on batches of proteins, in parallel and resumable per batch (`--eggnog_batchsize`). The files in `eggnog/` are one set per batch. Closes [#576](https://github.com/nf-core/metatdenovo/issues/576) (@erikrikarddaniel, reviewed by @piplus2)
+- [#639](https://github.com/nf-core/metatdenovo/pull/639) - The KofamScan, InterProScan and Diamond taxonomy output files, one per batch of proteins, are numbered with five digits instead of three, so that they sort correctly in runs with more than 999 batches (@erikrikarddaniel, reviewed by @FelixKrueger)
+- [#638](https://github.com/nf-core/metatdenovo/pull/638) - dbCAN runs on batches of proteins, in parallel and resumable per batch (`--dbcan_batchsize`). Closes [#575](https://github.com/nf-core/metatdenovo/issues/575) (@erikrikarddaniel, reviewed by @FelixKrueger)
 
 ### `Fixed`
 
 - [#646](https://github.com/nf-core/metatdenovo/pull/646) - The rank columns in `summary_tables/*.eukulele.taxonomy.tsv.gz` hold the ranks they are named after. With PhyloDB and MarRef-MMETSP, every column after `domain` held the rank above; these tables now also have a `supergroup` column. With MMETSP and EukProt, the first column is now called `supergroup` instead of `domain`. Do not combine these tables with tables from earlier versions. Tables made with GTDB are unchanged. Closes [#643](https://github.com/nf-core/metatdenovo/issues/643) (@erikrikarddaniel)
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele works with a user-provided database (`--eukulele_dbpath` without `--eukulele_db`) and with `--eukulele_method mags`; both always failed after EUKulele had finished. Without any database, the pipeline stops at the start (@erikrikarddaniel)
-- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's database is downloaded and indexed once, before the searches, so that parallel searches do not write to it at the same time (@erikrikarddaniel)
-- [#641](https://github.com/nf-core/metatdenovo/pull/641) - The total and mean amino acid lengths of Prodigal, TransDecoder and MetaEuk ORFs in the MultiQC report are correct also above 2.1 billion amino acids (@erikrikarddaniel)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele works with a user-provided database (`--eukulele_dbpath` without `--eukulele_db`) and with `--eukulele_method mags`; both always failed after EUKulele had finished. Without any database, the pipeline stops at the start (@erikrikarddaniel, reviewed by @piplus2)
+- [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's database is downloaded and indexed once, before the searches, so that parallel searches do not write to it at the same time (@erikrikarddaniel, reviewed by @piplus2)
+- [#641](https://github.com/nf-core/metatdenovo/pull/641) - The total and mean amino acid lengths of Prodigal, TransDecoder and MetaEuk ORFs in the MultiQC report are correct also above 2.1 billion amino acids (@erikrikarddaniel, reviewed by @apeltzer)
 
 ### `Dependencies`
 
@@ -31,10 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Deprecated`
 
 ## v2.1.0 - [2026-12-11]
-
-### `Breaking changes`
-
-- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
 
 ### `Added`
 
@@ -50,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#614](https://github.com/nf-core/metatdenovo/pull/614) - Template updated to nf-core/tools 4.2.1 and FastQC updated to 0.13.0 (@erikrikarddaniel, reviewed by @danilodileo)
 - [#609](https://github.com/nf-core/metatdenovo/pull/609) - The default `--kofamscan_batchsize` is 50 million residues, so a KofamScan batch finishes within the default time limit (@erikrikarddaniel, reviewed by @danilodileo)
 - [#608](https://github.com/nf-core/metatdenovo/pull/608) - `--save_parquet` reads `NA` as missing, so missing values are NULL in the Parquet tables instead of the text `NA`, and an `NA` in a numeric column no longer fails or turns the column into text (@erikrikarddaniel, reviewed by @danilodileo)
+- [#598](https://github.com/nf-core/metatdenovo/pull/598) - Nextflow `>=26.04.0` is required, and a parameter the pipeline does not define is an error instead of a warning, so a run on an older Nextflow, or one that sets a removed parameter (see `Deprecated`), fails at launch (@danilodileo, reviewed by @erikrikarddaniel, @mashehu)
 
 ### `Fixed`
 
