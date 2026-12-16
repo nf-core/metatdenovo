@@ -1,0 +1,86 @@
+nextflow_process {
+
+    name "Test Process EUKULELE_SETUP"
+    script "../main.nf"
+    process "EUKULELE_SETUP"
+
+    tag "modules"
+    tag "modules_local"
+    tag "eukulele"
+    tag "eukulele/setup"
+
+    def inputs = { String fasta, String dbname, String subdir ->
+        """
+        def db  = file("\${workDir}/eukdb")
+        def dir = db.resolve('${subdir}')
+        dir.mkdirs()
+        dir.resolve('reference.pep.fa').text = '${fasta}'
+        dir.resolve('prot-map.json').text    = '{"p0": "S0"}'
+        dir.resolve('tax-table.txt').text    = '\\tDomain\\tSource_ID\\n0\\tEukaryota\\tS0\\n'
+
+        input[0] = [ '${dbname}', db ]
+        """
+    }
+
+    test("user-provided database without index - index is built") {
+
+        when {
+            process { inputs('>p0\\nMKVLAAGIVGLCAKAYWDERT\\n', '', '.') }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.ready == [ true ] },
+                { assert file("$workDir/eukdb/diamond/reference.pep.dmnd").size() > 0 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("named database already downloaded - index is built in its directory") {
+
+        when {
+            process { inputs('>p0\\nMKVLAAGIVGLCAKAYWDERT\\n', 'phylodb', 'phylodb') }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file("$workDir/eukdb/phylodb/diamond/reference.pep.dmnd").size() > 0 }
+            )
+        }
+    }
+
+    // EUKulele itself exits 0 here
+    test("reference that is not FASTA - fails") {
+
+        when {
+            process { inputs('not a fasta file', '', '.') }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('EUKulele did not build a Diamond database in eukdb') },
+                { assert process.errorReport.contains('Error detecting input file format') }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process { inputs('', 'phylodb', 'phylodb') }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

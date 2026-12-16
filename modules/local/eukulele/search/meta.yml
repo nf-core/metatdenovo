@@ -27,14 +27,10 @@ output:
     type: file
     description: EUKulele taxonomy estimation output
     pattern: "*/taxonomy_estimation/*.out.gz"
-  taxonomy_counts:
-    type: file
-    description: EUKulele taxonomy counts output
-    pattern: "*/taxonomy_counts/*.csv.gz"
   diamond:
     type: directory
     description: DIAMOND alignment results
-    pattern: "*/mets_full/diamond/*"
+    pattern: "*/{mets,mags}_full/diamond/*"
   versions_eukulele:
     - - "${task.process}":
           type: string

@@ -160,7 +160,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert !process.success },
-                { assert process.stdout.toString().contains("didn't match the expected <sample>.<caller> pattern") }
+                { assert (process.stdout + process.stderr).toString().contains("didn't match the expected <sample>.<caller> pattern") }
             )
         }
     }

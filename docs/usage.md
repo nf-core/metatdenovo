@@ -301,13 +301,23 @@ Metatdenovo uses two different programs for taxonomy annotation: EUKulele and Di
 #### Taxonomic annotation with EUKulele
 
 EUKulele can be run with different reference datasets.
-The default dataset is PhyloDB (`--eukulele_db phylodb` ) which works for mixed communities of prokaryotes and eukaryotes.
+There is no default, so choose one, provide your own or skip EUKulele with `--skip_eukulele`.
+PhyloDB (`--eukulele_db phylodb`) works for mixed communities of prokaryotes and eukaryotes.
 Other database options for running the pipeline are MMETSP (`--eukulele_db mmetsp`; for marine protists) and GTDB (`--eukulele_db gtdb`; for prokaryotes, both bacteria and archaea).
-You can also provide your own database, see the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#).
+You can also provide your own database with `--eukulele_dbpath` and without `--eukulele_db`, see the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#).
+The directory must contain `reference.pep.fa` (uncompressed), `tax-table.txt` and `prot-map.json`.
 
 Databases are automatically downloaded by the workflow, but if you already have them available you can use the `--eukulele_dbpath path/to/db` pointing
 to the root directory of the EUKulele databases.
-(The default for this parameter is `eukulele`.)
+(The default for this parameter is `./eukulele/`.)
+The pipeline also builds EUKulele's Diamond database there, if it is missing.
+If the directory is in cloud storage, e.g. `s3://`, make sure that it contains a complete database with a Diamond database, since otherwise every batch may download and build its own copy.
+
+EUKulele runs on batches of proteins, by default 500 million amino acids each (`--eukulele_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
+In our tests, 500 million amino acids took about 2 hours with 12 CPUs and the GTDB database, well within the default 16 hour time limit for `EUKULELE_SEARCH`.
+The time depends on your hardware and grows with the batch size, so raise the time limit too if you raise the batch size.
+EUKulele starts one thread per core of the machine, regardless of how many CPUs the task has, so batches that run side by side on one machine compete for the cores.
+The batch size has practically no effect on the taxonomy.
 
 > Please, check the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#) for more information about the databases.
 
