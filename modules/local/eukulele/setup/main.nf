@@ -47,7 +47,7 @@ process EUKULELE_SETUP {
     # EUKulele uses ${eukdb} itself only if it holds all three files
     db=$eukdb
     if [ ! -e \$db/reference.pep.fa ] || [ ! -e \$db/prot-map.json ] || [ ! -e \$db/tax-table.txt ]; then
-        db=$eukdb/$dbname
+        db=$eukdb/${dbname ?: ''}
     fi
     head -n 1 \$db/tax-table.txt > tax-table.header.txt
 

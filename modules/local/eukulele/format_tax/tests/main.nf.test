@@ -9,15 +9,16 @@ nextflow_process {
     tag "eukulele"
     tag "eukulele/format_tax"
 
-    // Headers as in the databases EUKulele downloads; rows are: level, full classification, classification
-    def inputs = { String header, List rows ->
+    // Headers are from the taxonomy tables EUKulele downloads, PhyloDB's as EUKulele converts it.
+    // Rows are: level, full classification, classification
+    def inputs = { String header, List rows, String db = '' ->
         def table = rows.withIndex().collect { r, i -> "0\\tp${i}\\t${r.join('\\t')}\\t100\\t0\\tS1\\n" }.join('')
         """
         def header = file("\${workDir}/tax-table.header.txt")
         header.text = '${header.replace(' ', '\\t')}\\n'
         def table = file("\${workDir}/taxonomy.out")
         table.text = '\\ttranscript_name\\tclassification_level\\tfull_classification\\tclassification\\tmax_score\\tambiguous\\tdatabase\\n${table}'
-        input[0] = [ [ id: 'test' ], table ]
+        input[0] = [ [ id: 'test', db: '${db}' ], table ]
         input[1] = header
         """
     }
@@ -27,7 +28,8 @@ nextflow_process {
         when {
             process { inputs('Source_ID Domain Supergroup Division Class Order Family Genus Species', [
                 [ 'species', 'Eukaryota;SAR;Ochrophyta;Bacillariophyta;Naviculales;Phaeodactylaceae;Phaeodactylum;P.tricornutum', 'P.tricornutum' ],
-                [ 'division', 'Eukaryota;SAR;Ochrophyta', 'Ochrophyta' ]
+                [ 'division', 'Eukaryota;SAR;Ochrophyta', 'Ochrophyta' ],
+                [ '', '', '' ] // EUKulele's output for a protein whose best hits share no rank
             ]) }
         }
         then {
@@ -36,7 +38,8 @@ nextflow_process {
                 { assert ranks(process.out) == [
                     'domain supergroup phylum class order family genus species',
                     'Eukaryota SAR Ochrophyta Bacillariophyta Naviculales Phaeodactylaceae Phaeodactylum P.tricornutum',
-                    'Eukaryota SAR Ochrophyta NA NA NA NA NA'
+                    'Eukaryota SAR Ochrophyta NA NA NA NA NA',
+                    'NA NA NA NA NA NA NA NA'
                 ] }
             )
         }
@@ -54,6 +57,41 @@ nextflow_process {
                 { assert ranks(process.out) == [
                     'domain phylum class order family genus species',
                     'Bacteria Actinobacteriota Actinomycetia Mycobacteriales Micromonosporaceae Glycomyces NA'
+                ] }
+            )
+        }
+    }
+
+    test("MMETSP: seven ranks from supergroup") {
+        when {
+            process { inputs('CYVERSE_PATH Source_ID_dup REF_STATUS Source_ID Strain Supergroup Division Class Order Family Genus Species Notes', [
+                [ 'class', 'Alveolata;Apicomplexa;Colpodellidea', 'Colpodellidea' ]
+            ], 'mmetsp') }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert ranks(process.out) == [
+                    'supergroup phylum class order family genus species',
+                    'Alveolata Apicomplexa Colpodellidea NA NA NA NA'
+                ] }
+            )
+        }
+    }
+
+    // Every Supergroup in EukProt's table is Eukaryota
+    test("EukProt: seven ranks, with the domain under its own name") {
+        when {
+            process { inputs('Source_ID Supergroup Division Class Order Family Genus Species', [
+                [ 'class', 'Eukaryota;Apusozoa;Diphyllatea', 'Diphyllatea' ]
+            ], 'eukprot') }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert ranks(process.out) == [
+                    'domain phylum class order family genus species',
+                    'Eukaryota Apusozoa Diphyllatea NA NA NA NA'
                 ] }
             )
         }

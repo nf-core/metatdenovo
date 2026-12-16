@@ -47,8 +47,12 @@ process FORMAT_EUKULELE_TAX {
         stop("EUKulele's classifications do not match the ranks of the database: ", paste(ranks, collapse = ", "))
     }
 
+    columns <- sub("division", "phylum", ranks)
+    # EukProt calls its first rank supergroup, but fills it with the domain
+    if ("${meta.db}" == "eukprot") columns <- sub("supergroup", "domain", columns)
+
     taxonomy %>%
-        separate(full_classification, sub("division", "phylum", ranks), sep = "\\\\s*;\\\\s*") %>%
+        separate(full_classification, columns, sep = "\\\\s*;\\\\s*") %>%
         write_tsv("${prefix}.taxonomy_classification.tsv.gz")
 
     writeLines(
