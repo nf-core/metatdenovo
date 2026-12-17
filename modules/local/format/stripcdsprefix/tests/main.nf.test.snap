@@ -31,7 +31,14 @@
                     [
                         "FORMAT_STRIPCDSPREFIX",
                         "gzip",
-                        "1.11"
+                        "1.15"
+                    ]
+                ],
+                "2": [
+                    [
+                        "FORMAT_STRIPCDSPREFIX",
+                        "sed",
+                        "4.10"
                     ]
                 ],
                 "counts": [
@@ -46,15 +53,22 @@
                     [
                         "FORMAT_STRIPCDSPREFIX",
                         "gzip",
-                        "1.11"
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "FORMAT_STRIPCDSPREFIX",
+                        "sed",
+                        "4.10"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-09T11:36:36.934600849",
+        "timestamp": "2026-12-17T19:36:06.762202862",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.04.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

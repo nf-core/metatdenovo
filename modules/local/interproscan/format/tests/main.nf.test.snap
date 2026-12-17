@@ -10,19 +10,26 @@
                         "test.interproscan.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_gawk": [
+                    [
+                        "INTERPROSCAN_FORMAT",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "INTERPROSCAN_FORMAT",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-13T11:50:47.774188",
+        "timestamp": "2026-12-17T19:36:35.640929763",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

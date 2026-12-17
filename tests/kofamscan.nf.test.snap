@@ -49,7 +49,8 @@
                     "subread": "2.1.1"
                 },
                 "FORMAT_GFF2BED": {
-                    "gzip": 1.11
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_LOCUSCONSOLIDATE": {
                     "coreutils": 9.12,
@@ -57,13 +58,18 @@
                     "gzip": 1.15
                 },
                 "FORMAT_PRODIGAL_GFF": {
-                    "gzip": 1.11
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "FORMAT_STRIPCDSPREFIX": {
-                    "gzip": 1.11
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "KOFAMSCAN_FORMAT": {
-                    "gzip": 1.11
+                    "coreutils": 9.12,
+                    "grep": 3.12,
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "KOFAMSCAN_SCAN": {
                     "kofamscan": "1.3.0",

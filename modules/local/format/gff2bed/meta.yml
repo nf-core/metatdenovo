@@ -16,18 +16,81 @@ input:
       description: One ORF caller's CDS-containing GFF output file
       pattern: "*.gff{3,.gz,}"
 output:
-  - meta:
-      type: map
-      description: Groovy Map containing sample information
-  - bed:
-      type: file
-      description: BED6 file, one row per CDS feature, name column "<caller>:<ID>"
-      pattern: "*.bed"
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+  bed:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "${prefix}.bed":
+          type: file
+          description: BED6 file, one row per CDS feature, name column "<caller>:<ID>"
+          pattern: "*.bed"
+  versions_gawk:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_gzip:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - 'gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - 'gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14
+      build_id: bd-782448f0bf1f7c14_1
+      scan_id: sc-7817a65b881bd86d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:9d1d97aa206e3d32
+      build_id: bd-9d1d97aa206e3d32_1
+      scan_id: sc-c550e0904aa7dcf1_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:fe0796fd382fef5c
+      build_id: bd-fe0796fd382fef5c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:5ad601ac63fb93f4
+      build_id: bd-5ad601ac63fb93f4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6ee11b2b0c0568bf4377dcc52c422153f3a8ef6107ba8dd30b284a8d6b91838/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/format/gff2bed/.conda-lock/linux_amd64-bd-782448f0bf1f7c14_1.txt
+    linux/arm64:
+      lock_file: modules/local/format/gff2bed/.conda-lock/linux_arm64-bd-9d1d97aa206e3d32_1.txt

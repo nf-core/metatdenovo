@@ -30,8 +30,15 @@
                 "1": [
                     [
                         "FORMAT_METAEUKFAA",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "2": [
+                    [
+                        "FORMAT_METAEUKFAA",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ],
                 "format_faa": [
@@ -42,19 +49,26 @@
                         "test_format.faa.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_METAEUKFAA",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "FORMAT_METAEUKFAA",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-08-25T10:27:53.028896213",
+        "timestamp": "2026-12-17T19:35:26.201732874",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

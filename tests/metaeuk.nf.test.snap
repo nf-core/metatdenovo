@@ -46,7 +46,8 @@
                     "subread": "2.1.1"
                 },
                 "FORMAT_GFF2BED": {
-                    "gzip": 1.11
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_LOCUSCONSOLIDATE": {
                     "coreutils": 9.12,
@@ -54,13 +55,16 @@
                     "gzip": 1.15
                 },
                 "FORMAT_METAEUKFAA": {
-                    "gzip": 1.11
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_METAEUK_GFF": {
-                    "gzip": 1.11
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_STRIPCDSPREFIX": {
-                    "gzip": 1.11
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "MEGAHIT": {
                     "megahit": "1.2.9"
