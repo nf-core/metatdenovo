@@ -209,6 +209,7 @@ For a single set, `--user_orfs_gff` and `--user_orfs_faa` (optionally with `--us
 
 User ORFs are additive with `--orf_caller`: provide `--orf_caller`, user ORFs, or both, but at least one is required.
 Every `name` must be unique, and cannot collide with an active `--orf_caller` value.
+Within a set, features that share an `ID` are counted as one gene, also when they are on different contigs: the counts tables have one row for the `ID`, and the consolidated GFF keeps the `ID` on each of its features.
 
 ```csv title="orfs.csv"
 name,gff,faa

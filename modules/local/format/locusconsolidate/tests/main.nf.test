@@ -309,6 +309,41 @@ nextflow_process {
         }
     }
 
+    test("contig names with spaces stay whole") {
+
+        when {
+            process {
+                """
+                // Split on blanks, both contigs are k1 and X1 sorts between G1 and T1.
+                def bed = file("\${workDir}/spaces.bed")
+                bed.text = [
+                    ['k1 a', '0',   '300', 'prokka:G1',       '0', '+'],
+                    ['k1 b', '50',  '200', 'prodigal:X1',     '0', '+'],
+                    ['k1 a', '100', '400', 'transdecoder:T1', '0', '+']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff[0][1]).linesGzip == [
+                    'k1 a\tlocus_consolidate\tCDS\t1\t400\t.\t+\t.\tID=locus_k1 a_1_400_+',
+                    'k1 b\tlocus_consolidate\tCDS\t51\t200\t.\t+\t.\tID=X1'
+                ] },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    'X1\tprodigal\tX1',
+                    'locus_k1 a_1_400_+\tprokka\tG1',
+                    'locus_k1 a_1_400_+\ttransdecoder\tT1'
+                ] }
+            )
+        }
+    }
+
     test("two spliced genes that share only a later exon - fails") {
 
         when {

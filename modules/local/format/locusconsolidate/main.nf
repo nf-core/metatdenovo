@@ -30,7 +30,7 @@ process FORMAT_LOCUSCONSOLIDATE {
     // The sweep is greedy, so the input is sorted on a total order to make ties deterministic.
     // Awk compares fields that look like numbers as numbers (1.1 equals 1.10); appending "" compares text.
     // Only one contig is in memory at a time; GNU sort spills to disk above its -S limit.
-    def sort = "sort -S 2G -T . --parallel=${task.cpus}"
+    def sort = "sort -S 2G -T . --parallel=${task.cpus} -t \$'\\t'"
     """
     export LC_ALL=C
 
@@ -107,7 +107,7 @@ process FORMAT_LOCUSCONSOLIDATE {
         }
 
         END { flush_contig() }' \\
-        | ${sort} -t \$'\\t' -k1,1 -k2,2 -k3,3 -u \\
+        | ${sort} -k1,1 -k2,2 -k3,3 -u \\
         | awk 'BEGIN { print "ID\\tcaller\\torf" } { print }' \\
         | gzip -c > ${prefix}.members.tsv.gz
 
