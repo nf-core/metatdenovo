@@ -1,7 +1,7 @@
 name: "format_gff2bed"
 description: Converts one ORF caller's CDS-only GFF into a strand-aware BED6, tagging
   each feature's name column with "<caller>:<original ID>" so multiple callers'
-  output can be concatenated and fed to bedtools merge for locus consolidation
+  output can be concatenated and fed to FORMAT_LOCUSCONSOLIDATE
 keywords:
   - gff
   - bed

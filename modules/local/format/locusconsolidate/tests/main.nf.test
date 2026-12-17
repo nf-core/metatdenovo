@@ -177,6 +177,201 @@ nextflow_process {
         }
     }
 
+    test("several contigs - every table is sorted and an ORF id on two contigs gives one locus row") {
+
+        when {
+            process {
+                """
+                // k9 and k10 sort differently as text and as numbers. ORF_A is on both contigs, as can
+                // happen in a user-supplied GFF.
+                def bed = file("\${workDir}/contigs.bed")
+                bed.text = [
+                    ['k9',  '500', '900', 'prokka:GENE_2',       '0', '+'],
+                    ['k9',  '0',   '300', 'user:ORF_A',          '0', '-'],
+                    ['k10', '0',   '300', 'user:ORF_A',          '0', '-'],
+                    ['k9',  '510', '900', 'transdecoder:k9.p1',  '0', '+'],
+                    ['k10', '700', '990', 'transdecoder:k10.p1', '0', '+'],
+                    ['k10', '400', '600', 'prokka:GENE_1',       '0', '-']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff[0][1]).linesGzip == [
+                    'k10\tlocus_consolidate\tCDS\t1\t300\t.\t-\t.\tID=ORF_A',
+                    'k10\tlocus_consolidate\tCDS\t401\t600\t.\t-\t.\tID=GENE_1',
+                    'k10\tlocus_consolidate\tCDS\t701\t990\t.\t+\t.\tID=k10.p1',
+                    'k9\tlocus_consolidate\tCDS\t1\t300\t.\t-\t.\tID=ORF_A',
+                    'k9\tlocus_consolidate\tCDS\t501\t900\t.\t+\t.\tID=locus_k9_501_900_+'
+                ] },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    'GENE_1\tprokka\tGENE_1',
+                    'ORF_A\tuser\tORF_A',
+                    'k10.p1\ttransdecoder\tk10.p1',
+                    'locus_k9_501_900_+\tprokka\tGENE_2',
+                    'locus_k9_501_900_+\ttransdecoder\tk9.p1'
+                ] },
+                { assert path(process.out.provenance[0][1]).linesGzip == [
+                    'ID\tcallers\tn_calls',
+                    'GENE_1\tprokka\t1',
+                    'ORF_A\tuser\t1',
+                    'k10.p1\ttransdecoder\t1',
+                    'locus_k9_501_900_+\tprokka,transdecoder\t2'
+                ] }
+            )
+        }
+    }
+
+    test("names that look like numbers stay apart") {
+
+        when {
+            process {
+                """
+                // 1.1, 1.10 and 1.100 are equal as numbers, and 0 equals an unset awk variable.
+                // ORF 1.10 is merged on contig 1.1 and alone on contig 1.10.
+                def bed = file("\${workDir}/numbers.bed")
+                bed.text = [
+                    ['0',    '0',   '300', 'user:0',             '0', '+'],
+                    ['1.1',  '0',   '300', 'user:1.1',           '0', '+'],
+                    ['1.1',  '400', '700', 'user:1.10',          '0', '+'],
+                    ['1.1',  '690', '900', 'transdecoder:t1.p1', '0', '+'],
+                    ['1.1',  '950', '990', 'user:1.100',         '0', '+'],
+                    ['1.10', '0',   '300', 'user:1.10',          '0', '+']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    '0\tuser\t0',
+                    '1.1\tuser\t1.1',
+                    '1.10\tuser\t1.10',
+                    '1.100\tuser\t1.100',
+                    'locus_1.1_401_900_+\ttransdecoder\tt1.p1',
+                    'locus_1.1_401_900_+\tuser\t1.10'
+                ] },
+                { assert path(process.out.provenance[0][1]).linesGzip == [
+                    'ID\tcallers\tn_calls',
+                    '0\tuser\t1',
+                    '1.1\tuser\t1',
+                    '1.10\tuser\t1',
+                    '1.100\tuser\t1',
+                    'locus_1.1_401_900_+\ttransdecoder,user\t2'
+                ] }
+            )
+        }
+    }
+
+    test("positions are sorted as numbers and a locus does not reach the next contig") {
+
+        when {
+            process {
+                """
+                // As text, 1000 sorts before 900. ORF_A is merged on k1 and alone on k2.
+                def bed = file("\${workDir}/positions.bed")
+                bed.text = [
+                    ['k1', '1000', '1300', 'transdecoder:k1.p1', '0', '+'],
+                    ['k1', '900',  '1200', 'user:ORF_A',         '0', '+'],
+                    ['k2', '0',    '300',  'user:ORF_A',         '0', '+']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff[0][1]).linesGzip == [
+                    'k1\tlocus_consolidate\tCDS\t901\t1300\t.\t+\t.\tID=locus_k1_901_1300_+',
+                    'k2\tlocus_consolidate\tCDS\t1\t300\t.\t+\t.\tID=ORF_A'
+                ] },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    'ORF_A\tuser\tORF_A',
+                    'locus_k1_901_1300_+\ttransdecoder\tk1.p1',
+                    'locus_k1_901_1300_+\tuser\tORF_A'
+                ] }
+            )
+        }
+    }
+
+    test("contig names with spaces stay whole") {
+
+        when {
+            process {
+                """
+                // Split on blanks, both contigs are k1 and X1 sorts between G1 and T1.
+                def bed = file("\${workDir}/spaces.bed")
+                bed.text = [
+                    ['k1 a', '0',   '300', 'prokka:G1',       '0', '+'],
+                    ['k1 b', '50',  '200', 'prodigal:X1',     '0', '+'],
+                    ['k1 a', '100', '400', 'transdecoder:T1', '0', '+']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff[0][1]).linesGzip == [
+                    'k1 a\tlocus_consolidate\tCDS\t1\t400\t.\t+\t.\tID=locus_k1 a_1_400_+',
+                    'k1 b\tlocus_consolidate\tCDS\t51\t200\t.\t+\t.\tID=X1'
+                ] },
+                { assert path(process.out.members[0][1]).linesGzip == [
+                    'ID\tcaller\torf',
+                    'X1\tprodigal\tX1',
+                    'locus_k1 a_1_400_+\tprokka\tG1',
+                    'locus_k1 a_1_400_+\ttransdecoder\tT1'
+                ] }
+            )
+        }
+    }
+
+    test("two spliced genes that share only a later exon - fails") {
+
+        when {
+            process {
+                """
+                // The first exons are apart, so each gene has its own locus when the second exons overlap.
+                def bed = file("\${workDir}/conflict.bed")
+                bed.text = [
+                    ['k1', '0',   '100', 'metaeuk:GENE_M', '0', '+'],
+                    ['k1', '200', '300', 'user:GENE_U',    '0', '+'],
+                    ['k1', '400', '500', 'metaeuk:GENE_M', '0', '+'],
+                    ['k1', '450', '550', 'user:GENE_U',    '0', '+']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], bed ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                // Newer Nextflow versions write task errors to stderr.
+                { assert (process.stdout + process.stderr).any { l -> l.contains('ERROR: group at k1:401-550(+) holds ORFs from 2 different loci') } }
+            )
+        }
+    }
+
     test("bed - stub") {
 
         options "-stub"

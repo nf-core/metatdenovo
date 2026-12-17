@@ -123,18 +123,14 @@ This is a fresh run, not a `-resume` of the original session.
 
 ## Protein consolidation on very large assemblies
 
-Protein consolidation runs by default, and its first step, `FORMAT_LOCUSFAA`, holds every called protein sequence in memory on a single CPU.
-On an assembly of 82 million contigs with three ORF sources it needed 126 GB and close to four days.
-The default allowance is 36 GB and 8 hours, doubled on one retry, so a run of that size fails at this step.
+Protein consolidation runs by default.
+Its first steps, `FORMAT_LOCUSCONSOLIDATE` and `FORMAT_LOCUSFAA`, sort on disk instead of in memory, so they need free space in the work directory: a few times the size of the uncompressed proteins.
 
-Give it, and `MMSEQS_CREATETSV` later in the clustering, more resources in a config file passed with `-c`:
+`MMSEQS_CREATETSV`, later in the clustering, needed 15 GB on an assembly of 82 million contigs with three ORF sources, more than its default allowance of 6 GB, doubled on one retry.
+Give it more memory in a config file passed with `-c`:
 
 ```groovy
 process {
-    withName: 'FORMAT_LOCUSFAA' {
-        memory = 160.GB
-        time   = 5.d
-    }
     withName: '.*:MMSEQS_FASTA_CLUSTER:MMSEQS_CREATETSV' {
         memory = 24.GB
     }

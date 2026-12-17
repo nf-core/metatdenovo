@@ -30,8 +30,22 @@
                 "1": [
                     [
                         "FORMAT_LOCUSFAA",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "2": [
+                    [
+                        "FORMAT_LOCUSFAA",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "3": [
+                    [
+                        "FORMAT_LOCUSFAA",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ],
                 "faa": [
@@ -42,19 +56,33 @@
                         "test.locus.faa.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_LOCUSFAA",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_LOCUSFAA",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "FORMAT_LOCUSFAA",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-08-25T10:28:55.604164954",
+        "timestamp": "2026-12-16T20:02:36.444701715",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

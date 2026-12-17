@@ -1,10 +1,7 @@
 name: "format_locusconsolidate"
-description: Turns bedtools-merge output (strand-aware merged CDS intervals from multiple
-  ORF callers) into a consolidated GFF, applying the ID-inheritance rule -- a locus with a
-  single distinct contributor keeps that contributor's own original ID, a locus with
-  several distinct contributors gets a fresh coordinate-derived ID -- plus a separate
-  provenance table recording which caller(s) contributed to each locus and how many
-  independent calls it received
+description: Groups the CDS calls of several ORF callers into loci. A locus with a single
+  contributing ORF keeps that ORF's ID, a locus with several gets a new ID made from its
+  coordinates. Two tables record which ORFs and callers contributed to each locus
 keywords:
   - gff
   - bed
@@ -14,36 +11,124 @@ input:
   - meta:
       type: map
       description: Groovy Map containing sample information
-  - merged_bed:
+  - bed:
       type: file
       description: >
-        bedtools merge output over all active callers' CDS intervals, 6 columns:
-        chr, start (0-based), end, strand, distinct "<caller>:<original ID>" names, count
+        CDS intervals of all active callers in one file, in any order, 6 columns:
+        chr, start (0-based), end, "<caller>:<ORF ID>", 0, strand
       pattern: "*.bed"
 output:
-  - meta:
-      type: map
-      description: Groovy Map containing sample information
-  - gff:
-      type: file
-      description: Consolidated CDS GFF, one row per merged locus
-      pattern: "*.gff.gz"
-  - provenance:
-      type: file
-      description: Per-locus provenance table (ID, callers, n_calls)
-      pattern: "*.provenance.tsv.gz"
-  - members:
-      type: file
-      description: >
-        Per-locus membership table (ID, caller, orf), one row per original per-caller ORF
-        the locus was merged from, deduplicated across the exon segments of a multi-exon
-        gene. Lets a locus with a synthesized ID be traced back to a protein sequence.
-      pattern: "*.members.tsv.gz"
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+  gff:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "${prefix}.gff.gz":
+          type: file
+          description: Consolidated CDS GFF, one row per merged CDS interval. A spliced gene has several rows with the same ID
+          pattern: "*.gff.gz"
+  provenance:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "${prefix}.provenance.tsv.gz":
+          type: file
+          description: Per-locus provenance table (ID, callers, n_calls), sorted by ID
+          pattern: "*.provenance.tsv.gz"
+  members:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "${prefix}.members.tsv.gz":
+          type: file
+          description: >
+            Per-locus membership table (ID, caller, orf), sorted on all three columns, one row per
+            original per-caller ORF the locus was merged from, deduplicated across the exon segments
+            of a multi-exon gene. Lets a locus with a synthesized ID be traced back to a protein sequence.
+          pattern: "*.members.tsv.gz"
+  versions_coreutils:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - coreutils:
+          type: string
+          description: The name of the tool
+      - 'sort --version | sed "1!d; s/.* //"':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_gawk:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_gzip:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - 'gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - coreutils:
+          type: string
+          description: The name of the tool
+      - 'sort --version | sed "1!d; s/.* //"':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - 'gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14
+      build_id: bd-782448f0bf1f7c14_1
+      scan_id: sc-7817a65b881bd86d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:9d1d97aa206e3d32
+      build_id: bd-9d1d97aa206e3d32_1
+      scan_id: sc-c550e0904aa7dcf1_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:fe0796fd382fef5c
+      build_id: bd-fe0796fd382fef5c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:5ad601ac63fb93f4
+      build_id: bd-5ad601ac63fb93f4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6ee11b2b0c0568bf4377dcc52c422153f3a8ef6107ba8dd30b284a8d6b91838/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/format/locusconsolidate/.conda-lock/linux_amd64-bd-782448f0bf1f7c14_1.txt
+    linux/arm64:
+      lock_file: modules/local/format/locusconsolidate/.conda-lock/linux_arm64-bd-9d1d97aa206e3d32_1.txt
