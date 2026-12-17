@@ -138,3 +138,50 @@ process {
 ```
 
 Or turn the step off with `--skip_protein_consolidation`; see [Protein consolidation](../usage.md#consolidating-calls-for-the-same-gene) for what that costs.
+
+## Mapping and counting on very large assemblies
+
+The defaults suit most assemblies.
+On very large ones, mapping and counting need more than the defaults, and some steps need much less than they ask for.
+These peaks are from an assembly of 82 million contigs, with reads from 95 samples:
+
+| Process                               | Default (CPUs / memory) | Peak memory              | CPUs used (median) |
+| ------------------------------------- | ----------------------- | ------------------------ | ------------------ |
+| `BBMAP_ALIGN`                         | 6 / 36 GB               | 320–339 GB               | 47 of 48           |
+| `SAMTOOLS_SORT`                       | 6 / 36 GB               | 48–74 GB (at 48 threads) | 3.7 of 48          |
+| `FEATURECOUNTS_CDS`                   | 6 / 36 GB               | 42–68 GB                 | 1.2 of 24          |
+| `SAMTOOLS_TRIMHEADER`                 | 6 / 36 GB               | 25–29 GB                 | 4.1 of 24          |
+| `SAMTOOLS_IDXSTATS`                   | 1 / 12 GB               | 15–17 GB                 | 1                  |
+| `SAMTOOLS_INDEX`                      | 2 / 12 GB               | 9–12 GB                  | 2.5                |
+| `SAMTOOLS_STATS`, `SAMTOOLS_FLAGSTAT` | 1 / 6 GB                | 5.5–5.7 GB               | ≤ 1                |
+
+Memory is doubled on one retry after a task runs out of it, so `SAMTOOLS_IDXSTATS` succeeds on its second attempt here.
+BBMap's peak is the Java heap it was given, 90% of the task's memory, so it shows what the run allowed, not what BBMap needed.
+
+Two things matter when you set these in a config file passed with `-c`:
+
+- Nextflow reserves what a task requests, not what it uses.
+  A step that asks for as much as `BBMAP_ALIGN` waits for a whole mapping slot to free up.
+  On one run, sorts queued behind the mapping for days and then delayed the last mapping tasks by about 5 hours.
+  Ask for what the step uses, so that it can run beside the mapping.
+- `samtools sort` uses about 768 MB per thread, so more CPUs raise its memory without making it much faster.
+  `featureCounts` also used little more than one CPU.
+
+For example:
+
+```groovy
+process {
+    withName: 'BBMAP_ALIGN' {
+        cpus   = 48
+        memory = 400.GB
+    }
+    withName: 'SAMTOOLS_SORT' {
+        cpus   = 8
+        memory = { 48.GB * task.attempt }
+    }
+    withName: 'FEATURECOUNTS_CDS' {
+        cpus   = 2
+        memory = { 80.GB * task.attempt }
+    }
+}
+```
