@@ -21,8 +21,15 @@
                 "2": [
                     [
                         "FORMAT_CLUSTERREPS",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "3": [
+                    [
+                        "FORMAT_CLUSTERREPS",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ],
                 "clusters": [
@@ -41,19 +48,26 @@
                         "test.representatives.txt:md5,0dee9e64c1e7849e739b5dbb7c3c4f7f"
                     ]
                 ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_CLUSTERREPS",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "FORMAT_CLUSTERREPS",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-08-25T12:25:01.331627558",
+        "timestamp": "2026-12-17T19:31:37.143649568",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     },
     "cluster table - stub": {
@@ -78,8 +92,15 @@
                 "2": [
                     [
                         "FORMAT_CLUSTERREPS",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "3": [
+                    [
+                        "FORMAT_CLUSTERREPS",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ],
                 "clusters": [
@@ -98,19 +119,26 @@
                         "test.representatives.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_CLUSTERREPS",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "FORMAT_CLUSTERREPS",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-08-25T12:25:08.55323738",
+        "timestamp": "2026-12-17T19:31:54.31409705",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

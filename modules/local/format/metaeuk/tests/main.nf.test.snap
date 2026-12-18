@@ -10,19 +10,26 @@
                         "test_format.gff.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_METAEUK_GFF",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
                 "versions_gzip": [
                     [
                         "FORMAT_METAEUK_GFF",
                         "gzip",
-                        "1.11"
+                        "1.15"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-13T19:14:18.682973653",
+        "timestamp": "2026-12-17T19:34:44.576521437",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

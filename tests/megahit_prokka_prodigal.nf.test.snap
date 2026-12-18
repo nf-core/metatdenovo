@@ -59,7 +59,8 @@
                     "pigz": 2.8
                 },
                 "FORMAT_GFF2BED": {
-                    "gzip": 1.11
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_LOCUSCONSOLIDATE": {
                     "coreutils": 9.12,
@@ -67,10 +68,12 @@
                     "gzip": 1.15
                 },
                 "FORMAT_PRODIGAL_GFF": {
-                    "gzip": 1.11
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "FORMAT_STRIPCDSPREFIX": {
-                    "gzip": 1.11
+                    "gzip": 1.15,
+                    "sed": 4.1
                 },
                 "GFF_CAT": {
                     "coreutils": 9.4,

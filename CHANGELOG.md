@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Changed`
 
 - [#649](https://github.com/nf-core/metatdenovo/pull/649) - `SAMTOOLS_IDXSTATS` asks for 12 GB of memory instead of 6 GB, so that it succeeds on very large assemblies. The [large datasets page](docs/usage/large_datasets.md) has a new section on the memory and CPUs that mapping and counting use. Closes [#557](https://github.com/nf-core/metatdenovo/issues/557) (@erikrikarddaniel)
+- [#648](https://github.com/nf-core/metatdenovo/pull/648) - The small steps that reformat tables and sequence files run in one container with GNU awk, sed, grep and coreutils, instead of the BusyBox tools of the gzip container, so they behave the same with Docker, Singularity and Conda. The output is unchanged, but a run resumed from an earlier version repeats these steps. Closes [#590](https://github.com/nf-core/metatdenovo/issues/590) (@erikrikarddaniel)
 - [#647](https://github.com/nf-core/metatdenovo/pull/647) - Merging the calls of several ORF callers into loci, and picking one protein per locus, sort on disk instead of holding everything in memory, which is many times faster and uses much less memory on large assemblies. The proteins reach MMseqs2 in another order than before, so a few protein clusters can have other members than in earlier versions. Closes [#573](https://github.com/nf-core/metatdenovo/issues/573) and [#560](https://github.com/nf-core/metatdenovo/issues/560) (@erikrikarddaniel, reviewed by @pinin4fjords)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele runs on batches of proteins, in parallel and resumable per batch (`--eukulele_batchsize`). The directories in `eukulele/` are one per batch, named `<assembly_name>.<orfcaller_name>.<database>.<nnnnn>`. Closes [#574](https://github.com/nf-core/metatdenovo/issues/574) (@erikrikarddaniel, reviewed by @piplus2)
 - [#642](https://github.com/nf-core/metatdenovo/pull/642) - EUKulele's `taxonomy_counts` tables are no longer published, since [EUKulele mixes up the taxonomic ranks in them](https://github.com/AlexanderLabWHOI/EUKulele/issues/70). The files in `summary_tables/` are not made from them (@erikrikarddaniel, reviewed by @piplus2)
@@ -29,9 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
-| Tool     | Previous version | New version |
-| -------- | ---------------- | ----------- |
-| bedtools | 2.31.1           |             |
+| Tool      | Previous version | New version |
+| --------- | ---------------- | ----------- |
+| bedtools  | 2.31.1           |             |
+| coreutils |                  | 9.12        |
+| gawk      | 5.3.0            | 5.4.2       |
+| grep      |                  | 3.12        |
+| gzip      | 1.11             | 1.15        |
+| sed       |                  | 4.10        |
 
 ### `Deprecated`
 
