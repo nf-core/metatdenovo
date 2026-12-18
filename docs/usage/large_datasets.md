@@ -4,12 +4,13 @@
 
 Large projects -- many samples, deep sequencing, or both -- can push Megahit past the memory available on a given system.
 This page gives concrete starting points for three params that can bring memory use back down, in the order we'd suggest trying them, with the caveat below.
+Later sections cover protein consolidation and mapping and counting on very large assemblies, with measured numbers.
 
 Before any of that: the choice of assembler itself matters most.
 Megahit (the pipeline's default, `--assembler megahit`) is substantially less memory-hungry than Spades (`--assembler spades`) for the same data, so if you're running Spades and hitting memory limits, switching to Megahit is the single biggest lever available -- try that before reaching for any of the three params below.
 
 > [!WARNING]
-> Only one of the numbers below (`--bbnorm_target 50`) comes from real, reported experience.
+> Only one of the assembly numbers below (`--bbnorm_target 50`) comes from real, reported experience.
 > The rest are either Megahit's own documented presets or educated-guess starting points, not yet backed by our own benchmarks.
 > Treat them as a first attempt, not a tuned recommendation, and please report back what worked (or didn't) for your dataset via a [GitHub issue](https://github.com/nf-core/metatdenovo/issues) -- that's how this page will get more precise over time.
 
@@ -138,3 +139,55 @@ process {
 ```
 
 Or turn the step off with `--skip_protein_consolidation`; see [Protein consolidation](../usage.md#consolidating-calls-for-the-same-gene) for what that costs.
+
+## Mapping and counting on very large assemblies
+
+The defaults suit most assemblies.
+On very large ones, mapping and counting need more than the defaults, and some steps need much less than they ask for.
+These peaks are from an assembly of 82 million contigs, with reads from 95 samples.
+That run gave `BBMAP_ALIGN` and `SAMTOOLS_SORT` 48 CPUs and 400 GB, and the other `process_medium` steps 24 CPUs and 200 GB, so the CPU column is out of those:
+
+| Process                               | Default (CPUs / memory) | Peak memory              | CPUs used (median) |
+| ------------------------------------- | ----------------------- | ------------------------ | ------------------ |
+| `BBMAP_ALIGN`                         | 6 / 36 GB               | 320–339 GB               | 47 of 48           |
+| `SAMTOOLS_SORT`                       | 6 / 36 GB               | 48–74 GB (at 48 threads) | 3.7 of 48          |
+| `FEATURECOUNTS_CDS`                   | 6 / 36 GB               | 42–68 GB                 | 1.2 of 24          |
+| `SAMTOOLS_TRIMHEADER`                 | 6 / 36 GB               | 25–29 GB                 | 4.1 of 24          |
+| `SAMTOOLS_IDXSTATS`                   | 1 / 12 GB               | 15–17 GB                 | 1                  |
+| `SAMTOOLS_INDEX`                      | 2 / 12 GB               | 9–12 GB                  | 2.5                |
+| `SAMTOOLS_STATS`, `SAMTOOLS_FLAGSTAT` | 1 / 6 GB                | 5.5–5.7 GB               | ≤ 1                |
+
+Memory is doubled on one retry after a task runs out of it, so with the defaults `SAMTOOLS_IDXSTATS` and `FEATURECOUNTS_CDS` succeed on their second attempt here.
+BBMap's peak is close to the Java heap it was given, 90% of the task's memory, so it shows what the run allowed, not what BBMap needed.
+
+Three things matter when you set these in a config file passed with `-c`:
+
+- Nextflow reserves what a task requests, not what it uses.
+  A step that asks for as much as `BBMAP_ALIGN` waits for a whole mapping slot to free up.
+  By default, `SAMTOOLS_SORT`, `SAMTOOLS_TRIMHEADER` and `FEATURECOUNTS_CDS` share the `process_medium` label with `BBMAP_ALIGN`, so raising that label for BBMap raises them too.
+  On one run, sorts queued behind the mapping for days and then delayed the last mapping tasks by about 5 hours.
+  Ask for what the step uses, so that it can run beside the mapping.
+- `samtools sort` uses at least 768 MB per thread, its default `-m`, so more CPUs raise its memory without making it much faster.
+  Here it used 1.0–1.5 GB per thread.
+  `featureCounts` also used little more than one CPU.
+- On `-resume`, a step runs again if a resource its script uses changes.
+  For `SAMTOOLS_SORT` and `FEATURECOUNTS_CDS` that is `cpus`, not `memory`; for `BBMAP_ALIGN` it is both.
+
+For example:
+
+```groovy
+process {
+    withName: 'BBMAP_ALIGN' {
+        cpus   = 48
+        memory = 400.GB
+    }
+    withName: 'SAMTOOLS_SORT' {
+        cpus   = 8
+        memory = { 48.GB * task.attempt }
+    }
+    withName: 'FEATURECOUNTS_CDS' {
+        cpus   = 2
+        memory = { 80.GB * task.attempt }
+    }
+}
+```
