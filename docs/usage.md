@@ -219,6 +219,7 @@ my_caller,orfs.gff.gz,orfs.faa.gz
 ### Read mapping and quantification options
 
 After assembly and ORF calling, reads are mapped back to the assembly with BBMap and quantified per ORF/CDS with featureCounts, producing the `summary_tables/<assembly>.<orfcaller>.counts.tsv.gz` tables and the consolidated tables described [below](#consolidating-calls-for-the-same-gene).
+For the resources these steps need on very large assemblies, see [Mapping and counting on very large assemblies](usage/large_datasets.md#mapping-and-counting-on-very-large-assemblies).
 
 A read can align equally well to more than one site in the assembly.
 `--bbmap_ambiguous` controls how BBMap handles that:
