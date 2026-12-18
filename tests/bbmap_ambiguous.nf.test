@@ -64,6 +64,19 @@ nextflow_pipeline {
                         count_sum <= primary_reads
                     }
                 ) },
+
+                // overall_stats holds the sum of each sample's fractional counts; NA fails the cast.
+                { assert (
+                    path("${params.outdir}/summary_tables/megahit.prodigal.overall_stats.tsv.gz")
+                        .csv(sep: '\t', decompress: true, header: true).rows
+                        .every { stats ->
+                            def count_sum = path("${params.outdir}/summary_tables/megahit.prodigal.counts.tsv.gz")
+                                .csv(sep: '\t', decompress: true, header: true).rows
+                                .findAll { r -> r["sample"] == stats["sample"] }
+                                .sum { r -> r["count"] as double } ?: 0.0
+                            Math.abs((stats["prodigal"] as double) - count_sum) < 0.005
+                        }
+                ) },
             )
         }
     }

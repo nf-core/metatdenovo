@@ -42,7 +42,7 @@
                     },
                     "custom/collectstats": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "git_sha": "b58039429a8a6f9fb59d6e1aa4ae07323fcc005d",
                         "installed_by": ["modules"]
                     },
                     "diamond/blastp": {
