@@ -146,7 +146,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert (process.stdout + process.stderr).toString().contains('the tables do not match in row') }
+                { assert (process.stdout + process.stderr).toString().contains('the tables do not match in row 5') }
             )
         }
     }
@@ -184,7 +184,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert (process.stdout + process.stderr).toString().contains('do not list the same loci') }
+                { assert (process.stdout + process.stderr).toString().contains('but there are 2 different lists') }
             )
         }
     }

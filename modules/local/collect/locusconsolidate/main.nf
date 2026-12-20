@@ -38,8 +38,9 @@ process COLLECT_LOCUSCONSOLIDATE {
         [ \$((n % ${task.cpus})) -ne 0 ] || wait
     done
     wait
-    if [ "\$(wc -l < orders.txt)" -ne ${tables.size()} ] || [ "\$(sort -u orders.txt | wc -l)" -ne 1 ]; then
-        echo "ERROR: the featureCounts tables do not list the same loci in the same order" >&2
+    n_orders=\$(sort -u orders.txt | wc -l)
+    if [ "\$(wc -l < orders.txt)" -ne ${tables.size()} ] || [ "\$n_orders" -ne 1 ]; then
+        echo "ERROR: the featureCounts tables must list the same loci in the same order, but there are \$n_orders different lists" >&2
         exit 1
     fi
     rm orders.txt
@@ -69,7 +70,7 @@ process COLLECT_LOCUSCONSOLIDATE {
         | awk 'BEGIN { FS = OFS = "\\t" }
             {
                 # Bash does not notice when a command in <( ) fails; paste then fills its column with nothing
-                if (\$1 != NR || \$9 == "") {
+                if (\$1 != NR || \$9 == "" || NF != ${tables.size() + 9}) {
                     print "ERROR: the tables do not match in row " NR > "/dev/stderr"
                     exit 1
                 }

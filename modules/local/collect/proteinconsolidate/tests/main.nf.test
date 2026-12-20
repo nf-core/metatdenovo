@@ -189,7 +189,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert (process.stdout + process.stderr).toString().contains('the tables do not match in row') }
+                { assert (process.stdout + process.stderr).toString().contains('the tables do not match in row 5') }
             )
         }
     }
