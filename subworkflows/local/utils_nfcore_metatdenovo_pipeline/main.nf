@@ -134,8 +134,13 @@ workflow PIPELINE_INITIALISATION {
     //
     ch_diamond_paths = channel.empty()
     if ( diamond_dbs ) {
-        ch_diamond_paths = channel
-            .fromList(samplesheetToList(diamond_dbs, "${projectDir}/assets/schema_diamond_dbs.json"))
+        def diamond_rows = samplesheetToList(diamond_dbs, "${projectDir}/assets/schema_diamond_dbs.json")
+        // Each name becomes a column in overall_stats, and DuckDB column names ignore case
+        def clashing_dbs = diamond_rows.collect { row -> row[0].id }.groupBy { name -> name.toLowerCase() }.values().findAll { names -> names.size() > 1 }
+        if ( clashing_dbs ) {
+            error "The database names in --diamond_dbs must be unique, also when upper and lower case are treated as the same: ${clashing_dbs.flatten().join(', ')}."
+        }
+        ch_diamond_paths = channel.fromList(diamond_rows)
     }
 
     //

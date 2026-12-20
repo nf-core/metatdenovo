@@ -60,6 +60,7 @@ nextflow_workflow {
                 { assert lines.drop(1).collect { l -> l.split('\t')[3] } == [ '14179.0', '11933.0', '9892.0' ] },
                 { assert (lines.join('\n') + '\n').md5() == expected_md5 },
                 { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_eggnog', '' ] ] },
+                { assert workflow.out.to_count[0][3] == workflow.out.emappertsv[0][1] },
                 { assert snapshot(
                     sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'emappertsv' ] }
                 ).match() }

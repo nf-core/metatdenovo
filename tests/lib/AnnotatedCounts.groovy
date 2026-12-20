@@ -8,7 +8,9 @@ class AnnotatedCounts {
 
     // A column of an overall_stats table, per sample
     static Map column(String overallStats, String name) {
-        return rows(overallStats).collectEntries { r -> [ r.sample, r[name] ] }
+        def table = rows(overallStats)
+        assert table && table[0].containsKey(name)
+        return table.collectEntries { r -> [ r.sample, r[name] ] }
     }
 
     // Counts per sample of the ORFs with at least one row in the annotation table that passes the filter

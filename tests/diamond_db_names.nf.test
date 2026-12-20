@@ -1,0 +1,32 @@
+// .nf-core.yml excludes this file from the nf_test_content lint rule: the run must fail, so there are no versions to snapshot.
+nextflow_pipeline {
+
+    name "Diamond database names"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_stub"
+    options "-stub"
+
+    test("--diamond_dbs names that differ only in case - stops before any task") {
+
+        when {
+            def dir = new File("$outputDir/dbs")
+            dir.mkdirs()
+            ['db.dmnd', 'names.dmp', 'nodes.dmp'].each { name -> new File(dir, name).text = 'x' }
+            def files = "${dir}/db.dmnd,${dir}/names.dmp,${dir}/nodes.dmp"
+            new File(dir, 'dbs.csv').text = "db,dmnd_path,taxdump_names,taxdump_nodes\nGTDB,${files}\nrefseq,${files}\ngtdb,${files}\n"
+            params {
+                outdir      = "$outputDir"
+                diamond_dbs = "$outputDir/dbs/dbs.csv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('must be unique') && line.contains('GTDB, gtdb.') } }
+            )
+        }
+    }
+}

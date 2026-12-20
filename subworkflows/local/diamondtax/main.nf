@@ -84,6 +84,6 @@ workflow DIAMONDTAX {
     lineage           = PIGZ_DIAMOND_LINEAGE.out.archive          // channel: [ val(meta), path(tsv.gz) ]
     taxonomy          = FORMAT_DIAMOND_TAX_RANKLIST.out.taxonomy  // channel: [ val(meta), path(tsv.gz) ]
     taxonomy_taxdump  = FORMAT_DIAMOND_TAX_TAXDUMP.out.taxonomy   // channel: [ val(meta), path(tsv.gz) ]
-    // With a database larger than its block size, Diamond writes a row with taxid 0 for every protein without a hit
+    // Diamond writes rows with taxid 0 for proteins without a taxon: for a few, or for every protein without a hit if the database is larger than its block size
     to_count          = FORMAT_DIAMOND_TAX_RANKLIST.out.taxonomy.map { meta, tsv -> [ meta.caller, "diamondtax_${meta.db}", "taxid <> '0'", tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
 }

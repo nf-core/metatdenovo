@@ -53,6 +53,7 @@ nextflow_workflow {
                 { assert rows.any { l -> l.startsWith('WP_005784055.1\t') && l.endsWith('\tGH127_e5\tpectin') } },
                 { assert rows.sort(false).join('\n').md5() == expected_rows_md5 },
                 { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_dbcan', '' ] ] },
+                { assert workflow.out.to_count[0][3] == workflow.out.cazyme_annotation[0][1] },
                 { assert snapshot(
                     sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'cazyme_annotation' ] }
                 ).match() }
@@ -78,7 +79,8 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.trace.succeeded().count { t -> t.name.contains('RUNDBCAN_CAZYMEANNOTATION') } == 1 },
                 { assert rows.sort(false).join('\n').md5() == expected_rows_md5 },
-                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_dbcan', '' ] ] }
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_dbcan', '' ] ] },
+                { assert workflow.out.to_count[0][3] == workflow.out.cazyme_annotation[0][1] }
             )
         }
     }
