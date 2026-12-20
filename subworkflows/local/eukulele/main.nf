@@ -54,9 +54,8 @@ workflow EUKULELE {
         EUKULELE_SETUP.out.header.first()
     )
 
-    // EUKulele writes a row without a classification for an ORF whose best hits have no taxon in common
     emit:
-    to_count            = FORMAT_EUKULELE_TAX.out.tax.map { meta, tsv -> [ meta.caller, "eukulele_${meta.db ?: 'userdb'}", "classification_level <> 'NA'", tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
+    to_count            = FORMAT_EUKULELE_TAX.out.tax.map { meta, tsv -> [ meta.caller, "eukulele_${meta.db ?: 'userdb'}", '', tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
     taxonomy_estimation = EUKULELE_SEARCH.out.taxonomy_estimation    // channel: [ val(meta), path(out.gz), val(dbname) ], one per batch
     diamond             = EUKULELE_SEARCH.out.diamond                // channel: [ val(meta), path(out.gz) ], one per batch
     tax                 = FORMAT_EUKULELE_TAX.out.tax                // channel: [ val(meta), path(tsv.gz) ]
