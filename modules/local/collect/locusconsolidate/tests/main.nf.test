@@ -82,6 +82,75 @@ nextflow_process {
         }
     }
 
+    test("more than ten loci - each with its own provenance") {
+
+        when {
+            process {
+                """
+                // As many as 12, in another order than sorted by name: numeric and text order of the rows differ from 10 rows
+                def ids = (1..12).collect { i -> 'locus' + (i * 7 % 13) }
+                def counts = file("\${workDir}/s1.featureCounts.tsv")
+                counts.text = '# Program:featureCounts\\nGeneid\\tChr\\tStart\\tEnd\\tStrand\\tLength\\ts1.sorted.bam\\n' + ids.withIndex().collect { id, i -> [ id, 'k', 1, 100, '+', 100, i + 1 ].join('\\t') + '\\n' }.join('')
+                def provenance = file("\${workDir}/test.provenance.tsv.gz")
+                new java.util.zip.GZIPOutputStream(provenance.newOutputStream()).withWriter { w ->
+                    w << 'ID\\tcallers\\tn_calls\\n' + ids.withIndex().collect { id, i -> [ id, 'caller_' + id, i + 1 ].join('\\t') + '\\n' }.join('')
+                }
+                input[0] = [ [ id:'test' ], [ counts ], provenance ]
+                """
+            }
+        }
+
+        then {
+            def rows = path(process.out.counts[0][1]).csv(sep: '\t', decompress: true, header: true).rows
+            assertAll(
+                { assert process.success },
+                { assert rows.size() == 12 },
+                { assert rows.every { r -> r["callers"] == "caller_${r["orf"]}".toString() } },
+                { assert rows.every { r -> (r["n_calls"] as int) == (r["count"] as int) } }
+            )
+        }
+    }
+
+    test("count missing in one table - fails") {
+
+        when {
+            process {
+                inputs + """
+                    s2.text = s2.text.replace('200\\t3.00', '200')
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('no count for sample 2 in row 3') }
+            )
+        }
+    }
+
+    test("locus twice in the provenance - fails") {
+
+        when {
+            process {
+                inputs + """
+                    def twice = file("\${workDir}/twice.provenance.tsv.gz")
+                    new java.util.zip.GZIPOutputStream(twice.newOutputStream()).withWriter { w ->
+                        w << new java.util.zip.GZIPInputStream(provenance.newInputStream()).text + '1.1\\tprokka\\t1\\n'
+                    }
+                    input[0] = [ [ id:'test' ], [ s1, s2 ], twice ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('the tables do not match in row') }
+            )
+        }
+    }
+
     test("truncated provenance - fails") {
 
         when {

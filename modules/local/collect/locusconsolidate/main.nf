@@ -29,13 +29,20 @@ process COLLECT_LOCUSCONSOLIDATE {
     """
     export LC_ALL=C
     # One open file per sample
-    ulimit -S -n "\$(ulimit -H -n)"
+    ulimit -S -n "\$(ulimit -H -n)" || true
 
-    n_orders=\$(printf '%s\\n' ${tables.join(' ')} | xargs -P ${task.cpus} -I{} sh -c 'tail -n +3 {} | cut -f 1 | md5sum' | sort -u | wc -l)
-    if [ "\$n_orders" -ne 1 ]; then
+    n=0
+    for table in ${tables.join(' ')}; do
+        tail -n +3 \$table | cut -f 1 | md5sum >> orders.txt &
+        n=\$((n + 1))
+        [ \$((n % ${task.cpus})) -ne 0 ] || wait
+    done
+    wait
+    if [ "\$(wc -l < orders.txt)" -ne ${tables.size()} ] || [ "\$(sort -u orders.txt | wc -l)" -ne 1 ]; then
         echo "ERROR: the featureCounts tables do not list the same loci in the same order" >&2
         exit 1
     fi
+    rm orders.txt
 
     for table in ${tables.join(' ')}; do
         sed -n '2{p;q}' \$table | cut -f 7 | sed 's/[.]sorted[.]bam\$//'
@@ -51,8 +58,7 @@ process COLLECT_LOCUSCONSOLIDATE {
         | tail -n +2 \\
         | ${sort} -k1,1 \\
         | join -t \$'\\t' -a 2 -e NA -o 2.2,1.2,1.3 - loci.tsv \\
-        | ${sort} -k1,1n \\
-        | cut -f 2- > attributes.tsv
+        | ${sort} -k1,1n > attributes.tsv
     rm loci.tsv
 
     # One row per locus with counts, ending in pairs of sample number and count.
@@ -62,20 +68,29 @@ process COLLECT_LOCUSCONSOLIDATE {
         ${tables.collect { f -> "<(tail -n +3 ${f} | cut -f 7)" }.join(' ')} \\
         | awk 'BEGIN { FS = OFS = "\\t" }
             {
+                # Bash does not notice when a command in <( ) fails; paste then fills its column with nothing
+                if (\$1 != NR || \$9 == "") {
+                    print "ERROR: the tables do not match in row " NR > "/dev/stderr"
+                    exit 1
+                }
                 pairs = ""
-                for (i = 9; i <= NF; i++) {
+                for (i = 10; i <= NF; i++) {
+                    if (\$i == "") {
+                        print "ERROR: no count for sample " (i - 9) " in row " NR > "/dev/stderr"
+                        exit 1
+                    }
                     if (\$i > 0) {
-                        pairs = pairs OFS (i - 8) OFS \$i
-                        y = \$i / \$8 - lost[i]
+                        pairs = pairs OFS (i - 9) OFS \$i
+                        y = \$i / \$9 - lost[i]
                         t = total[i] + y
                         lost[i] = (t - total[i]) - y
                         total[i] = t
                     }
                 }
-                sub(/^cds[.]/, "", \$3)
-                if (pairs != "") print \$3, \$4, \$5, \$6, \$7, \$8, \$1, \$2 pairs
+                sub(/^cds[.]/, "", \$4)
+                if (pairs != "") print \$4, \$5, \$6, \$7, \$8, \$9, \$2, \$3 pairs
             }
-            END { for (i in total) printf "%d\\t%.17g\\n", i - 8, total[i] > "totals.tsv" }' \\
+            END { for (i in total) printf "%d\\t%.17g\\n", i - 9, total[i] > "totals.tsv" }' \\
         | gzip -1 > wide.tsv.gz
 
     touch totals.tsv

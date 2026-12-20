@@ -31,13 +31,20 @@ process COLLECT_PROTEINCONSOLIDATE {
     """
     export LC_ALL=C
     # One open file per sample
-    ulimit -S -n "\$(ulimit -H -n)"
+    ulimit -S -n "\$(ulimit -H -n)" || true
 
-    n_orders=\$(printf '%s\\n' ${tables.join(' ')} | xargs -P ${task.cpus} -I{} sh -c 'tail -n +3 {} | cut -f 1 | md5sum' | sort -u | wc -l)
-    if [ "\$n_orders" -ne 1 ]; then
+    n=0
+    for table in ${tables.join(' ')}; do
+        tail -n +3 \$table | cut -f 1 | md5sum >> orders.txt &
+        n=\$((n + 1))
+        [ \$((n % ${task.cpus})) -ne 0 ] || wait
+    done
+    wait
+    if [ "\$(wc -l < orders.txt)" -ne ${tables.size()} ] || [ "\$(sort -u orders.txt | wc -l)" -ne 1 ]; then
         echo "ERROR: the featureCounts tables do not list the same loci in the same order" >&2
         exit 1
     fi
+    rm orders.txt
 
     for table in ${tables.join(' ')}; do
         sed -n '2{p;q}' \$table | cut -f 7 | sed 's/[.]sorted[.]bam\$//'
@@ -56,8 +63,7 @@ process COLLECT_PROTEINCONSOLIDATE {
         | ${sort} -k1,1 \\
         | join -t \$'\\t' -a 2 -e NA -o 2.1,2.2,1.2,1.3 - loci.tsv \\
         | join -t \$'\\t' -a 1 -2 2 -o 1.2,2.1,1.3,1.4 - clusters.sorted.tsv \\
-        | ${sort} -k1,1n \\
-        | cut -f 2- > attributes.tsv
+        | ${sort} -k1,1n > attributes.tsv
     rm loci.tsv clusters.sorted.tsv
 
     # One row per locus, ending in pairs of sample number and count, then one such row per cluster with counts.
@@ -68,15 +74,26 @@ process COLLECT_PROTEINCONSOLIDATE {
         ${tables.collect { f -> "<(tail -n +3 ${f} | cut -f 7)" }.join(' ')} \\
         | awk 'BEGIN { FS = OFS = "\\t" }
             {
-                pairs = ""
-                for (i = 10; i <= NF; i++) if (\$i > 0) pairs = pairs OFS (i - 9) OFS \$i
-                sub(/^cds[.]/, "", \$4)
-                # Dropping a locus that is missing from the cluster table would silently lose its reads
-                if (\$1 == "" && pairs != "") {
-                    print "ERROR: locus " \$4 " has counts but is absent from the cluster table" > "/dev/stderr"
+                # Bash does not notice when a command in <( ) fails; paste then fills its column with nothing
+                if (\$1 != NR || \$10 == "") {
+                    print "ERROR: the tables do not match in row " NR > "/dev/stderr"
                     exit 1
                 }
-                if (\$1 != "") print \$1, \$4, \$5, \$6, \$7, \$8, \$9, \$2, \$3 pairs
+                pairs = ""
+                for (i = 11; i <= NF; i++) {
+                    if (\$i == "") {
+                        print "ERROR: no count for sample " (i - 10) " in row " NR > "/dev/stderr"
+                        exit 1
+                    }
+                    if (\$i > 0) pairs = pairs OFS (i - 10) OFS \$i
+                }
+                sub(/^cds[.]/, "", \$5)
+                # Dropping a locus that is missing from the cluster table would silently lose its reads
+                if (\$2 == "" && pairs != "") {
+                    print "ERROR: locus " \$5 " has counts but is absent from the cluster table" > "/dev/stderr"
+                    exit 1
+                }
+                if (\$2 != "") print \$2, \$5, \$6, \$7, \$8, \$9, \$10, \$3, \$4 pairs
             }' \\
         | ${sort} --compress-program=gzip -k1,1 -k2,2 \\
         | awk 'BEGIN { FS = OFS = "\\t" }
