@@ -1,0 +1,49 @@
+{
+    "two batches, one with a hash sign in a KO definition": {
+        "content": [
+            {
+                "kofamtsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan.tsv.gz:md5,04c360431484e55e0b265888c02b9880"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "KOFAMSCAN_FORMAT",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_grep": [
+                    [
+                        "KOFAMSCAN_FORMAT",
+                        "grep",
+                        "3.12"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_FORMAT",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "KOFAMSCAN_FORMAT",
+                        "sed",
+                        "4.10"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T09:22:45.86297708",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

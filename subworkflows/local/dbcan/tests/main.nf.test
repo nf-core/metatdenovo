@@ -10,19 +10,9 @@ def inputs = """
     file(genome + 'db/dbcan.tar.gz', checkIfExists: true).copyTo(tarball)
     assert [ 'tar', 'xzf', tarball.toString(), '-C', dbdir.toString() ].execute().waitFor() == 0
 
-    // S1 counts every protein once, S2 one protein with a dbCAN hit and one without
-    def counts = file("\${workDir}/test.counts.tsv.gz")
-    new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
-        w << 'orf\\tsample\\tcount\\n'
-        faa.splitFasta(record: [id: true]).each { r -> w << "\${r.id}\\tS1\\t1\\n" }
-        w << 'WP_005784055.1\\tS2\\t5\\n'
-        w << 'WP_005784783.1\\tS2\\t3\\n'
-    }
-
     def meta = [ id: 'test', caller: 'prodigal' ]
     input[0] = channel.of([ meta, faa ])
-    input[1] = channel.of([ meta, counts ])
-    input[2] = params.batchsize
+    input[1] = params.batchsize
 """
 
 // Sorted overview rows from running run_dbcan once on all proteins
@@ -62,10 +52,9 @@ nextflow_workflow {
                 { assert rows.size() == 57 },
                 { assert rows.any { l -> l.startsWith('WP_005784055.1\t') && l.endsWith('\tGH127_e5\tpectin') } },
                 { assert rows.sort(false).join('\n').md5() == expected_rows_md5 },
-                // Proteins with hits counted once each; proteins without hits not at all
-                { assert path(workflow.out.sumtable[0][1]).linesGzip.drop(1).collectEntries { l -> [ l.split('\t')[0], l.split('\t')[3] ] } == [ S1: '57', S2: '5' ] },
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_dbcan', '' ] ] },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'cazyme_annotation', 'sumtable' ] }
+                    sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'cazyme_annotation' ] }
                 ).match() }
             )
         }
@@ -89,7 +78,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.trace.succeeded().count { t -> t.name.contains('RUNDBCAN_CAZYMEANNOTATION') } == 1 },
                 { assert rows.sort(false).join('\n').md5() == expected_rows_md5 },
-                { assert path(workflow.out.sumtable[0][1]).linesGzip.drop(1).collectEntries { l -> [ l.split('\t')[0], l.split('\t')[3] ] } == [ S1: '57', S2: '5' ] }
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_dbcan', '' ] ] }
             )
         }
     }
@@ -108,7 +97,6 @@ nextflow_workflow {
                     plain.text = new java.util.zip.GZIPInputStream(faa.newInputStream()).text
                     def plain_meta = [ id: 'plain', caller: 'plain' ]
                     input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])
-                    input[1] = channel.of([ meta, counts ], [ plain_meta, counts ])
                 """
             }
         }

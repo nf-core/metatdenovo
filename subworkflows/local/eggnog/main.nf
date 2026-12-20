@@ -5,12 +5,10 @@
 include { EGGNOG_DOWNLOAD } from '../../../modules/local/eggnog/download/main'
 include { EGGNOGMAPPER    } from '../../../modules/nf-core/eggnogmapper/main'
 include { EGGNOG_FORMAT   } from '../../../modules/local/eggnog/format/main'
-include { EGGNOG_SUM      } from '../../../modules/local/eggnog/sum/main'
 
 workflow EGGNOG {
     take:
     faa            // channel: [ val(meta), path(faa) ]
-    feature_counts // channel: [ val(meta), path(fcs) ] -- meta.caller must match faa's
     db_url         // string: URL of eggnog.db.gz
     dmnd_url       // string: URL of eggnog_proteins.dmnd.gz
     taxa_url       // string: URL of eggnog.taxa.tar.gz
@@ -61,14 +59,7 @@ workflow EGGNOG {
 
     EGGNOG_FORMAT(ch_eggnog_annotations)
 
-    ch_eggnog_sum_input = EGGNOG_FORMAT.out.emappertsv
-        .map { meta, tsv -> [ meta.caller, meta, tsv ] }
-        .join( feature_counts.map { meta, fcs -> [ meta.caller, fcs ] } )
-        .map { _caller, meta, tsv, fcs -> [ meta, tsv, fcs ] }
-
-    EGGNOG_SUM(ch_eggnog_sum_input)
-
     emit:
     emappertsv = EGGNOG_FORMAT.out.emappertsv
-    sumtable   = EGGNOG_SUM.out.eggnog_summary
+    to_count   = EGGNOG_FORMAT.out.emappertsv.map { meta, tsv -> [ meta.caller, 'n_eggnog', '', tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
 }

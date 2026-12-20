@@ -5,14 +5,12 @@
 include { EUKULELE_SETUP                       } from '../../../modules/local/eukulele/setup'
 include { EUKULELE_SEARCH                      } from '../../../modules/local/eukulele/search'
 include { FORMAT_EUKULELE_TAX                  } from '../../../modules/local/eukulele/format_tax'
-include { SUMTAXONOMY as SUM_EUKULELE_TAXONOMY } from '../../../modules/local/sumtaxonomy'
 
 workflow EUKULELE {
 
     take:
     proteins       // channel: [ val(meta), path(faa) ]; meta.caller names the ORF source
     database       // channel: [ val(name), path(directory) ], one item; an empty name means a user-provided database
-    feature_counts // channel: [ val(meta), path(fcs) ]; meta.caller must match the proteins'
     batchsize      // integer: residues per batch EUKULELE_SEARCH is run on
 
     main:
@@ -56,15 +54,8 @@ workflow EUKULELE {
         EUKULELE_SETUP.out.header.first()
     )
 
-    ch_sum_taxonomy = FORMAT_EUKULELE_TAX.out.tax
-        .map { meta, taxonomy -> [ meta.caller, meta, taxonomy ] }
-        .join( feature_counts.map { meta, fcs -> [ meta.caller, fcs ] } )
-        .map { _caller, meta, taxonomy, fcs -> [ meta, meta.db, taxonomy, fcs ] }
-
-    SUM_EUKULELE_TAXONOMY(ch_sum_taxonomy, 'eukulele')
-
     emit:
-    taxonomy_summary    = SUM_EUKULELE_TAXONOMY.out.taxonomy_summary // channel: [ val(meta), path(tsv.gz) ]
+    to_count            = FORMAT_EUKULELE_TAX.out.tax.map { meta, tsv -> [ meta.caller, "eukulele_${meta.db ?: 'userdb'}", '', tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
     taxonomy_estimation = EUKULELE_SEARCH.out.taxonomy_estimation    // channel: [ val(meta), path(out.gz), val(dbname) ], one per batch
     diamond             = EUKULELE_SEARCH.out.diamond                // channel: [ val(meta), path(out.gz) ], one per batch
     tax                 = FORMAT_EUKULELE_TAX.out.tax                // channel: [ val(meta), path(tsv.gz) ]

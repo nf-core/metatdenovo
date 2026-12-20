@@ -37,21 +37,19 @@
                         "test.kofamscan-uniq.tsv.gz:md5,2c6b3f134c48ee630de0816e75c1eaba"
                     ]
                 ],
-                "kofamscan_summary": [
+                "to_count": [
                     [
-                        {
-                            "caller": "prodigal",
-                            "id": "test"
-                        },
-                        "test.kofamscan_summary.tsv.gz:md5,e03a33bc7515c6b7a1f8f9e8704aec97"
+                        "prodigal",
+                        "n_kofamscan",
+                        "test.kofamscan-uniq.tsv.gz:md5,2c6b3f134c48ee630de0816e75c1eaba"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-29T11:52:47.710432",
+        "timestamp": "2026-12-20T09:42:21.630419535",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteins in one batch - same annotation as one KofamScan run": {
@@ -89,21 +87,19 @@
                         "test.kofamscan-uniq.tsv.gz:md5,722be1ec440145bdcee40933fb6b060b"
                     ]
                 ],
-                "kofamscan_summary": [
+                "to_count": [
                     [
-                        {
-                            "caller": "prodigal",
-                            "id": "test"
-                        },
-                        "test.kofamscan_summary.tsv.gz:md5,e03a33bc7515c6b7a1f8f9e8704aec97"
+                        "prodigal",
+                        "n_kofamscan",
+                        "test.kofamscan-uniq.tsv.gz:md5,722be1ec440145bdcee40933fb6b060b"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-29T11:53:03.75087",
+        "timestamp": "2026-12-20T09:42:58.678633398",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

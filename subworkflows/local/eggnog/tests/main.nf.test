@@ -17,27 +17,16 @@ def inputs = """
     def faa   = file("\${workDir}/test.faa.gz")
     new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter { w -> w << fasta }
 
-    // S1 counts every protein once, S2 one annotated protein and one without hits
-    def counts = file("\${workDir}/test.counts.tsv.gz")
-    new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
-        w << 'orf\\tsample\\tcount\\n'
-        proteins.keySet().each { id -> w << "\${id}\\tS1\\t1\\n" }
-        w << 'cut5000\\tS2\\t5\\n'
-        w << 'nohit\\tS2\\t3\\n'
-    }
-
     def meta = [ id: 'test', caller: 'prodigal' ]
     input[0] = channel.of([ meta, faa ])
-    input[1] = channel.of([ meta, counts ])
-    input[2] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.db.gz'
-    input[3] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog_proteins.dmnd.gz'
-    input[4] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.taxa.tar.gz'
-    input[5] = params.batchsize
+    input[1] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.db.gz'
+    input[2] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog_proteins.dmnd.gz'
+    input[3] = params.pipelines_testdata_base_path + 'test_data/eggnog/eggnog.taxa.tar.gz'
+    input[4] = params.batchsize
 """
 
 // Annotation table, from the header down, of running emapper.py once on all proteins
-def expected_md5  = '5d74fa5018dbcf4d9b17f92abed275a4'
-def expected_sums = [ S1: '3', S2: '5' ]
+def expected_md5 = '5d74fa5018dbcf4d9b17f92abed275a4'
 
 nextflow_workflow {
 
@@ -70,9 +59,9 @@ nextflow_workflow {
                 { assert lines.collect { l -> l.split('\t')[0] } == [ 'orf', 'full', 'cut6000', 'cut5000' ] },
                 { assert lines.drop(1).collect { l -> l.split('\t')[3] } == [ '14179.0', '11933.0', '9892.0' ] },
                 { assert (lines.join('\n') + '\n').md5() == expected_md5 },
-                { assert path(workflow.out.sumtable[0][1]).linesGzip.drop(1).collectEntries { l -> [ l.split('\t')[0], l.split('\t')[3] ] } == expected_sums },
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_eggnog', '' ] ] },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'emappertsv', 'sumtable' ] }
+                    sanitizeOutput(workflow.out).findAll { k, _v -> k in [ 'emappertsv' ] }
                 ).match() }
             )
         }
@@ -92,7 +81,6 @@ nextflow_workflow {
                     plain.text = fasta
                     def plain_meta = [ id: 'plain', caller: 'plain' ]
                     input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])
-                    input[1] = channel.of([ meta, counts ], [ plain_meta, counts ])
                 """
             }
         }

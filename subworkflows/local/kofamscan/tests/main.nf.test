@@ -2,21 +2,11 @@
 def inputs = """
     def faa = file(params.pipelines_testdata_base_path + 'test_data/kofamscan/proteins.faa.gz', checkIfExists: true)
 
-    // S1 counts every protein once, S2 one protein with two KO hits and one without hits
-    def counts = file("\${workDir}/test.counts.tsv.gz")
-    new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
-        w << 'orf\\tsample\\tcount\\n'
-        faa.splitFasta(record: [id: true]).each { r -> w << "\${r.id}\\tS1\\t1\\n" }
-        w << 'k141_479_4\\tS2\\t5\\n'
-        w << 'k141_0_1\\tS2\\t3\\n'
-    }
-
     def meta = [ id: 'test', caller: 'prodigal' ]
     input[0] = channel.of([ meta, faa ])
-    input[1] = channel.of([ meta, counts ])
-    input[2] = params.pipelines_testdata_base_path + 'test_data/kofamscan/ko_list.gz'
-    input[3] = params.pipelines_testdata_base_path + 'test_data/kofamscan/profiles.tar.gz'
-    input[4] = params.batchsize
+    input[1] = params.pipelines_testdata_base_path + 'test_data/kofamscan/ko_list.gz'
+    input[2] = params.pipelines_testdata_base_path + 'test_data/kofamscan/profiles.tar.gz'
+    input[3] = params.batchsize
 """
 
 // Best KO per protein from running exec_annotation once on all proteins
@@ -62,8 +52,7 @@ nextflow_workflow {
                 // All 29 hits, including the weaker second KO of two proteins
                 { assert rows(workflow.out.kofam_table_tsv).size() == 29 },
                 { assert rows(workflow.out.kofam_table_tsv).collect { r -> r[0..1].join(" ") }.containsAll([ 'k141_479_4 K07483', 'k141_1034_23 K07483' ]) },
-                // Proteins with hits counted once each; proteins without hits not at all
-                { assert rows(workflow.out.kofamscan_summary).collectEntries { r -> [ r[0], r[3] ] } == [ S1: '27', S2: '5' ] },
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_kofamscan', '' ] ] },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
@@ -87,7 +76,7 @@ nextflow_workflow {
                 { assert workflow.out.kofam_table_out[0][1].size() == 1 },
                 { assert rows(workflow.out.kofam_table_uniq).collectEntries { r -> [ r[0], r[1] ] } == expected_best },
                 { assert rows(workflow.out.kofam_table_tsv).size() == 29 },
-                { assert rows(workflow.out.kofamscan_summary).collectEntries { r -> [ r[0], r[3] ] } == [ S1: '27', S2: '5' ] },
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_kofamscan', '' ] ] },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
@@ -106,7 +95,6 @@ nextflow_workflow {
                     plain.text = new java.util.zip.GZIPInputStream(faa.newInputStream()).text
                     def plain_meta = [ id: 'plain', caller: 'plain' ]
                     input[0] = channel.of([ meta, faa ], [ plain_meta, plain ])
-                    input[1] = channel.of([ meta, counts ], [ plain_meta, counts ])
                 """
             }
         }

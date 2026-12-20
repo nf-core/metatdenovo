@@ -48,12 +48,12 @@
                     "stringr": "1.4.0",
                     "tidyr": "1.1.3"
                 },
+                "CUSTOM_COUNTANNOTATED": {
+                    "duckdb": "1.5.5"
+                },
                 "DBCAN_FORMAT": {
                     "gawk": "5.4.2",
                     "gzip": 1.15
-                },
-                "DBCAN_SUM": {
-                    "R": "4.0"
                 },
                 "DIAMOND_TAXONOMY": {
                     "diamond": "2.2.1"
@@ -70,9 +70,6 @@
                 "EGGNOG_FORMAT": {
                     "gawk": "5.4.2",
                     "gzip": 1.15
-                },
-                "EGGNOG_SUM": {
-                    "R": "4.0"
                 },
                 "EUKULELE_DB": {
                     "eukulele_db": "source=phylodb; retrieved=[DATE]"
@@ -160,9 +157,6 @@
                     "gawk": "5.4.2",
                     "gzip": 1.15
                 },
-                "INTERPROSCAN_SUM": {
-                    "R": "4.0"
-                },
                 "KOFAMSCAN_FORMAT": {
                     "coreutils": 9.12,
                     "grep": 3.12,
@@ -172,9 +166,6 @@
                 "KOFAMSCAN_SCAN": {
                     "kofamscan": "1.3.0",
                     "kofamscan_db": "source=https://raw.githubusercontent.com/nf-core/test-datasets/metatdenovo/test_data/kofamscan/ko_list.gz; retrieved=[DATE]"
-                },
-                "KOFAMSCAN_SUM": {
-                    "R": "4.0"
                 },
                 "KOFAMSCAN_UNIQUE": {
                     "R": "4.1.0",
@@ -186,9 +177,6 @@
                 },
                 "MEGAHIT": {
                     "megahit": "1.2.9"
-                },
-                "MERGE_TABLES": {
-                    "R": "4.0"
                 },
                 "MMSEQS_CREATEDB": {
                     "mmseqs": "18.8cc5c"
@@ -271,14 +259,6 @@
                 "SEQTK_MERGEPE": {
                     "seqtk": "1.4-r122"
                 },
-                "SUM_DIAMONDTAX": {
-                    "R": "4.0,",
-                    "tidyverse": "2.0"
-                },
-                "SUM_EUKULELE_TAXONOMY": {
-                    "R": "4.0,",
-                    "tidyverse": "2.0"
-                },
                 "TAXONKIT_LINEAGE": {
                     "taxonkit": "0.18.0"
                 },
@@ -319,10 +299,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-15T16:16:27.454276012",
+        "timestamp": "2026-12-20T09:46:52.033666106",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

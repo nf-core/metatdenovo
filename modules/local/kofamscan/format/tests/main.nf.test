@@ -1,0 +1,39 @@
+nextflow_process {
+
+    name "Test Process KOFAMSCAN_FORMAT"
+    script "../main.nf"
+    process "KOFAMSCAN_FORMAT"
+
+    tag "modules"
+    tag "modules_local"
+    tag "kofamscan"
+    tag "kofamscan/format"
+
+    test("two batches, one with a hash sign in a KO definition") {
+
+        when {
+            process {
+                """
+                def header = '#\\tgene name\\tKO\\tthrshld\\tscore\\tE-value\\t"KO definition"\\n#\\t---------\\t------\\t-------\\t------\\t---------\\t-------------\\n'
+                def first = file("\${workDir}/first.tsv")
+                first.text = header + '*\\torf1\\tK03531\\t136.73\\t504.3\\t9.9e-153\\t"cell division protein FtsZ"\\n'
+                def second = file("\${workDir}/second.tsv")
+                second.text = header + '\\torf2\\tK17548\\t174.00\\t12.5\\t23\\t"extracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]"\\n'
+                input[0] = [ [ id: 'test' ], [ first, second ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamtsv[0][1]).linesGzip == [
+                    'orf\tko\tthrshld\tscore\tevalue\tko_definition',
+                    'orf1\tK03531\t136.73\t504.3\t9.9e-153\tcell division protein FtsZ',
+                    'orf2\tK17548\t174.00\t12.5\t23\textracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

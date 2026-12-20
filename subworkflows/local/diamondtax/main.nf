@@ -7,14 +7,12 @@ include { TAXONKIT_LINEAGE                           } from '../../../modules/nf
 include { PIGZ_COMPRESS as PIGZ_DIAMOND_LINEAGE      } from '../../../modules/nf-core/pigz/compress/main'
 include { FORMAT_DIAMOND_TAX_RANKLIST                } from '../../../modules/local/format/diamond/tax/ranklist/main'
 include { FORMAT_DIAMOND_TAX_TAXDUMP                 } from '../../../modules/local/format/diamond/tax/taxdump/main'
-include { SUMTAXONOMY as SUM_DIAMONDTAX              } from '../../../modules/local/sumtaxonomy/main'
 
 workflow DIAMONDTAX {
 
     take:
     proteins    // channel: [ val(meta), path(faa) ]; meta.caller names the ORF source
     dbs         // channel: [ val(meta), path(dmnd), path(names), path(nodes), val(ranks), val(parse_with_taxdump) ]
-    fcs         // channel: [ val(meta), path(fcs) ]; meta.caller must match the proteins'
     batchsize   // integer: residues per Diamond batch (splitFasta size counts sequence characters only)
 
     main:
@@ -81,18 +79,11 @@ workflow DIAMONDTAX {
             .map { archiveMeta, archiveFile, _dbMeta, _dmnd, names, nodes, ranks, _parse -> [ [ id: archiveMeta.id - ".lineage" + ".diamond", db: archiveMeta.db, caller: archiveMeta.caller ], archiveFile, names, nodes, ranks ] }
     )
 
-    // Not .join(): dbs share caller names
-    def ch_diamondtax_sum_input = FORMAT_DIAMOND_TAX_RANKLIST.out.taxonomy
-        .combine( fcs )
-        .filter { meta, _taxonomy, fcsMeta, _fcs -> meta.caller == fcsMeta.caller }
-        .map { meta, taxonomy, _fcsMeta, fcs_file -> [ meta, meta.db, taxonomy, fcs_file ] }
-
-    SUM_DIAMONDTAX(ch_diamondtax_sum_input, 'diamondtax')
-
     emit:
     tsv               = ch_diamond_tsv                            // channel: [ val(meta), [ path(tsv) ] ], one file per batch
     lineage           = PIGZ_DIAMOND_LINEAGE.out.archive          // channel: [ val(meta), path(tsv.gz) ]
     taxonomy          = FORMAT_DIAMOND_TAX_RANKLIST.out.taxonomy  // channel: [ val(meta), path(tsv.gz) ]
     taxonomy_taxdump  = FORMAT_DIAMOND_TAX_TAXDUMP.out.taxonomy   // channel: [ val(meta), path(tsv.gz) ]
-    taxonomy_summary  = SUM_DIAMONDTAX.out.taxonomy_summary       // channel: [ val(meta), path(tsv.gz) ]
+    // With a database larger than its block size, Diamond writes a row with taxid 0 for every protein without a hit
+    to_count          = FORMAT_DIAMOND_TAX_RANKLIST.out.taxonomy.map { meta, tsv -> [ meta.caller, "diamondtax_${meta.db}", "taxid <> '0'", tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED
 }
