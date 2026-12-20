@@ -45,6 +45,11 @@
                         "git_sha": "4c58d148c7c3b113dd6b0cc60ed15461899a8ca3",
                         "installed_by": ["modules"]
                     },
+                    "custom/countannotated": {
+                        "branch": "master",
+                        "git_sha": "c60f105ba1fa95b1f382a2420561a0e665547890",
+                        "installed_by": ["modules"]
+                    },
                     "diamond/blastp": {
                         "branch": "master",
                         "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
