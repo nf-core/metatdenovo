@@ -36,4 +36,24 @@ nextflow_process {
             )
         }
     }
+
+    test("no hits - header only") {
+
+        when {
+            process {
+                """
+                def nohits = file("\${workDir}/nohits.tsv")
+                nohits.text = '#\\tgene name\\tKO\\tthrshld\\tscore\\tE-value\\t"KO definition"\\n#\\t---------\\t------\\t-------\\t------\\t---------\\t-------------\\n'
+                input[0] = [ [ id: 'test' ], nohits ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamtsv[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition' ] }
+            )
+        }
+    }
 }

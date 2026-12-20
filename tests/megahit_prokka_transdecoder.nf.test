@@ -18,6 +18,9 @@ nextflow_pipeline {
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/multiqc_plots', 'multiqc/multiqc_plots/**' ])
             // stable_path: All files in ${params.outdir}/ with stable content
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            def callers = [ 'prokka', 'transdecoder' ]
+            def dbs     = [ 'gtdb-r220-test', 'ncbi-refseq-test' ]
+            def stats   = { caller, column -> AnnotatedCounts.column("${params.outdir}/summary_tables/megahit.${caller}.overall_stats.tsv.gz", column) }
             assertAll(
                 { assert workflow.success },
                 { assert snapshot(
@@ -68,6 +71,14 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/megahit.transdecoder.gtdb-r220-test.diamond.taxonomy.tsv.gz").exists() },
                 { assert path("${params.outdir}/summary_tables/megahit.transdecoder.ncbi-refseq-test.diamond.taxonomy.tsv.gz").exists() },
                 { assert path("${params.outdir}/summary_tables/megahit.transdecoder.ncbi-refseq-test.diamond.taxonomy-taxdump.tsv.gz").exists() },
+
+                // Each caller's annotations are counted with its own counts table. IDs that don't match would give 0.
+                { callers.each { caller -> dbs.each { db ->
+                    def tables = "${params.outdir}/summary_tables/megahit.${caller}"
+                    def counted = stats(caller, "diamondtax_${db}".toString())
+                    assert counted == AnnotatedCounts.expected("${tables}.counts.tsv.gz", "${tables}.${db}.diamond.taxonomy.tsv.gz") { r -> r.taxid != '0' }
+                    assert counted.values().any { n -> n != '0' }
+                } } },
             )
         }
     }

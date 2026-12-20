@@ -75,7 +75,7 @@ nextflow_workflow {
                 { assert workdirs.every { d -> d.resolve('.command.sh').text.contains('mv eukulele.') } },
                 // Rows in input order, also when a batch in between has no hits
                 { assert table(workflow.out.tax[0][1]) == [ expected_header ] + expected_tax },
-                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'eukulele_userdb', '' ] ] },
+                { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'eukulele_userdb', "classification_level <> 'NA'" ] ] },
                 { assert workflow.out.to_count[0][3] == workflow.out.tax[0][1] },
                 { assert workflow.out.tax[0][0].id == 'test.userdb' },
                 { assert workflow.out.taxonomy_estimation.collect { m, _f, _db -> m.id }.sort() == (1..4).collect { n -> "test.userdb.0000${n}".toString() } }
@@ -107,6 +107,35 @@ nextflow_workflow {
                 { assert workflow.trace.succeeded().count { t -> t.name.contains('EUKULELE_SEARCH') } == 2 },
                 { assert tax('prodigal') == [ expected_header ] + expected_tax },
                 { assert tax('plain') == [ expected_header ] + expected_tax }
+            )
+        }
+    }
+
+    test("protein with equally good hits in two domains - no classification level") {
+
+        when {
+            params {
+                batchsize = 1000000000
+            }
+            workflow {
+                inputs + """
+                    def mixed = (1..300).collect { aa[rng.nextInt(20)] }.join('')
+                    db.resolve('reference.pep.fa').append(">r4\\n\${mixed}\\n>r5\\n\${mixed}\\n")
+                    db.resolve('prot-map.json').text = '{"r0": "S0", "r1": "S1", "r2": "S2", "r3": "S3", "r4": "S4", "r5": "S5"}'
+                    db.resolve('tax-table.txt').append('4\\tEukaryota\\tOchrophyta\\tBacillariophyta\\tO4\\tF4\\tG4\\tG4_x\\tS4\\n5\\tBacteria\\tPseudomonadota\\tC5\\tO5\\tF5\\tG5\\tG5_x\\tS5\\n')
+                    faa = file("\${workDir}/mixed.faa")
+                    faa.text = ">b\\n\${seqs.b}\\n>mixed\\n\${mixed}\\n"
+                    input[0] = channel.of([ meta, faa ])
+                """
+            }
+        }
+
+        then {
+            // The filter in to_count leaves this ORF out of the reads of annotated ORFs
+            def levels = path(workflow.out.tax[0][1]).linesGzip.drop(1).collectEntries { l -> l.split('\t')[0..1] }
+            assertAll(
+                { assert workflow.success },
+                { assert levels == [ b: 'species', mixed: 'NA' ] }
             )
         }
     }
