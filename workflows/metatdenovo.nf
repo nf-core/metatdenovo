@@ -731,7 +731,6 @@ workflow METATDENOVO {
             .join( FORMAT_LOCUSCONSOLIDATE.out.provenance.map { meta, provenance -> [ meta.id, provenance ] } )
             .map { _id, meta, fcs, provenance -> [ meta, fcs, provenance ] }
     )
-    ch_versions = ch_versions.mix(COLLECT_LOCUSCONSOLIDATE.out.versions)
 
     // Keyed on assembly, as the inputs differ in caller. End-anchored strip: string minus removes the
     // first match, which breaks when the assembly name contains the caller name.

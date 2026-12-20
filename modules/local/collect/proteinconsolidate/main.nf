@@ -1,137 +1,160 @@
 process COLLECT_PROTEINCONSOLIDATE {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b997e8d619c30e5ea23a08d9fb7e4b0c9b441f3187b64d65ff1c0df5e12bba0/data' :
-        'community.wave.seqera.io/library/r-base_r-r.utils_r-dplyr_r-readr_pruned:b59bb1a4cfb1196e' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data'
+        : 'community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14'}"
 
     input:
     tuple val(meta), path(inputfiles), path(provenance), path(clusters)
 
     output:
-    tuple val(meta), path("*.counts.tsv.gz"), emit: counts
-    path "versions.yml"                     , emit: versions, topic: versions
+    tuple val(meta), path("${prefix}.counts.tsv.gz"), emit: counts
+    tuple val("${task.process}"), val('coreutils'), eval('sort --version | sed "1!d; s/.* //"'), emit: versions_coreutils, topic: versions
+    tuple val("${task.process}"), val('gawk'), eval('awk --version | sed "1!d; s/GNU Awk //; s/,.*//"'), emit: versions_gawk, topic: versions
+    tuple val("${task.process}"), val('gzip'), eval('gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"'), emit: versions_gzip, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
+
+    def tables = [inputfiles].flatten().sort { f -> f.name }
+    // All tables list the same loci in the same order, so they are read side by side, one locus at a
+    // time, instead of being joined. GNU sort spills to disk above its -S limit.
+    // Summing member counts is safe only while each read is assigned to one feature
+    // (--bbmap_ambiguous/--featurecounts_fraction). tpm is recomputed from the sums.
+    def sort = "sort -S 2G -T . --parallel=${task.cpus} -t \$'\\t'"
     """
-    #!/usr/bin/env Rscript
+    export LC_ALL=C
+    # One open file per sample
+    ulimit -S -n "\$(ulimit -H -n)"
 
-    library(data.table)
-    library(dtplyr)
-    library(readr)
-    library(dplyr)
-    library(stringr)
+    n_orders=\$(printf '%s\\n' ${tables.join(' ')} | xargs -P ${task.cpus} -I{} sh -c 'tail -n +3 {} | cut -f 1 | md5sum' | sort -u | wc -l)
+    if [ "\$n_orders" -ne 1 ]; then
+        echo "ERROR: the featureCounts tables do not list the same loci in the same order" >&2
+        exit 1
+    fi
 
-    setDTthreads($task.cpus)
+    for table in ${tables.join(' ')}; do
+        sed -n '2{p;q}' \$table | cut -f 7 | sed 's/[.]sorted[.]bam\$//'
+    done > samples.txt
 
+    # TransDecoder prefixes gff ORF IDs with "cds.", but not fasta ones.
+    tail -n +3 ${tables[0]} \\
+        | awk 'BEGIN { FS = OFS = "\\t" } { sub(/^cds[.]/, "", \$1); print \$1, NR }' \\
+        | ${sort} -k1,1 > loci.tsv
+
+    # Cluster and provenance in the order of the featureCounts tables.
     # MMseqs2 clusters, no header: representative, member. A representative is its own member.
-    clusters <- fread('${clusters}', sep = '\\t', header = FALSE, col.names = c('cluster', 'orf'))
+    ${sort} -k2,2 ${clusters} > clusters.sorted.tsv
+    gzip -dc ${provenance} \\
+        | tail -n +2 \\
+        | ${sort} -k1,1 \\
+        | join -t \$'\\t' -a 2 -e NA -o 2.1,2.2,1.2,1.3 - loci.tsv \\
+        | join -t \$'\\t' -a 1 -2 2 -o 1.2,2.1,1.3,1.4 - clusters.sorted.tsv \\
+        | ${sort} -k1,1n \\
+        | cut -f 2- > attributes.tsv
+    rm loci.tsv clusters.sorted.tsv
 
-    # Dedupe on ID: a duplicate row would fan the join out and inflate counts.
-    provenance <- fread(cmd = "zcat '${provenance}'", sep = '\\t') %>% distinct(ID, .keep_all = TRUE)
-
-    files <- Sys.glob('*.featureCounts.tsv')
-
-    # All tables list the same loci, so coordinates come from one, including loci without counts.
-    coords <- fread(files[1], sep = '\\t', skip = 1, select = 1:6, col.names = c('orf', 'chr', 'start', 'end', 'strand', 'length')) %>%
-        mutate(orf = str_remove(orf, '^cds\\\\.'))
-
-    # Zero counts dropped per table: kept, they dominate memory on large assemblies.
-    counts <- tibble(f = files) %>%
-        mutate(
-            d = purrr::map(
-                f,
-                function(file) {
-                    fread(file, sep = '\\t', skip = 1) %>%
-                        melt(measure.vars = c(ncol(.)), variable.name = 'sample', value.name = 'count') %>%
-                        lazy_dt() %>%
-                        filter(count > 0) %>%
-                        mutate(sample = str_remove(sample, '[.]sorted[.]bam\$')) %>%
-                        select(orf = Geneid, sample, count) %>%
-                        as_tibble()
+    # One row per locus, ending in pairs of sample number and count, then one such row per cluster with counts.
+    # Loci without counts stay until their cluster is complete: their coordinates belong in it.
+    # tpm needs the sum of count/length per sample; the compensated sum keeps all decimals right.
+    paste attributes.tsv \\
+        <(tail -n +3 ${tables[0]} | cut -f 1-6) \\
+        ${tables.collect { f -> "<(tail -n +3 ${f} | cut -f 7)" }.join(' ')} \\
+        | awk 'BEGIN { FS = OFS = "\\t" }
+            {
+                pairs = ""
+                for (i = 10; i <= NF; i++) if (\$i > 0) pairs = pairs OFS (i - 9) OFS \$i
+                sub(/^cds[.]/, "", \$4)
+                # Dropping a locus that is missing from the cluster table would silently lose its reads
+                if (\$1 == "" && pairs != "") {
+                    print "ERROR: locus " \$4 " has counts but is absent from the cluster table" > "/dev/stderr"
+                    exit 1
                 }
-            )
-        ) %>%
-        tidyr::unnest(d) %>%
-        mutate(orf = str_remove(orf, '^cds\\\\.')) %>%
-        select(-f)
+                if (\$1 != "") print \$1, \$4, \$5, \$6, \$7, \$8, \$9, \$2, \$3 pairs
+            }' \\
+        | ${sort} --compress-program=gzip -k1,1 -k2,2 \\
+        | awk 'BEGIN { FS = OFS = "\\t" }
+            function flush(   i, n, a, names, pairs, y, t) {
+                if (length(sum) > 0) {
+                    for (i = 1; i <= n_samples; i++) {
+                        if (i in sum) {
+                            pairs = pairs OFS i OFS sprintf("%.15g", sum[i])
+                            y = sum[i] / len - lost[i]
+                            t = total[i] + y
+                            lost[i] = (t - total[i]) - y
+                            total[i] = t
+                        }
+                    }
+                    n = split(callers, a, ",")
+                    for (i = 1; i <= n; i++) names[a[i]]
+                    n = asorti(names, a)
+                    callers = a[1]
+                    for (i = 2; i <= n; i++) callers = callers "," a[i]
+                    print cluster, chr, start, end, strand, len, callers, n_calls, n_loci, loci pairs
+                }
+                delete sum
+            }
+            BEGIN {
+                while ((getline line < "samples.txt") > 0) n_samples++
+                # Makes sum an array also when the first cluster has no counts
+                delete sum
+            }
+            NR == 1 || \$1 "" != cluster {
+                if (NR > 1) flush()
+                cluster = \$1 ""
+                loci = chr = start = end = strand = callers = len = sep = comma = ""
+                n_calls = n_loci = 0
+            }
+            {
+                loci    = loci comma \$2
+                chr     = chr sep \$3
+                start   = start sep \$4
+                end     = end sep \$5
+                strand  = strand sep \$6
+                callers = callers comma \$8
+                comma   = ","
+                sep     = ";"
+                n_calls += \$9
+                n_loci++
+                # Representative length, not a sum: tpm is normalised by it
+                if (\$2 "" == cluster) len = \$7
+                for (i = 10; i < NF; i += 2) sum[\$i] += \$(i + 1)
+            }
+            END {
+                if (NR > 0) flush()
+                for (i in total) printf "%d\\t%.17g\\n", i, total[i] > "totals.tsv"
+            }' \\
+        | gzip -1 > wide.tsv.gz
 
-    # Coordinates are per locus, so summarised apart from counts; order by locus id for reproducibility.
-    cluster_attrs <- clusters %>%
-        left_join(coords, by = 'orf') %>%
-        left_join(provenance, by = c('orf' = 'ID')) %>%
-        arrange(cluster, orf) %>%
-        group_by(cluster) %>%
-        summarise(
-            chr     = paste(chr, collapse = ';'),
-            start   = paste(start, collapse = ';'),
-            end     = paste(end, collapse = ';'),
-            strand  = paste(strand, collapse = ';'),
-            # Representative length, not a sum: tpm is normalised by it.
-            length  = length[orf == cluster][1],
-            callers = paste(sort(unique(unlist(strsplit(paste(callers, collapse = ','), ',')))), collapse = ','),
-            n_calls = sum(n_calls),
-            n_loci  = n(),
-            loci    = paste(orf, collapse = ','),
-            .groups = 'drop'
-        )
+    touch totals.tsv
+    gzip -dc wide.tsv.gz \\
+        | awk 'BEGIN {
+                FS = OFS = "\\t"
+                while ((getline line < "samples.txt") > 0) sample[++n] = line
+                while ((getline line < "totals.tsv") > 0) { split(line, a, FS); total[a[1]] = a[2] }
+                print "orf", "chr", "start", "end", "strand", "length", "sample", "count", "tpm", "callers", "n_calls", "n_loci", "loci"
+            }
+            {
+                locus = \$1 OFS \$2 OFS \$3 OFS \$4 OFS \$5 OFS \$6
+                for (i = 11; i < NF; i += 2) {
+                    tpm = sprintf("%.6f", \$(i + 1) / \$6 / total[\$i] * 1e6)
+                    print locus, sample[\$i], sprintf("%.15g", \$(i + 1)), sprintf("%.15g", tpm), \$7, \$8, \$9, \$10
+                }
+            }' \\
+        | gzip -c > ${prefix}.counts.tsv.gz
 
-    # Summing member counts is safe only while each read is assigned to one feature
-    # (--bbmap_ambiguous/--featurecounts_fraction). tpm is recomputed from the sums.
-    # Fail on loci missing from the cluster table: dropping them would silently lose reads.
-    orphans <- counts %>% distinct(orf) %>% anti_join(clusters, by = 'orf')
-    if (nrow(orphans) > 0) {
-        stop(sprintf(
-            '%d locus/loci with counts are absent from the cluster table, e.g. %s',
-            nrow(orphans), paste(head(orphans\$orf, 5), collapse = ', ')
-        ))
-    }
-
-    counts %>%
-        inner_join(clusters, by = 'orf') %>%
-        group_by(cluster, sample) %>%
-        summarise(count = sum(count), .groups = 'drop') %>%
-        left_join(cluster_attrs, by = 'cluster') %>%
-        group_by(sample) %>%
-        mutate(tpm = round((count/length)/sum(count/length) * 1e6, 6)) %>%  # round so consistent
-        ungroup() %>%
-        rename(orf = cluster) %>%
-        select(orf, chr, start, end, strand, length, sample, count, tpm, callers, n_calls, n_loci, loci) %>%
-        arrange(orf, sample) %>%
-        write_tsv("${prefix}.counts.tsv.gz")
-
-    writeLines(
-        c(
-            "\\"${task.process}\\":",
-            paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
-            paste0("    dplyr: ", packageVersion('dplyr')),
-            paste0("    readr: ", packageVersion('readr')),
-            paste0("    stringr: ", packageVersion('stringr')),
-            paste0("    dtplyr: ", packageVersion('dtplyr')),
-            paste0("    data.table: ", packageVersion('data.table'))
-        ),
-        "versions.yml"
-    )
+    rm attributes.tsv samples.txt totals.tsv wide.tsv.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.counts.tsv
-    gzip ${prefix}.counts.tsv
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        R: 4.1.0
-        dplyr: 1.0.7
-        dtplyr: 1.1.0
-        data.table: 1.14.0
-    END_VERSIONS
+    echo "" | gzip > ${prefix}.counts.tsv.gz
     """
 }

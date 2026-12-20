@@ -7,26 +7,62 @@
                         {
                             "id": "test"
                         },
-                        "test.counts.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.counts.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,e1f547b0bc2222e7c89532ef4005de78"
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "2": [
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "3": [
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "gzip",
+                        "1.15"
+                    ]
                 ],
                 "counts": [
                     [
                         {
                             "id": "test"
                         },
-                        "test.counts.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.counts.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
-                "versions": [
-                    "versions.yml:md5,e1f547b0bc2222e7c89532ef4005de78"
+                "versions_coreutils": [
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "COLLECT_PROTEINCONSOLIDATE",
+                        "gzip",
+                        "1.15"
+                    ]
                 ]
             }
         ],
-        "timestamp": "2026-08-25T10:38:19.578043657",
+        "timestamp": "2026-12-20T12:15:41.3920626",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -43,9 +79,9 @@
                 ]
             ]
         ],
-        "timestamp": "2026-10-08T14:53:40.241558263",
+        "timestamp": "2026-12-20T12:16:17.764707203",
         "meta": {
-            "nf-test": "0.9.4",
+            "nf-test": "0.9.5",
             "nextflow": "26.04.6"
         }
     }

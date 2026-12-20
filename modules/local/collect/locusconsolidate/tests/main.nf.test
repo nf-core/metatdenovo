@@ -1,0 +1,140 @@
+def inputs = """
+    def s1 = file("\${workDir}/s1.locus_consolidate.featureCounts.tsv")
+    s1.text = [
+        ['# Program:featureCounts v2.1.1; Command:"featureCounts" "-g" "ID"'],
+        ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 's1.sorted.bam'],
+        ['UniRef50_V5|k1|-|191', 'k1;k1', '192;1102', '590;1149', '-;-', '447', '100000'],
+        ['locus_k0_1_500_+',     'k0',    '1',        '500',      '+',   '500', '0'],
+        ['cds.k1.p1',            'k1',    '183',      '382',      '+',   '200', '50'],
+        ['1.1',                  'k3',    '10',       '109',      '+',   '100', '1'],
+        ['1.10',                 'k4',    '10',       '209',      '-',   '200', '2']
+    ].collect { r -> r.join('\\t') + '\\n' }.join('')
+
+    // The second table has the fractional counts of --featurecounts_fraction
+    def s2 = file("\${workDir}/s2.locus_consolidate.featureCounts.tsv")
+    s2.text = [
+        ['# Program:featureCounts v2.1.1; Command:"featureCounts" "-g" "ID"'],
+        ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 's2.sorted.bam'],
+        ['UniRef50_V5|k1|-|191', 'k1;k1', '192;1102', '590;1149', '-;-', '447', '0'],
+        ['locus_k0_1_500_+',     'k0',    '1',        '500',      '+',   '500', '2.50'],
+        ['cds.k1.p1',            'k1',    '183',      '382',      '+',   '200', '3.00'],
+        ['1.1',                  'k3',    '10',       '109',      '+',   '100', '0'],
+        ['1.10',                 'k4',    '10',       '209',      '-',   '200', '0']
+    ].collect { r -> r.join('\\t') + '\\n' }.join('')
+
+    def provenance = file("\${workDir}/test.provenance.tsv.gz")
+    new java.util.zip.GZIPOutputStream(provenance.newOutputStream()).withWriter { w ->
+        w << [
+            ['ID', 'callers', 'n_calls'],
+            ['1.1',                  'prokka',               '1'],
+            ['1.10',                 'metaeuk,prokka',       '3'],
+            ['UniRef50_V5|k1|-|191', 'metaeuk',              '1'],
+            ['k1.p1',                'transdecoder',         '1'],
+            ['locus_k0_1_500_+',     'metaeuk,transdecoder', '2']
+        ].collect { r -> r.join('\\t') + '\\n' }.join('')
+    }
+
+    input[0] = [ [ id:'test.locus_consolidate', caller:'locus_consolidate' ], [ s1, s2 ], provenance ]
+"""
+
+nextflow_process {
+
+    name "Test Process COLLECT_LOCUSCONSOLIDATE"
+    script "../main.nf"
+    process "COLLECT_LOCUSCONSOLIDATE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "collect"
+    tag "collect/locusconsolidate"
+
+    test("loci with counts, joined with provenance") {
+
+        when {
+            process {
+                inputs
+            }
+        }
+
+        then {
+            def lines = path(process.out.counts[0][1]).linesGzip
+            def rows  = lines.drop(1).collect { l -> l.split('\t', -1).toList() }
+            // tpm from the definition: count/length as a share of the sample's sum, times a million
+            def tpm   = { double rate, List<Double> rates -> rate / rates.sum() * 1e6 }
+            def s1    = [ 100000d / 447, 50d / 200, 1d / 100, 2d / 200 ]
+            def s2    = [ 2.5d / 500, 3d / 200 ]
+            def expected = [ tpm(s1[0], s1), tpm(s2[0], s2), tpm(s1[1], s1), tpm(s2[1], s2), tpm(s1[2], s1), tpm(s1[3], s1) ]
+            assertAll(
+                { assert process.success },
+                { assert lines[0] == 'orf\tchr\tstart\tend\tstrand\tlength\tsample\tcount\ttpm\tcallers\tn_calls' },
+                // Loci without reads in a sample are left out. 1.1 and 1.10 are different loci.
+                { assert rows.collect { r -> (r[0..7] + r[9..10]).join(' ') } == [
+                    'UniRef50_V5|k1|-|191 k1;k1 192;1102 590;1149 -;- 447 s1 100000 metaeuk 1',
+                    'locus_k0_1_500_+ k0 1 500 + 500 s2 2.5 metaeuk,transdecoder 2',
+                    'k1.p1 k1 183 382 + 200 s1 50 transdecoder 1',
+                    'k1.p1 k1 183 382 + 200 s2 3 transdecoder 1',
+                    '1.1 k3 10 109 + 100 s1 1 prokka 1',
+                    '1.10 k4 10 209 - 200 s1 2 metaeuk,prokka 3'
+                ] },
+                { assert [ rows.collect { r -> r[8] as double }, expected ].transpose().every { got, want -> Math.abs(got - want) < 1e-6 } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("truncated provenance - fails") {
+
+        when {
+            process {
+                inputs + """
+                    def cut = file("\${workDir}/cut.provenance.tsv.gz")
+                    cut.bytes = provenance.bytes[0..-20]
+                    input[0] = [ [ id:'test' ], [ s1, s2 ], cut ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('unexpected end of file') }
+            )
+        }
+    }
+
+    test("tables that list different loci - fails") {
+
+        when {
+            process {
+                inputs + """
+                    s2.text = s2.text.replace('cds.k1.p1', 'cds.k1.p2')
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('do not list the same loci') }
+            )
+        }
+    }
+
+    test("loci with counts, joined with provenance - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                inputs
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

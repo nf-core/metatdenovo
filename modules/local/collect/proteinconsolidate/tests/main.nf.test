@@ -1,3 +1,61 @@
+// Real values from test_metaeuk_transdecoder: one gene called on two contigs with identical
+// proteins, which must cluster, plus one unrelated ORF, which must not.
+def inputs = """
+    def genomic = file("\${workDir}/genomic.featureCounts.tsv")
+    genomic.text = [
+        ['# Program:featureCounts'],
+        ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 'RPL28_GENOMIC.sorted.bam'],
+        ['AAAE_00004',              'k59_9',       '1',        '90',       '+',   '90',  '0'],
+        ['NP_011412.1|k59_1|-|191', 'k59_1;k59_1', '192;1102', '590;1149', '-;-', '447', '69'],
+        ['locus_k59_0_1_447_+',     'k59_0',       '1',        '447',      '+',   '447', '0'],
+        ['k59_1.p1',                'k59_1',       '183',      '611',      '+',   '429', '12'],
+        ['k59_3.p1',                'k59_3',       '10',       '300',      '+',   '291', '5'],
+        ['k59_4.p1',                'k59_4',       '20',       '310',      '-',   '291', '0']
+    ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+    def mrna = file("\${workDir}/mrna.featureCounts.tsv")
+    mrna.text = [
+        ['# Program:featureCounts'],
+        ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 'RPL28_MRNA_RECODED.sorted.bam'],
+        ['AAAE_00004',              'k59_9',       '1',        '90',       '+',   '90',  '0'],
+        ['NP_011412.1|k59_1|-|191', 'k59_1;k59_1', '192;1102', '590;1149', '-;-', '447', '0'],
+        ['locus_k59_0_1_447_+',     'k59_0',       '1',        '447',      '+',   '447', '400'],
+        ['k59_1.p1',                'k59_1',       '183',      '611',      '+',   '429', '0'],
+        ['k59_3.p1',                'k59_3',       '10',       '300',      '+',   '291', '0'],
+        ['k59_4.p1',                'k59_4',       '20',       '310',      '-',   '291', '0']
+    ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+    // Gzipped like the real input, so the module's zcat path is exercised.
+    def provenanceRows = [
+        ['ID', 'callers', 'n_calls'],
+        ['AAAE_00004',              'prokka',               '1'],
+        ['locus_k59_0_1_447_+',     'metaeuk,transdecoder', '2'],
+        ['k59_1.p1',                'transdecoder',         '1'],
+        ['NP_011412.1|k59_1|-|191', 'metaeuk',              '1'],
+        ['k59_3.p1',                'transdecoder',         '1'],
+        ['k59_4.p1',                'transdecoder',         '1']
+    ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+    def provenanceBaos = new java.io.ByteArrayOutputStream()
+    new java.util.zip.GZIPOutputStream(provenanceBaos).withCloseable { gz -> gz.write(provenanceRows.getBytes('UTF-8')) }
+
+    def provenance = file("\${workDir}/test.provenance.tsv.gz")
+    provenance.bytes = provenanceBaos.toByteArray()
+
+    // Headerless MMseqs2 output: representative, member.
+    def clusters = file("\${workDir}/test.clusters.tsv")
+    clusters.text = [
+        ['AAAE_00004',              'AAAE_00004'],
+        ['NP_011412.1|k59_1|-|191', 'NP_011412.1|k59_1|-|191'],
+        ['NP_011412.1|k59_1|-|191', 'locus_k59_0_1_447_+'],
+        ['k59_1.p1',                'k59_1.p1'],
+        ['k59_3.p1',                'k59_3.p1'],
+        ['k59_3.p1',                'k59_4.p1']
+    ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+    input[0] = [ [ id:'test' ], [ genomic, mrna ], provenance, clusters ]
+"""
+
 nextflow_process {
 
     name "Test Process COLLECT_PROTEINCONSOLIDATE"
@@ -9,64 +67,11 @@ nextflow_process {
     tag "collect"
     tag "collect/proteinconsolidate"
 
-    // Real values from test_metaeuk_transdecoder: one gene called on two contigs with identical
-    // proteins, which must cluster, plus one unrelated ORF, which must not.
-
     test("two loci of one gene on different contigs are summed into one cluster") {
 
         when {
             process {
-                """
-                def genomic = file("\${workDir}/genomic.featureCounts.tsv")
-                genomic.text = [
-                    ['# Program:featureCounts'],
-                    ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 'RPL28_GENOMIC.sorted.bam'],
-                    ['NP_011412.1|k59_1|-|191', 'k59_1;k59_1', '192;1102', '590;1149', '-;-', '447', '69'],
-                    ['locus_k59_0_1_447_+',     'k59_0',       '1',        '447',      '+',   '447', '0'],
-                    ['k59_1.p1',                'k59_1',       '183',      '611',      '+',   '429', '12'],
-                    ['k59_3.p1',                'k59_3',       '10',       '300',      '+',   '291', '5'],
-                    ['k59_4.p1',                'k59_4',       '20',       '310',      '-',   '291', '0']
-                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
-
-                def mrna = file("\${workDir}/mrna.featureCounts.tsv")
-                mrna.text = [
-                    ['# Program:featureCounts'],
-                    ['Geneid', 'Chr', 'Start', 'End', 'Strand', 'Length', 'RPL28_MRNA_RECODED.sorted.bam'],
-                    ['NP_011412.1|k59_1|-|191', 'k59_1;k59_1', '192;1102', '590;1149', '-;-', '447', '0'],
-                    ['locus_k59_0_1_447_+',     'k59_0',       '1',        '447',      '+',   '447', '400'],
-                    ['k59_1.p1',                'k59_1',       '183',      '611',      '+',   '429', '0'],
-                    ['k59_3.p1',                'k59_3',       '10',       '300',      '+',   '291', '0'],
-                    ['k59_4.p1',                'k59_4',       '20',       '310',      '-',   '291', '0']
-                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
-
-                // Gzipped like the real input, so the module's zcat path is exercised.
-                def provenanceRows = [
-                    ['ID', 'callers', 'n_calls'],
-                    ['locus_k59_0_1_447_+',     'metaeuk,transdecoder', '2'],
-                    ['k59_1.p1',                'transdecoder',         '1'],
-                    ['NP_011412.1|k59_1|-|191', 'metaeuk',              '1'],
-                    ['k59_3.p1',                'transdecoder',         '1'],
-                    ['k59_4.p1',                'transdecoder',         '1']
-                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
-
-                def provenanceBaos = new java.io.ByteArrayOutputStream()
-                new java.util.zip.GZIPOutputStream(provenanceBaos).withCloseable { gz -> gz.write(provenanceRows.getBytes('UTF-8')) }
-
-                def provenance = file("\${workDir}/test.provenance.tsv.gz")
-                provenance.bytes = provenanceBaos.toByteArray()
-
-                // Headerless MMseqs2 output: representative, member.
-                def clusters = file("\${workDir}/test.clusters.tsv")
-                clusters.text = [
-                    ['NP_011412.1|k59_1|-|191', 'NP_011412.1|k59_1|-|191'],
-                    ['NP_011412.1|k59_1|-|191', 'locus_k59_0_1_447_+'],
-                    ['k59_1.p1',                'k59_1.p1'],
-                    ['k59_3.p1',                'k59_3.p1'],
-                    ['k59_3.p1',                'k59_4.p1']
-                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
-
-                input[0] = [ [ id:'test' ], [ genomic, mrna ], provenance, clusters ]
-                """
+                inputs
             }
         }
 
@@ -93,6 +98,9 @@ nextflow_process {
                 // Length is the representative's, not the sum of its members'.
                 { assert merged.every { r -> (r["length"] as int) == 447 } },
 
+                // A cluster without counts in any sample is left out, also when it comes first.
+                { assert rows.collect { r -> r["orf"] }.unique() == [ 'NP_011412.1|k59_1|-|191', 'k59_1.p1', 'k59_3.p1' ] },
+
                 // The unrelated ORF stays in a cluster of its own.
                 { assert solo.size() == 1 },
                 { assert solo[0]["sample"] == 'RPL28_GENOMIC' },
@@ -111,6 +119,24 @@ nextflow_process {
                 { assert rows.findAll { r -> r["sample"] == 'RPL28_GENOMIC' }.sum { r -> r["tpm"] as double } == 1e6 },
 
                 { assert snapshot(process.out.counts).match() }
+            )
+        }
+    }
+
+    test("a locus with counts that is in no cluster - fails") {
+
+        when {
+            process {
+                inputs + """
+                    clusters.text = clusters.text.readLines().findAll { l -> l != 'k59_1.p1\\tk59_1.p1' }.join('\\n') + '\\n'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('locus k59_1.p1 has counts but is absent from the cluster table') }
             )
         }
     }

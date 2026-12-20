@@ -1,92 +1,106 @@
 process COLLECT_LOCUSCONSOLIDATE {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b997e8d619c30e5ea23a08d9fb7e4b0c9b441f3187b64d65ff1c0df5e12bba0/data' :
-        'community.wave.seqera.io/library/r-base_r-r.utils_r-dplyr_r-readr_pruned:b59bb1a4cfb1196e' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data'
+        : 'community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14'}"
 
     input:
     tuple val(meta), path(inputfiles), path(provenance)
 
     output:
-    tuple val(meta), path("*.counts.tsv.gz"), emit: counts
-    path "versions.yml"                     , emit: versions, topic: versions
+    tuple val(meta), path("${prefix}.counts.tsv.gz"), emit: counts
+    tuple val("${task.process}"), val('coreutils'), eval('sort --version | sed "1!d; s/.* //"'), emit: versions_coreutils, topic: versions
+    tuple val("${task.process}"), val('gawk'), eval('awk --version | sed "1!d; s/GNU Awk //; s/,.*//"'), emit: versions_gawk, topic: versions
+    tuple val("${task.process}"), val('gzip'), eval('gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"'), emit: versions_gzip, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
+
+    def tables = [inputfiles].flatten().sort { f -> f.name }
+    // All tables list the same loci in the same order, so they are read side by side, one locus at a
+    // time, instead of being joined. GNU sort spills to disk above its -S limit.
+    def sort = "sort -S 2G -T . --parallel=${task.cpus} -t \$'\\t'"
     """
-    #!/usr/bin/env Rscript
+    export LC_ALL=C
+    # One open file per sample
+    ulimit -S -n "\$(ulimit -H -n)"
 
-    library(data.table)
-    library(dtplyr)
-    library(readr)
-    library(dplyr)
-    library(stringr)
+    n_orders=\$(printf '%s\\n' ${tables.join(' ')} | xargs -P ${task.cpus} -I{} sh -c 'tail -n +3 {} | cut -f 1 | md5sum' | sort -u | wc -l)
+    if [ "\$n_orders" -ne 1 ]; then
+        echo "ERROR: the featureCounts tables do not list the same loci in the same order" >&2
+        exit 1
+    fi
 
-    setDTthreads($task.cpus)
+    for table in ${tables.join(' ')}; do
+        sed -n '2{p;q}' \$table | cut -f 7 | sed 's/[.]sorted[.]bam\$//'
+    done > samples.txt
 
-    # Dedupe on ID, not whole rows: a duplicate ID would fan the join out and double-count.
-    provenance <- fread(cmd = "zcat '${provenance}'", sep = '\\t') %>% distinct(ID, .keep_all = TRUE)
+    # TransDecoder prefixes gff ORF IDs with "cds.", but not fasta ones.
+    tail -n +3 ${tables[0]} \\
+        | awk 'BEGIN { FS = OFS = "\\t" } { sub(/^cds[.]/, "", \$1); print \$1, NR }' \\
+        | ${sort} -k1,1 > loci.tsv
 
-    tibble(f = Sys.glob('*.featureCounts.tsv')) %>%
-        mutate(
-            d = purrr::map(
-                f,
-                function(file) {
-                    fread(file, sep = '\\t', skip = 1) %>%
-                        melt(measure.vars = c(ncol(.)), variable.name = 'sample', value.name = 'count') %>%
-                        lazy_dt() %>%
-                        filter(count > 0) %>%
-                        mutate(
-                            sample = str_remove(sample, '[.]sorted[.]bam\$'),
-                            r = count/Length
-                        ) %>%
-                        rename(orf = Geneid, chr = Chr, start = Start, end = End, strand = Strand, length = Length) %>%
-                        group_by(sample) %>%
-                        mutate(tpm = round(r/sum(r) * 1e6, 6)) %>% ungroup() %>%  # round so consistent
-                        select(-r) %>%
-                        as_tibble()
+    # Provenance in the order of the featureCounts tables
+    gzip -dc ${provenance} \\
+        | tail -n +2 \\
+        | ${sort} -k1,1 \\
+        | join -t \$'\\t' -a 2 -e NA -o 2.2,1.2,1.3 - loci.tsv \\
+        | ${sort} -k1,1n \\
+        | cut -f 2- > attributes.tsv
+    rm loci.tsv
+
+    # One row per locus with counts, ending in pairs of sample number and count.
+    # tpm needs the sum of count/length per sample; the compensated sum keeps all decimals right.
+    paste attributes.tsv \\
+        <(tail -n +3 ${tables[0]} | cut -f 1-6) \\
+        ${tables.collect { f -> "<(tail -n +3 ${f} | cut -f 7)" }.join(' ')} \\
+        | awk 'BEGIN { FS = OFS = "\\t" }
+            {
+                pairs = ""
+                for (i = 9; i <= NF; i++) {
+                    if (\$i > 0) {
+                        pairs = pairs OFS (i - 8) OFS \$i
+                        y = \$i / \$8 - lost[i]
+                        t = total[i] + y
+                        lost[i] = (t - total[i]) - y
+                        total[i] = t
+                    }
                 }
-            )
-        ) %>%
-        tidyr::unnest(d) %>%
-        # TransDecoder prefixes gff ORF IDs with "cds.", but not fasta ones.
-        mutate(orf = str_remove(orf, '^cds\\\\.')) %>%
-        select(-f) %>%
-        left_join(provenance, by = c('orf' = 'ID')) %>%
-        write_tsv("${prefix}.counts.tsv.gz")
+                sub(/^cds[.]/, "", \$3)
+                if (pairs != "") print \$3, \$4, \$5, \$6, \$7, \$8, \$1, \$2 pairs
+            }
+            END { for (i in total) printf "%d\\t%.17g\\n", i - 8, total[i] > "totals.tsv" }' \\
+        | gzip -1 > wide.tsv.gz
 
-        writeLines(
-            c(
-                "\\"${task.process}\\":",
-                paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
-                paste0("    dplyr: ", packageVersion('dplyr')),
-                paste0("    readr: ", packageVersion('readr')),
-                paste0("    stringr: ", packageVersion('stringr')),
-                paste0("    dtplyr: ", packageVersion('dtplyr')),
-                paste0("    data.table: ", packageVersion('data.table'))
-            ),
-            "versions.yml"
-        )
+    touch totals.tsv
+    gzip -dc wide.tsv.gz \\
+        | awk 'BEGIN {
+                FS = OFS = "\\t"
+                while ((getline line < "samples.txt") > 0) sample[++n] = line
+                while ((getline line < "totals.tsv") > 0) { split(line, a, FS); total[a[1]] = a[2] }
+                print "orf", "chr", "start", "end", "strand", "length", "sample", "count", "tpm", "callers", "n_calls"
+            }
+            {
+                locus = \$1 OFS \$2 OFS \$3 OFS \$4 OFS \$5 OFS \$6
+                for (i = 9; i < NF; i += 2) {
+                    tpm = sprintf("%.6f", \$(i + 1) / \$6 / total[\$i] * 1e6)
+                    print locus, sample[\$i], sprintf("%.15g", \$(i + 1)), sprintf("%.15g", tpm), \$7, \$8
+                }
+            }' \\
+        | gzip -c > ${prefix}.counts.tsv.gz
+
+    rm attributes.tsv samples.txt totals.tsv wide.tsv.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.counts.tsv
-    gzip ${prefix}.counts.tsv
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        R: 4.1.0
-        dplyr: 1.0.7
-        dtplyr: 1.1.0
-        data.table: 1.14.0
-    END_VERSIONS
+    echo "" | gzip > ${prefix}.counts.tsv.gz
     """
 }

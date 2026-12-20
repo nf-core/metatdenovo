@@ -1,0 +1,68 @@
+{
+    "best hit per ORF - stub": {
+        "content": [
+            {
+                "kofamuniq": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan-uniq.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T11:59:38.796179406",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "best hit per ORF: score, then E-value, then input order": {
+        "content": [
+            {
+                "kofamuniq": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan-uniq.tsv.gz:md5,1ef874c0740830c76916548ac7e2898e"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T11:59:04.227305597",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}
