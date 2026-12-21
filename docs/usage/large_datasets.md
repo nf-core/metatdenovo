@@ -126,8 +126,10 @@ This is a fresh run, not a `-resume` of the original session.
 
 Protein consolidation runs by default.
 Its first steps, `FORMAT_LOCUSCONSOLIDATE` and `FORMAT_LOCUSFAA`, sort on disk instead of in memory, so they need free space in the work directory: a few times the size of the uncompressed proteins.
+`COLLECT_PROTEINCONSOLIDATE` and `COLLECT_LOCUSCONSOLIDATE`, which make the counts tables, also sort on disk.
+On an assembly of 82 million contigs with three ORF sources and 95 samples, they took 1.7 and 1.1 hours and needed 4 GB of memory each.
 
-`MMSEQS_CREATETSV`, later in the clustering, needed 15 GB on an assembly of 82 million contigs with three ORF sources, more than its default allowance of 6 GB, doubled on one retry.
+`MMSEQS_CREATETSV`, later in the clustering, needed 15 GB on the same assembly, more than its default allowance of 6 GB, doubled on one retry.
 Give it more memory in a config file passed with `-c`:
 
 ```groovy

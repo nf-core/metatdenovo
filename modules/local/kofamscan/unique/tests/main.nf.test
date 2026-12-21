@@ -1,0 +1,165 @@
+nextflow_process {
+
+    name "Test Process KOFAMSCAN_UNIQUE"
+    script "../main.nf"
+    process "KOFAMSCAN_UNIQUE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "kofamscan"
+    tag "kofamscan/unique"
+
+    // Rows are from real KofamScan output, with shortened ORF names
+
+    test("best hit per ORF: score, then E-value, then input order, sorted by ORF") {
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/in.tsv.gz")
+                def rows = [
+                    ['orf', 'ko', 'thrshld', 'score', 'evalue', 'ko_definition'],
+                    // Best score is not first, and 181.5 is larger than 50.5 only as a number
+                    ['score',  'K16198', '454.73',  '50.5',  '7.3e-11', '14-3-3 protein gamma/eta'],
+                    ['score',  'K02877', '106.43',  '181.5', '1.3e-50', 'large subunit ribosomal protein L15e'],
+                    ['score',  'K09027', '87.53',   '15.9',  '3.8',     'X box-binding protein 1'],
+                    // Same score: lowest E-value, which is not the first as text either
+                    ['evalue', 'K23957', '611.33',  '21.3',  '0.025',   'formic-like protein'],
+                    ['evalue', 'K05740', '1585.23', '21.3',  '2.2e-05', 'diaphanous 1'],
+                    ['evalue', 'K04512', '700.53',  '21.3',  '0.02',    'dishevelled associated activator of morphogenesis'],
+                    // Same score and E-value: first row
+                    ['tie',    'K20754', '596.17',  '77.4',  '4.5e-19', 'aqualysin 1 [EC:3.4.21.111]'],
+                    ['tie',    'K18549', '480.60',  '77.4',  '4.5e-19', 'oryzin [EC:3.4.21.63]'],
+                    // Negative scores, with a small E-value on the worse hit
+                    ['neg',    'K19171', '161.73',  '-2.2',  '5.1e+05', 'DNA sulfur modification protein DndD'],
+                    ['neg',    'K10405', '679.63',  '-0.2',  '9.8e+04', 'kinesin family member C1'],
+                    // ORF names that are the same number, a KO without a threshold, and quotes in a definition
+                    ['1.1',    'K27544', '',        '41.2',  '6.8e-08', 'salsolinol synthase [EC:3.5.99.12]'],
+                    ['1.10',   'K03042', '472.10',  '262.7', '2.9e-75', 'DNA-directed RNA polymerase subunit A"" [EC:2.7.7.6]'],
+                ]
+                new java.util.zip.GZIPOutputStream(tsv.newOutputStream()).withWriter { w -> w << rows.collect { r -> r.join('\\t') + '\\n' }.join('') }
+
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamuniq[0][1]).linesGzip == [
+                    'orf\tko\tthrshld\tscore\tevalue\tko_definition',
+                    '1.1\tK27544\tNA\t41.2\t6.8e-08\tsalsolinol synthase [EC:3.5.99.12]',
+                    '1.10\tK03042\t472.10\t262.7\t2.9e-75\tDNA-directed RNA polymerase subunit A"" [EC:2.7.7.6]',
+                    'evalue\tK05740\t1585.23\t21.3\t2.2e-05\tdiaphanous 1',
+                    'neg\tK10405\t679.63\t-0.2\t9.8e+04\tkinesin family member C1',
+                    'score\tK02877\t106.43\t181.5\t1.3e-50\tlarge subunit ribosomal protein L15e',
+                    'tie\tK20754\t596.17\t77.4\t4.5e-19\taqualysin 1 [EC:3.4.21.111]'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("hits of one ORF in two blocks - one row for the ORF") {
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/in.tsv.gz")
+                def rows = [
+                    ['orf', 'ko', 'thrshld', 'score', 'evalue', 'ko_definition'],
+                    // The same ORF name in two batches ends up in two blocks, with another ORF between them
+                    ['dup',   'K00001', '100.0', '30.0', '1e-9', 'first block, worse'],
+                    ['other', 'K00002', '100.0', '40.0', '1e-9', 'other ORF'],
+                    ['dup',   'K00003', '100.0', '50.0', '1e-9', 'second block, best'],
+                    // Same score and E-value in both blocks: the first row stays
+                    ['tied',  'K00004', '100.0', '20.0', '1e-9', 'first of the tie'],
+                    ['other', 'K00005', '100.0', '10.0', '1e-9', 'other ORF, worse'],
+                    ['tied',  'K00006', '100.0', '20.0', '1e-9', 'second of the tie'],
+                ]
+                new java.util.zip.GZIPOutputStream(tsv.newOutputStream()).withWriter { w -> w << rows.collect { r -> r.join('\\t') + '\\n' }.join('') }
+
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamuniq[0][1]).linesGzip == [
+                    'orf\tko\tthrshld\tscore\tevalue\tko_definition',
+                    'dup\tK00003\t100.0\t50.0\t1e-9\tsecond block, best',
+                    'other\tK00002\t100.0\t40.0\t1e-9\tother ORF',
+                    'tied\tK00004\t100.0\t20.0\t1e-9\tfirst of the tie'
+                ] }
+            )
+        }
+    }
+
+    test("no hits - header only") {
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/in.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tsv.newOutputStream()).withWriter { w -> w << 'orf\\tko\\tthrshld\\tscore\\tevalue\\tko_definition\\n' }
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamuniq[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition' ] }
+            )
+        }
+    }
+
+    test("truncated input - fails") {
+
+        when {
+            process {
+                """
+                def rng   = new Random(1)
+                def bytes = new java.io.ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(bytes).withWriter { w -> w << 'orf\\tko\\tthrshld\\tscore\\tevalue\\tko_definition\\n' + (1..5000).collect { i -> "orf\${i}\\tK00001\\t1\\t\${rng.nextInt()}\\t1\\tx\\n" }.join('') }
+                def tsv = file("\${workDir}/in.tsv.gz")
+                tsv.bytes = bytes.toByteArray()[0..20000]
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('unexpected end of file') }
+            )
+        }
+    }
+
+    test("best hit per ORF - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/in.tsv.gz")
+                tsv.text = ''
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

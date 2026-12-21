@@ -1,0 +1,82 @@
+{
+    "best hit per ORF - stub": {
+        "content": [
+            {
+                "kofamuniq": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan-uniq.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T18:25:48.003522604",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "best hit per ORF: score, then E-value, then input order, sorted by ORF": {
+        "content": [
+            {
+                "kofamuniq": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan-uniq.tsv.gz:md5,b0694939e0591959ded6a86dc1a8938e"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_UNIQUE",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T18:25:12.087500176",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}
