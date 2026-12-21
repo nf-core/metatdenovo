@@ -460,6 +460,7 @@ refseq,diamond-taxonomy/refseq_protein.taxonomy.dmnd,diamond-taxonomy/ncbi_taxdu
 ```
 
 The `db`, `dmnd_path`, `taxdump_names` and `taxdump_nodes` fields are all required, while the remaining two are optional.
+Each name in `db` must be unique, also when upper and lower case are treated as the same.
 We strongly recommend that you download files for nf-core/metatdenovo to your own machine rather than specifying remote urls when running the pipeline since the files are large.
 If you specify urls, the files will be downloaded by Nextflow on each run of the pipeline.
 

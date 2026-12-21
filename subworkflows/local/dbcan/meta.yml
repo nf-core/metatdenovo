@@ -1,5 +1,5 @@
 name: dbcan
-description: Runs dbCAN CAZyme annotation on called ORFs in batches and summarizes the results
+description: Runs dbCAN CAZyme annotation on called ORFs in batches
 keywords:
   - dbcan
   - cazyme
@@ -9,16 +9,11 @@ components:
   - rundbcan/database
   - rundbcan/cazymeannotation
   - dbcan/format
-  - dbcan/sum
 input:
   - faa:
       type: file
       description: Protein sequences in FASTA format
       pattern: "*.{faa,fasta}"
-  - collect_fcs:
-      type: file
-      description: Feature count files
-      pattern: "*.counts.tsv.gz"
   - batchsize:
       type: integer
       description: Residues per batch RUNDBCAN_CAZYMEANNOTATION is run on
@@ -27,10 +22,11 @@ output:
       type: file
       description: Reformatted dbCAN CAZyme annotation TSV output file
       pattern: "*.dbcan.tsv.gz"
-  - sumtable:
+  - to_count:
       type: file
-      description: Summarized dbCAN CAZyme annotation results
-      pattern: "*.dbcan_summary.tsv.gz"
+      description: |
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
   - versions:
       type: file
       description: File containing software versions

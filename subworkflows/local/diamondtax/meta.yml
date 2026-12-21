@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "diamondtax"
-description: Assigns taxonomy to proteins with Diamond against one or more databases, in batches of proteins, and summarises it per sample
+description: Assigns taxonomy to proteins with Diamond against one or more databases, in batches of proteins
 keywords:
   - diamond
   - taxonomy
@@ -12,7 +12,6 @@ components:
   - pigz/compress
   - format/diamond/tax/ranklist
   - format/diamond/tax/taxdump
-  - sumtaxonomy
 input:
   - proteins:
       type: file
@@ -26,12 +25,6 @@ input:
         Diamond taxonomy databases with their taxdump files, as read from --diamond_dbs
         Structure: [ val(meta), path(dmnd), path(names), path(nodes), val(ranks), val(parse_with_taxdump) ]
       pattern: "*.dmnd"
-  - fcs:
-      type: file
-      description: |
-        Feature counts per ORF and sample; meta.caller must match the proteins'
-        Structure: [ val(meta), path(fcs) ]
-      pattern: "*.tsv.gz"
   - batchsize:
       type: integer
       description: Number of amino acid residues per Diamond batch
@@ -60,12 +53,11 @@ output:
         Taxonomy per ORF parsed with the taxdump files, for databases with parse_with_taxdump set
         Structure: [ val(meta), path(tsv.gz) ]
       pattern: "*.taxonomy-taxdump.tsv.gz"
-  - taxonomy_summary:
+  - to_count:
       type: file
       description: |
-        Counts of ORFs with a taxonomy per sample
-        Structure: [ val(meta), path(tsv.gz) ]
-      pattern: "*_summary.tsv.gz"
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
 authors:
   - "@erikrikarddaniel"
 maintainers:

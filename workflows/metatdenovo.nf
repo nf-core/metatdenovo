@@ -15,7 +15,6 @@ include { FORMAT_GFF2BED                     } from '../modules/local/format/gff
 include { FORMAT_LOCUSCONSOLIDATE            } from '../modules/local/format/locusconsolidate/'
 include { FORMAT_LOCUSFAA                    } from '../modules/local/format/locusfaa/'
 include { FORMATSPADES                       } from '../modules/local/format/spades/'
-include { MERGE_TABLES                       } from '../modules/local/merge/summary/'
 include { FORMAT_STRIPCDSPREFIX              } from '../modules/local/format/stripcdsprefix/'
 include { WRITESPADESYAML                    } from '../modules/local/spades/writeyaml/'
 
@@ -61,6 +60,7 @@ include { SEQKIT_GREP                                } from '../modules/nf-core/
 include { CAT_FASTQ            	                     } from '../modules/nf-core/cat/fastq/'
 include { CUSTOM_COLLECTFEATURECOUNTS                } from '../modules/nf-core/custom/collectfeaturecounts/main'
 include { CUSTOM_COLLECTSTATS                        } from '../modules/nf-core/custom/collectstats/main'
+include { CUSTOM_COUNTANNOTATED                      } from '../modules/nf-core/custom/countannotated/main'
 include { DUCKDB_TABLE2PARQUET                       } from '../modules/nf-core/duckdb/table2parquet/main'
 include { FASTQC                                     } from '../modules/nf-core/fastqc/'
 include { MEGAHIT                                    } from '../modules/nf-core/megahit/'
@@ -795,17 +795,17 @@ workflow METATDENOVO {
     FORMAT_STRIPCDSPREFIX ( CUSTOM_COLLECTFEATURECOUNTS.out.counts )
 
     // Must hold every annotated caller: CUSTOM_COLLECTSTATS left-joins onto it
-    def ch_counts_per_caller  = FORMAT_STRIPCDSPREFIX.out.counts.mix(ch_protein_consolidate_counts)
-    def ch_fcs_for_summary    = ch_counts_per_caller
+    def ch_counts_per_caller = FORMAT_STRIPCDSPREFIX.out.counts.mix(ch_protein_consolidate_counts)
 
-    def ch_merge_tables = channel.empty()
+    // Annotation tables to count reads for: [ caller, column name, filter, table ]
+    def ch_to_count = channel.empty()
 
     //
     // SUBWORKFLOW: run eggnog_mapper on the ORF-called amino acid sequences
     //
     if ( ! skip_eggnog ) {
-        EGGNOG(ch_protein, ch_fcs_for_summary, params.eggnog_db_url, params.eggnog_dmnd_url, params.eggnog_taxa_url, params.eggnog_batchsize)
-        ch_merge_tables   = ch_merge_tables.mix ( EGGNOG.out.sumtable )
+        EGGNOG(ch_protein, params.eggnog_db_url, params.eggnog_dmnd_url, params.eggnog_taxa_url, params.eggnog_batchsize)
+        ch_to_count       = ch_to_count.mix( EGGNOG.out.to_count )
         ch_parquet_tables = ch_parquet_tables.mix( EGGNOG.out.emappertsv.map { _meta, tsv -> tsv } )
     }
 
@@ -814,8 +814,8 @@ workflow METATDENOVO {
     //
     if( !skip_kofamscan ) {
         def ch_kofamscan = ch_protein.map { meta, protein -> [ meta, protein ] }
-        KOFAMSCAN( ch_kofamscan, ch_fcs_for_summary, params.kofam_ko_list_url, params.kofam_profiles_url, params.kofamscan_batchsize )
-        ch_merge_tables   = ch_merge_tables.mix ( KOFAMSCAN.out.kofamscan_summary )
+        KOFAMSCAN( ch_kofamscan, params.kofam_ko_list_url, params.kofam_profiles_url, params.kofamscan_batchsize )
+        ch_to_count       = ch_to_count.mix( KOFAMSCAN.out.to_count )
         ch_parquet_tables = ch_parquet_tables
             .mix( KOFAMSCAN.out.kofam_table_tsv.map { _meta, tsv -> tsv } )
             .mix( KOFAMSCAN.out.kofam_table_uniq.map { _meta, tsv -> tsv } )
@@ -831,8 +831,8 @@ workflow METATDENOVO {
     // SUBWORKFLOW: run dbCAN CAZyme annotation on the ORF-called amino acid sequences
     //
     if( !skip_dbcan ) {
-        DBCAN( ch_protein, ch_fcs_for_summary, params.dbcan_batchsize )
-        ch_merge_tables   = ch_merge_tables.mix ( DBCAN.out.sumtable )
+        DBCAN( ch_protein, params.dbcan_batchsize )
+        ch_to_count       = ch_to_count.mix( DBCAN.out.to_count )
         ch_parquet_tables = ch_parquet_tables.mix( DBCAN.out.cazyme_annotation.map { _meta, tsv -> tsv } )
         // dbCAN has no release tag: record the date of the local copy.
         ch_db_versions = ch_db_versions.mix(
@@ -846,8 +846,8 @@ workflow METATDENOVO {
     // SUBWORKFLOW: run InterProScan on the ORF-called amino acid sequences
     //
     if ( ! skip_interproscan ) {
-        INTERPROSCAN_ANNOTATION( ch_protein, ch_fcs_for_summary, params.interproscan_db_url, params.interproscan_batchsize )
-        ch_merge_tables   = ch_merge_tables.mix ( INTERPROSCAN_ANNOTATION.out.sumtable )
+        INTERPROSCAN_ANNOTATION( ch_protein, params.interproscan_db_url, params.interproscan_batchsize )
+        ch_to_count       = ch_to_count.mix( INTERPROSCAN_ANNOTATION.out.to_count )
         ch_parquet_tables = ch_parquet_tables.mix( INTERPROSCAN_ANNOTATION.out.annotation.map { _meta, tsv -> tsv } )
     }
 
@@ -880,9 +880,9 @@ workflow METATDENOVO {
             ch_eukulele_db = channel.fromPath(params.eukulele_dbpath, checkIfExists: true)
                 .map { path -> [ [], path ] }
         }
-        EUKULELE( ch_protein, ch_eukulele_db, ch_fcs_for_summary, params.eukulele_batchsize )
+        EUKULELE( ch_protein, ch_eukulele_db, params.eukulele_batchsize )
 
-        ch_merge_tables   = ch_merge_tables.mix(EUKULELE.out.taxonomy_summary)
+        ch_to_count       = ch_to_count.mix( EUKULELE.out.to_count )
         ch_parquet_tables = ch_parquet_tables.mix( EUKULELE.out.tax.map { _meta, tsv -> tsv } )
 
         // Not EUKULELE_SEARCH: its versions.yml would replace a tuple under the same key.
@@ -898,30 +898,41 @@ workflow METATDENOVO {
     //
     // Guarded although ch_diamond_dbs is empty without it: splitFasta would still copy every protein set
     if ( params.diamond_dbs ) {
-        DIAMONDTAX( ch_protein, ch_diamond_dbs, ch_fcs_for_summary, params.diamond_batchsize )
+        DIAMONDTAX( ch_protein, ch_diamond_dbs, params.diamond_batchsize )
 
-        ch_merge_tables   = ch_merge_tables.mix ( DIAMONDTAX.out.taxonomy_summary )
+        ch_to_count       = ch_to_count.mix( DIAMONDTAX.out.to_count )
         ch_parquet_tables = ch_parquet_tables
             .mix( DIAMONDTAX.out.taxonomy.map { _meta, tsv -> tsv } )
             .mix( DIAMONDTAX.out.taxonomy_taxdump.map { _meta, tsv -> tsv } )
     }
 
     //
+    // MODULE: Count the reads of annotated ORFs, one column per annotation table
+    //
+    CUSTOM_COUNTANNOTATED (
+        ch_counts_per_caller
+            .map { meta, counts -> [ meta.caller, meta, counts ] }
+            .join(
+                // Sorted by column name: the order is part of the task hash and that of the output columns
+                ch_to_count
+                    .map { caller, column, filter, table -> [ caller, [ column, filter, table ] ] }
+                    .groupTuple()
+                    .map { caller, tables -> [ caller, tables.sort { t -> t[0] } ] }
+            )
+            .map { _caller, meta, counts, tables ->
+                [ meta, counts, tables.collect { t -> t[0] }, tables.collect { t -> t[1] }, tables.collect { t -> t[2] } ]
+            }
+    )
+
+    //
     // MODULE: Collect statistics from mapping analysis
     //
-    // Never call MERGE_TABLES with zero tables: its pivot_wider fails
-    MERGE_TABLES (
-        ch_merge_tables
-            .map { meta, tsv -> [ meta.caller, tsv ] }
-            .groupTuple()
-            .map { caller, tsvs -> [ [ id: "${assembly_name}.${caller}", caller: caller ], tsvs ] }
-    )
 
     // Left join, so callers without annotation tables still get stats
     def ch_fcs_mergetab_per_caller = ch_counts_per_caller
         .map { meta, fcs -> [ meta.caller, meta, fcs ] }
         .join(
-            MERGE_TABLES.out.merged_table.map { meta, mergetab -> [ meta.caller, mergetab ] },
+            CUSTOM_COUNTANNOTATED.out.tsv.map { meta, mergetab -> [ meta.caller, mergetab ] },
             remainder: true
         )
         // Drop right-only entries: a null meta would crash CUSTOM_COLLECTSTATS
