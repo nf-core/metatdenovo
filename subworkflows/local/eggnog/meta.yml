@@ -1,5 +1,5 @@
 name: eggnog
-description: Runs eggNOG-mapper on called ORFs and summarizes the results
+description: Runs eggNOG-mapper on called ORFs
 keywords:
   - eggnog
   - functional annotation
@@ -9,16 +9,11 @@ components:
   - eggnog/download
   - eggnogmapper
   - eggnog/format
-  - eggnog/sum
 input:
   - faa:
       type: file
       description: Protein sequences in FASTA format
       pattern: "*.{faa,fasta}"
-  - collect_fcs:
-      type: file
-      description: Feature count files
-      pattern: "*.counts.tsv.gz"
   - db_url:
       type: string
       description: URL of eggnog.db.gz
@@ -36,10 +31,11 @@ output:
       type: file
       description: eggNOG-mapper TSV output file
       pattern: "*.emapper.tsv.gz"
-  - sumtable:
+  - to_count:
       type: file
-      description: Summarized eggNOG-mapper results
-      pattern: "*.eggnog_summary.tsv.gz"
+      description: |
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
   - versions:
       type: file
       description: File containing software versions

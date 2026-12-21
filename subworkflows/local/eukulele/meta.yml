@@ -1,5 +1,5 @@
 name: "eukulele"
-description: Sets up the EUKulele database, runs EUKulele on batches of proteins and summarizes the results
+description: Sets up the EUKulele database and runs EUKulele on batches of proteins
 keywords:
   - eukulele
   - taxonomy
@@ -9,7 +9,6 @@ components:
   - eukulele/setup
   - eukulele/search
   - format/eukulele/tax
-  - sumtaxonomy
 input:
   - proteins:
       type: file
@@ -19,18 +18,15 @@ input:
       type: directory
       description: Database name, empty for a user-provided database, and database directory
       pattern: "[ val(name), path(directory) ]"
-  - feature_counts:
-      type: file
-      description: Feature count files
-      pattern: "*.counts.tsv.gz"
   - batchsize:
       type: integer
       description: Number of residues per batch EUKulele is run on
 output:
-  - taxonomy_summary:
+  - to_count:
       type: file
-      description: Summarized taxonomy results
-      pattern: "*.taxonomy_summary.tsv.gz"
+      description: |
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
   - taxonomy_estimation:
       type: file
       description: EUKulele taxonomy estimation output, one file per batch

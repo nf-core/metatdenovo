@@ -1,5 +1,5 @@
 name: KOFAMSCAN
-description: Runs KOFAMSCAN on protein sequences and summarizes the results
+description: Runs KOFAMSCAN on protein sequences
 keywords:
   - kofamscan
   - kegg
@@ -9,17 +9,12 @@ components:
   - kofamscan
   - kofamscan/download
   - kofamscan/format
-  - kofamscan/sum
   - kofamscan/unique
 input:
   - kofamscan:
       type: tuple
       description: Channel containing metadata and protein FASTA file
       pattern: "[ val(meta), path(fasta) ]"
-  - fcs:
-      type: file
-      description: Feature count files from featureCounts output
-      pattern: "*.counts.tsv.gz"
   - ko_list_url:
       type: string
       description: URL to download the KOfam ko_list file from
@@ -34,10 +29,11 @@ output:
       type: file
       description: KOFAMSCAN output tables, one per batch
       pattern: "kofamscan_output.tsv.gz"
-  - kofamscan_summary:
+  - to_count:
       type: file
-      description: Summarized KOFAMSCAN results
-      pattern: "*.kofamscan_summary.tsv.gz"
+      description: |
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
   - versions:
       type: file
       description: File containing software versions

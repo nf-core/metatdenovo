@@ -1,5 +1,5 @@
 name: interproscan_annotation
-description: Runs InterProScan functional annotation on called ORFs and summarizes the results
+description: Runs InterProScan functional annotation on called ORFs
 keywords:
   - interproscan
   - functional annotation
@@ -8,16 +8,11 @@ components:
   - interproscan/database
   - interproscan
   - interproscan/format
-  - interproscan/sum
 input:
   - faa:
       type: file
       description: Protein sequences in FASTA format
       pattern: "*.{faa,fasta}"
-  - collect_fcs:
-      type: file
-      description: Feature count files
-      pattern: "*.counts.tsv.gz"
   - db_url:
       type: string
       description: URL of the InterProScan `-64-bit.tar.gz` release archive
@@ -29,10 +24,11 @@ output:
       type: file
       description: Reformatted InterProScan annotation TSV output file
       pattern: "*.interproscan.tsv.gz"
-  - sumtable:
+  - to_count:
       type: file
-      description: Summarized InterProScan annotation results
-      pattern: "*.interproscan_summary.tsv.gz"
+      description: |
+        Annotation table to count reads for with custom/countannotated
+        Structure: [ val(caller), val(column name), val(filter), path(table) ]
   - versions:
       type: file
       description: File containing software versions

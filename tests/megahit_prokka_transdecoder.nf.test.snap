@@ -1,7 +1,7 @@
 {
     "-profile test_megahit_prokka_transdecoder": {
         "content": [
-            96,
+            92,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -38,6 +38,9 @@
                     "readr": "2.2.0",
                     "stringr": "1.6.0",
                     "tidyr": "1.3.1"
+                },
+                "CUSTOM_COUNTANNOTATED": {
+                    "duckdb": "1.5.5"
                 },
                 "DIAMOND_TAXONOMY": {
                     "diamond": "2.2.1"
@@ -89,16 +92,6 @@
                 },
                 "MEGAHIT": {
                     "megahit": "1.2.9"
-                },
-                "MERGE_TABLES": {
-                    "R": "4.2.3",
-                    "data.table": "1.14.8",
-                    "dplyr": "1.1.2",
-                    "dtplyr": "1.3.1",
-                    "purrr": "1.0.1",
-                    "readr": "2.1.4",
-                    "stringr": "1.5.0",
-                    "tidyr": "1.3.0"
                 },
                 "PIGZ_DIAMOND_LINEAGE": {
                     "pigz": 2.8
@@ -153,10 +146,6 @@
                 },
                 "SEQTK_MERGEPE": {
                     "seqtk": "1.4-r122"
-                },
-                "SUM_DIAMONDTAX": {
-                    "R": "4.2.3",
-                    "tidyverse": "2.0.0"
                 },
                 "TAXONKIT_LINEAGE": {
                     "taxonkit": "0.18.0"
@@ -351,10 +340,10 @@
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tUnassigned_Ambiguity\tUnassigned_Chimera\tUnassigned_Duplicate\tUnassigned_FragmentLength\tUnassigned_MappingQuality\tUnassigned_MultiMapping\tUnassigned_NoFeatures\tUnassigned_NonSplit\tUnassigned_Overlapping_Length\tUnassigned_Read_Type\tUnassigned_Secondary\tUnassigned_Singleton\tUnassigned_Unmapped\ttransdecoder\tdiamondtax_gtdb-r220-test\tdiamondtax_ncbi-refseq-test"
             ]
         ],
-        "timestamp": "2026-11-02T15:20:34.406078",
+        "timestamp": "2026-12-20T09:47:19.446841595",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

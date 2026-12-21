@@ -38,10 +38,11 @@ Pair a batch with its other inputs by `.join()` on a key, never by channel order
 
 - `format/*`: convert caller output to the common GFF and FASTA layout, and build the locus and cluster tables.
 - `collect/*`: merge per-sample featureCounts output and the `Unassigned_*` counts.
-- `eggnog`, `kofamscan`, `dbcan`, `eukulele`, `diamond`, `sumtaxonomy`: download databases and summarise annotation per caller.
-- `merge/summary`: merges the annotation tables for `CUSTOM_COLLECTSTATS`.
+- `eggnog`, `kofamscan`, `dbcan`, `eukulele`, `diamond`: download databases and reformat annotation tables per caller.
 
 `CUSTOM_COLLECTFEATURECOUNTS` and `CUSTOM_COLLECTSTATS` are nf-core modules that produce the final `summary_tables/*.tsv.gz`.
+`CUSTOM_COUNTANNOTATED` counts the reads of annotated ORFs per caller, as input to `CUSTOM_COLLECTSTATS`.
+An annotation subworkflow emits the column name, row filter and table for it as `to_count`.
 `CUSTOM_COLLECTSTATS` takes the caller name from the file name between the first two dots.
 New modules report tool versions with `eval()` outputs on the `versions` topic.
 A module whose script is not Bash, such as an R template, cannot use `eval()`; it writes `versions.yml` and emits it on the `versions` topic.
