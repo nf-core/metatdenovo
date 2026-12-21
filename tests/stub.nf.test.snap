@@ -166,6 +166,7 @@
                     "kofamscan_db": "source=https://raw.githubusercontent.com/nf-core/test-datasets/metatdenovo/test_data/kofamscan/ko_list.gz; retrieved=[DATE]"
                 },
                 "KOFAMSCAN_UNIQUE": {
+                    "coreutils": 9.12,
                     "gawk": "5.4.2",
                     "gzip": 1.15
                 },
@@ -293,10 +294,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-20T09:46:52.033666106",
+        "timestamp": "2026-12-21T18:36:18.207027383",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nextflow": "26.04.6"
         }
     }
 }

@@ -11,7 +11,7 @@ nextflow_process {
 
     // Rows are from real KofamScan output, with shortened ORF names
 
-    test("best hit per ORF: score, then E-value, then input order") {
+    test("best hit per ORF: score, then E-value, then input order, sorted by ORF") {
 
         when {
             process {
@@ -49,14 +49,51 @@ nextflow_process {
                 { assert process.success },
                 { assert path(process.out.kofamuniq[0][1]).linesGzip == [
                     'orf\tko\tthrshld\tscore\tevalue\tko_definition',
-                    'score\tK02877\t106.43\t181.5\t1.3e-50\tlarge subunit ribosomal protein L15e',
-                    'evalue\tK05740\t1585.23\t21.3\t2.2e-05\tdiaphanous 1',
-                    'tie\tK20754\t596.17\t77.4\t4.5e-19\taqualysin 1 [EC:3.4.21.111]',
-                    'neg\tK10405\t679.63\t-0.2\t9.8e+04\tkinesin family member C1',
                     '1.1\tK27544\tNA\t41.2\t6.8e-08\tsalsolinol synthase [EC:3.5.99.12]',
-                    '1.10\tK03042\t472.10\t262.7\t2.9e-75\tDNA-directed RNA polymerase subunit A"" [EC:2.7.7.6]'
+                    '1.10\tK03042\t472.10\t262.7\t2.9e-75\tDNA-directed RNA polymerase subunit A"" [EC:2.7.7.6]',
+                    'evalue\tK05740\t1585.23\t21.3\t2.2e-05\tdiaphanous 1',
+                    'neg\tK10405\t679.63\t-0.2\t9.8e+04\tkinesin family member C1',
+                    'score\tK02877\t106.43\t181.5\t1.3e-50\tlarge subunit ribosomal protein L15e',
+                    'tie\tK20754\t596.17\t77.4\t4.5e-19\taqualysin 1 [EC:3.4.21.111]'
                 ] },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("hits of one ORF in two blocks - one row for the ORF") {
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/in.tsv.gz")
+                def rows = [
+                    ['orf', 'ko', 'thrshld', 'score', 'evalue', 'ko_definition'],
+                    // The same ORF name in two batches ends up in two blocks, with another ORF between them
+                    ['dup',   'K00001', '100.0', '30.0', '1e-9', 'first block, worse'],
+                    ['other', 'K00002', '100.0', '40.0', '1e-9', 'other ORF'],
+                    ['dup',   'K00003', '100.0', '50.0', '1e-9', 'second block, best'],
+                    // Same score and E-value in both blocks: the first row stays
+                    ['tied',  'K00004', '100.0', '20.0', '1e-9', 'first of the tie'],
+                    ['other', 'K00005', '100.0', '10.0', '1e-9', 'other ORF, worse'],
+                    ['tied',  'K00006', '100.0', '20.0', '1e-9', 'second of the tie'],
+                ]
+                new java.util.zip.GZIPOutputStream(tsv.newOutputStream()).withWriter { w -> w << rows.collect { r -> r.join('\\t') + '\\n' }.join('') }
+
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.kofamuniq[0][1]).linesGzip == [
+                    'orf\tko\tthrshld\tscore\tevalue\tko_definition',
+                    'dup\tK00003\t100.0\t50.0\t1e-9\tsecond block, best',
+                    'other\tK00002\t100.0\t40.0\t1e-9\tother ORF',
+                    'tied\tK00004\t100.0\t20.0\t1e-9\tfirst of the tie'
+                ] }
             )
         }
     }
