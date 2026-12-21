@@ -41,7 +41,7 @@
                     [
                         "prodigal",
                         "n_kofamscan",
-                        "test.kofamscan-uniq.tsv.gz:md5,2c6b3f134c48ee630de0816e75c1eaba"
+                        "test.kofamscan-uniq.tsv.gz:md5,bff45f7d71892d997f186267e2d2a386"
                     ]
                 ]
             }
@@ -91,7 +91,7 @@
                     [
                         "prodigal",
                         "n_kofamscan",
-                        "test.kofamscan-uniq.tsv.gz:md5,722be1ec440145bdcee40933fb6b060b"
+                        "test.kofamscan-uniq.tsv.gz:md5,df05b3c2217b972cd924414fb8cd6e53"
                     ]
                 ]
             }
