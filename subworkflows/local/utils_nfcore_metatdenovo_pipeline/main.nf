@@ -234,6 +234,14 @@ def validateInputSamplesheet(input) {
 }
 
 //
+// Percentage of read 1 mapped, from a BBMap log; null if the log has no mapped line
+//
+def bbmapMappedPercent(logfile) {
+    def mapped = logfile.readLines().find { line -> line.startsWith('mapped:') }
+    return mapped ? mapped.split('\t')[1].trim() : null
+}
+
+//
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
