@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#654](https://github.com/nf-core/metatdenovo/pull/654) - With `--featurecounts_fraction`, the counts of annotated ORFs in `summary_tables/*.overall_stats.tsv.gz` are rounded to two decimals, so a sum of fractional counts no longer shows rounding noise such as `10000.0000000188` (@erikrikarddaniel)
 - [#653](https://github.com/nf-core/metatdenovo/pull/653) - Sample names that look like numbers (`1`), booleans (`T`) or `NA` no longer make `CUSTOM_COLLECTSTATS` fail or lose columns when it joins the annotation counts to the overall statistics (@erikrikarddaniel)
 - [#652](https://github.com/nf-core/metatdenovo/pull/652) - Quotes in KO definitions are the same in `summary_tables/*.kofamscan-uniq.tsv.gz` as in `summary_tables/*.kofamscan.tsv.gz`, instead of doubled once more (@erikrikarddaniel)
 - [#652](https://github.com/nf-core/metatdenovo/pull/652) - Making the counts tables for loci and protein clusters, and picking the best KofamScan hit per ORF, stop with an error if their gzipped input is cut short, instead of giving an incomplete table (@erikrikarddaniel)
