@@ -42,7 +42,7 @@
                     },
                     "custom/collectstats": {
                         "branch": "master",
-                        "git_sha": "83c3b95b1616dbdaadb3c408197cfc1e062c25f1",
+                        "git_sha": "03422cab27d46436825aca9f0723d676ffc50f35",
                         "installed_by": ["modules"]
                     },
                     "custom/countannotated": {
