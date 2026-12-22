@@ -47,7 +47,7 @@
                     },
                     "custom/countannotated": {
                         "branch": "master",
-                        "git_sha": "c60f105ba1fa95b1f382a2420561a0e665547890",
+                        "git_sha": "9595dab0fa677499d9026dfb88b8590b5ed6f37f",
                         "installed_by": ["modules"]
                     },
                     "diamond/blastp": {
