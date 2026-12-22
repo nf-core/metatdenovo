@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
-- [#NNN](https://github.com/nf-core/metatdenovo/pull/NNN) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#542](https://github.com/nf-core/metatdenovo/issues/542) (@erikrikarddaniel)
+- [#655](https://github.com/nf-core/metatdenovo/pull/655) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#542](https://github.com/nf-core/metatdenovo/issues/542) (@erikrikarddaniel)
 
 ### `Changed`
 
