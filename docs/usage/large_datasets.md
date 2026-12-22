@@ -194,6 +194,8 @@ process {
 }
 ```
 
+### Watching the mapping rate
+
 The pipeline prints each sample's mapping rate when its alignment finishes, for example `[BBMap] sample1: 26.3716% mapped`.
 On a long run, `grep '\[BBMap\]' .nextflow.log` shows how the samples map so far.
 A low rate means that the assembly does not represent the sample well, and with 15% against 60% it can be worth stopping the run early.

@@ -83,4 +83,26 @@ nextflow_function {
             )
         }
     }
+
+    test("bbmapMappedPercent - a mapped line without a rate gives null") {
+
+        function "bbmapMappedPercent"
+
+        when {
+            function {
+                """
+                def logfile = file('norate.bbmap.log')
+                logfile.text = 'Read 1 data:\\n\\nmapped:\\n'
+                input[0] = logfile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
 }

@@ -234,11 +234,12 @@ def validateInputSamplesheet(input) {
 }
 
 //
-// Percentage of read 1 mapped, from a BBMap log; null if the log has no mapped line
+// Percentage of read 1 mapped, from a BBMap log; null if the log has no mapped line with a rate.
+// A log that cannot be read this way must not stop the run, as this only feeds a log message
 //
 def bbmapMappedPercent(logfile) {
     def mapped = logfile.readLines().find { line -> line.startsWith('mapped:') }
-    return mapped ? mapped.split('\t')[1].trim() : null
+    return (mapped ?: '').find(/\d+(?:\.\d+)?%/)
 }
 
 //
