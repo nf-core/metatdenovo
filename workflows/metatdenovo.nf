@@ -23,6 +23,7 @@ include { WRITESPADESYAML                    } from '../modules/local/spades/wri
 // SUBWORKFLOW: Consisting of a mix of local and nf-core/modules
 //
 include { validateInputSamplesheet       } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
+include { bbmapMappedPercent             } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
 
 //
 // SUBWORKFLOW: Consisting of local modules
@@ -671,6 +672,11 @@ workflow METATDENOVO {
     // MODULE: Call BBMap with the index once per sample
     //
     BBMAP_ALIGN ( ch_clean_reads, BBMAP_INDEX.out.index, [ [], [], false ] )
+
+    // A resumed run prints the rate of every cached sample again
+    BBMAP_ALIGN.out.log.subscribe { meta, logfile ->
+        log.info "[BBMap] ${meta.id}: ${bbmapMappedPercent(logfile) ?: 'no mapping rate in the log'} mapped"
+    }
 
     //
     // SUBWORKFLOW: classify ORFs with a set of hmm files

@@ -42,6 +42,15 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/megahit.prodigal.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["n_post_trimming"].sum(),
                     path("${params.outdir}/summary_tables/megahit.prodigal.overall_stats.tsv.gz").linesGzip.findAll { l -> l.contains('prodigal') },
                 ).match() },
+                // Each sample's mapping rate is logged when its alignment finishes, and it is the one in the BBMap log
+                // (nf-test runs Nextflow with -quiet, so the line is in .nextflow.log and not in workflow.stdout)
+                { assert (
+                    ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].every { sample ->
+                        def rate = path("${params.outdir}/bbmap/bbmap/${sample}.bbmap.log").readLines()
+                            .find { l -> l.startsWith('mapped:') }.split('\t')[1].trim()
+                        file("$metaDir/nextflow.log").readLines().any { l -> l.contains("[BBMap] ${sample}: ${rate} mapped") }
+                    }
+                ) },
                 { assert path("${params.outdir}/megahit/megahit_assembly.log").readLines().any { l -> l.contains('ALL DONE') } },
 
                 // With one caller nothing can merge, so the locus table must equal Prodigal's own (minus provenance).

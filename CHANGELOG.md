@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#655](https://github.com/nf-core/metatdenovo/pull/655) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#542](https://github.com/nf-core/metatdenovo/issues/542) (@erikrikarddaniel)
+
 ### `Changed`
 
 - [#652](https://github.com/nf-core/metatdenovo/pull/652) - Making the counts tables for loci and protein clusters, and picking the best KofamScan hit per ORF, read their input row by row instead of holding it in memory, so their memory use no longer grows with the size of the assembly. The rows of `summary_tables/*.locus_consolidate.counts.tsv.gz` are grouped by locus instead of by sample, and the numbers in `summary_tables/*.kofamscan-uniq.tsv.gz` are written as KofamScan wrote them. Closes [#605](https://github.com/nf-core/metatdenovo/issues/605) (@erikrikarddaniel)
