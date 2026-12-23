@@ -33,7 +33,7 @@ process PROKKAGFF2TSV {
                 n = split(\$9, kv, ";")
                 for (i = 1; i <= n; i++) {
                     p = index(kv[i], "=")
-                    if (p > 1) { k = tolower(substr(kv[i], 1, p - 1)); if (k != "id") print k }
+                    if (p > 1) { k = tolower(substr(kv[i], 1, p - 1)); if (k != "id" && !(k in seen)) { seen[k] = 1; print k } }
                 }
             }' \\
         | sort -u > keys.txt

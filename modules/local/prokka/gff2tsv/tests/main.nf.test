@@ -103,6 +103,28 @@ nextflow_process {
         }
     }
 
+    test("a GFF without features gives a header only") {
+
+        when {
+            process {
+                """
+                def gff = file("\${workDir}/test.prokka.gff")
+                gff.text = '##gff-version 3\\n'
+
+                input[0] = [ [ id:'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.tsv[0][1]).linesGzip == [ 'orf\tcontig\tgene_caller\tfeature\tstart\tend\tstrand' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
     test("a Prokka GFF - stub") {
 
         options "-stub"

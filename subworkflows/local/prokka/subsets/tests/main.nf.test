@@ -16,7 +16,7 @@ nextflow_workflow {
             workflow {
                 """
                 // Two contigs with a 1.KB batch size give two batches.
-                // Real sequence: Prodigal calls no genes on synthetic sequence, and PROKKAGFF2TSV fails on the empty table.
+                // Real sequence: Prodigal calls no genes on synthetic sequence.
                 def seq = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta')
                     .readLines()
                     .findAll { l -> ! l.startsWith('>') }
