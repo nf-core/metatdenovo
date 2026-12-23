@@ -9,8 +9,8 @@ nextflow_process {
     tag "prokka"
     tag "prokka/gff2tsv"
 
-    // Rows from a real Prokka run (test_megahit_prokka). The expected table is what the R version of
-    // this module wrote for the same rows.
+    // Rows from a real Prokka run (test_megahit_prokka). The expected table is independent of the awk
+    // code: it was written by tidyr's pivot_wider from the same rows.
     test("two concatenated Prokka batches with different attribute keys") {
 
         when {

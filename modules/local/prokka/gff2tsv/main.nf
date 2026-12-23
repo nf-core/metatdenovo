@@ -23,7 +23,7 @@ process PROKKAGFF2TSV {
     def prefix = task.ext.prefix ?: "${meta.id}"
     // The attribute keys differ between features, and the table has a column for each, so the GFF is
     // read twice: once for the keys and once for the rows. Memory use does not depend on its size.
-    // Only the last attribute loses surrounding spaces, as in the R version this replaced.
+    // Spaces around the whole attribute column are dropped, so only the last attribute loses trailing spaces.
     """
     export LC_ALL=C
 
