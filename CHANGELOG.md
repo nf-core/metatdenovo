@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#656](https://github.com/nf-core/metatdenovo/pull/656) - The default `--interproscan_db_url` is an `ftp://` URL, since `ftp.ebi.ac.uk` sometimes refuses the `https://` connection when Nextflow stages the InterProScan database (@erikrikarddaniel)
 - [#654](https://github.com/nf-core/metatdenovo/pull/654) - With `--featurecounts_fraction`, the counts of annotated ORFs in `summary_tables/*.overall_stats.tsv.gz` are rounded to two decimals, so a sum of fractional counts no longer shows rounding noise such as `10000.0000000188` (@erikrikarddaniel)
 - [#653](https://github.com/nf-core/metatdenovo/pull/653) - Sample names that look like numbers (`1`), booleans (`T`) or `NA` no longer make `CUSTOM_COLLECTSTATS` fail or lose columns when it joins the annotation counts to the overall statistics (@erikrikarddaniel)
 - [#652](https://github.com/nf-core/metatdenovo/pull/652) - Quotes in KO definitions are the same in `summary_tables/*.kofamscan-uniq.tsv.gz` as in `summary_tables/*.kofamscan.tsv.gz`, instead of doubled once more (@erikrikarddaniel)

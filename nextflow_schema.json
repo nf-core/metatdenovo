@@ -583,7 +583,7 @@
                 },
                 "interproscan_db_url": {
                     "type": "string",
-                    "default": "https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.59-91.0/interproscan-5.59-91.0-64-bit.tar.gz",
+                    "default": "ftp://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.59-91.0/interproscan-5.59-91.0-64-bit.tar.gz",
                     "description": "URL to download the InterProScan data archive from.",
                     "fa_icon": "fas fa-link",
                     "hidden": true
