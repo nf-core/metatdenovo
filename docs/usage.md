@@ -596,7 +596,7 @@ Download and extract the release archive matching the pipeline's pinned InterPro
 Then move its `data/` directory to `interproscan_db/` inside the directory you give to `--interproscan_dbpath`, which is where the pipeline looks for it:
 
 ```bash
-wget https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.59-91.0/interproscan-5.59-91.0-64-bit.tar.gz
+wget ftp://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.59-91.0/interproscan-5.59-91.0-64-bit.tar.gz
 tar -zxf interproscan-5.59-91.0-64-bit.tar.gz
 mkdir interproscan
 mv interproscan-5.59-91.0/data interproscan/interproscan_db
