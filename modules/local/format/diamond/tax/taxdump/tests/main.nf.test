@@ -1,0 +1,317 @@
+nextflow_process {
+
+    name "Test Process FORMAT_DIAMOND_TAX_TAXDUMP"
+    script "../main.nf"
+    process "FORMAT_DIAMOND_TAX_TAXDUMP"
+
+    tag "modules"
+    tag "modules_local"
+    tag "format"
+    tag "format/diamond/tax/taxdump"
+
+    // Rows from a real Diamond and TaxonKit run (test_diamond) against the NCBI test database, and the taxa of their
+    // lineages from the test taxonomy dump. The expected table is independent of the awk code: it was written by the
+    // R module this one replaced, from the same input, except that the E-value is kept as Diamond wrote it.
+    test("lineages from the NCBI taxonomy, and a protein without a taxon") {
+
+        when {
+            process {
+                """
+                def taxa = [
+                    ['131567', 'cellular organisms', 'no rank'],
+                    ['2', 'Bacteria', 'superkingdom'],
+                    ['1224', 'Proteobacteria', 'phylum'],
+                    ['1236', 'Gammaproteobacteria', 'class'],
+                    ['91347', 'Enterobacteriales', 'order'],
+                    ['543', 'Enterobacteriaceae', 'family'],
+                    ['561', 'Escherichia', 'genus'],
+                    ['562', 'Escherichia coli', 'species'],
+                    ['2759', 'Eukaryota', 'superkingdom'],
+                    ['33154', 'Opisthokonta', 'no rank'],
+                    ['4751', 'Fungi', 'kingdom'],
+                    ['451864', 'Dikarya', 'subkingdom'],
+                    ['4890', 'Ascomycota', 'phylum'],
+                    ['716545', 'saccharomyceta', 'no rank'],
+                    ['147537', 'Saccharomycotina', 'subphylum'],
+                    ['4891', 'Saccharomycetes', 'class'],
+                    ['4892', 'Saccharomycetales', 'order'],
+                    ['4893', 'Saccharomycetaceae', 'family'],
+                    ['4930', 'Saccharomyces', 'genus'],
+                    ['4932', 'Saccharomyces cerevisiae', 'species'],
+                    ['559292', 'Saccharomyces cerevisiae S288c', 'no rank'],
+                    ['68336', 'Bacteroidetes/Chlorobi group', 'superphylum'],
+                    ['976', 'Bacteroidetes', 'phylum'],
+                    ['200643', 'Bacteroidia', 'class'],
+                    ['171549', 'Bacteroidales', 'order'],
+                    ['815', 'Bacteroidaceae', 'family'],
+                    ['816', 'Bacteroides', 'genus'],
+                    ['817', 'Bacteroides fragilis', 'species'],
+                    ['72274', 'Pseudomonadales', 'order'],
+                    ['135621', 'Pseudomonadaceae', 'family'],
+                    ['286', 'Pseudomonas', 'genus'],
+                    ['136841', 'Pseudomonas aeruginosa group', 'species group'],
+                    ['287', 'Pseudomonas aeruginosa', 'species'],
+                    ['562', 'Bacterium coli', 'species', 'syn']
+                ]
+
+                def names = file("\${workDir}/names.dmp")
+                names.text = taxa.collect { t -> "\${t[0]}\\t|\\t\${t[1]}\\t|\\t\\t|\\t\${t.size() > 3 ? 'synonym' : 'scientific name'}\\t|\\n" }.join('')
+                def nodes = file("\${workDir}/nodes.dmp")
+                nodes.text = taxa.findAll { t -> t.size() == 3 }.collect { t -> "\${t[0]}\\t|\\t1\\t|\\t\${t[2]}\\t|\\t\\t|\\t0\\t|\\n" }.join('')
+
+                def rows = [
+                    ['k141_435_1', '0', '0', ''],
+                    ['k141_871_1', '562', '1.03e-23', 'cellular organisms;Bacteria;Proteobacteria;Gammaproteobacteria;Enterobacteriales;Enterobacteriaceae;Escherichia;Escherichia coli'],
+                    ['k141_134_1', '559292', '2.01e-79', 'cellular organisms;Eukaryota;Opisthokonta;Fungi;Dikarya;Ascomycota;saccharomyceta;Saccharomycotina;Saccharomycetes;Saccharomycetales;Saccharomycetaceae;Saccharomyces;Saccharomyces cerevisiae;Saccharomyces cerevisiae S288c'],
+                    ['k141_963_46', '817', '1.44e-57', 'cellular organisms;Bacteria;Bacteroidetes/Chlorobi group;Bacteroidetes;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides fragilis'],
+                    ['k141_846_1', '287', '2.05e-54', 'cellular organisms;Bacteria;Proteobacteria;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa group;Pseudomonas aeruginosa']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << rows }
+
+                input[0] = [ [ id:'test' ], tax, names, nodes, '' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            def expected = [
+                'orf\ttaxid\tevalue\ttaxonomy\tclass\tfamily\tgenus\torder\tphylum\tspecies\tsuperkingdom\tkingdom',
+                'k141_435_1\t0\t0\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'k141_871_1\t562\t1.03e-23\tcellular organisms;Bacteria;Proteobacteria;Gammaproteobacteria;Enterobacteriales;Enterobacteriaceae;Escherichia;Escherichia coli\tGammaproteobacteria\tEnterobacteriaceae\tEscherichia\tEnterobacteriales\tProteobacteria\tEscherichia coli\tBacteria\tNA',
+                'k141_134_1\t559292\t2.01e-79\tcellular organisms;Eukaryota;Opisthokonta;Fungi;Dikarya;Ascomycota;saccharomyceta;Saccharomycotina;Saccharomycetes;Saccharomycetales;Saccharomycetaceae;Saccharomyces;Saccharomyces cerevisiae;Saccharomyces cerevisiae S288c\tSaccharomycetes\tSaccharomycetaceae\tSaccharomyces\tSaccharomycetales\tAscomycota\tSaccharomyces cerevisiae\tEukaryota\tFungi',
+                'k141_963_46\t817\t1.44e-57\tcellular organisms;Bacteria;Bacteroidetes/Chlorobi group;Bacteroidetes;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides fragilis\tBacteroidia\tBacteroidaceae\tBacteroides\tBacteroidales\tBacteroidetes\tBacteroides fragilis\tBacteria\tNA',
+                'k141_846_1\t287\t2.05e-54\tcellular organisms;Bacteria;Proteobacteria;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa group;Pseudomonas aeruginosa\tGammaproteobacteria\tPseudomonadaceae\tPseudomonas\tPseudomonadales\tProteobacteria\tPseudomonas aeruginosa\tBacteria\tNA'
+            ]
+            assertAll(
+                { assert process.success },
+                { assert lines == expected },
+
+                // The column order is the order the ranks first appear in the lineages sorted as text, as pivot_wider gave it.
+                { assert lines[0].split('\t')[4..-1] == ['class', 'family', 'genus', 'order', 'phylum', 'species', 'superkingdom', 'kingdom'] },
+
+                // Only scientific names are looked up, so a synonym of a taxon in the lineage adds nothing.
+                { assert lines.every { l -> !l.contains('Bacterium coli') } },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    // The GTDB test database, whose lineages have the ranks as levels, and a list of ranks.
+    test("ranks limit the columns") {
+
+        when {
+            process {
+                """
+                def taxa = [
+                    ['1', 'root', 'no rank'],
+                    ['2', 'Acinetobacter pittii', 'species'],
+                    ['3', 'Bacteria', 'superkingdom'],
+                    ['4', 'Parabacteroides intestinipullorum', 'species'],
+                    ['5', 'Acinetobacter', 'genus'],
+                    ['6', 'Bacteroidota', 'phylum'],
+                    ['7', 'Bacteroidales', 'order'],
+                    ['8', 'Bacteroidia', 'class'],
+                    ['9', '019114965', 'no rank'],
+                    ['10', 'Escherichia', 'genus'],
+                    ['11', 'Parabacteroides', 'genus'],
+                    ['12', 'Citrobacter', 'genus'],
+                    ['13', '000369045', 'no rank'],
+                    ['14', 'Pseudomonadales', 'order'],
+                    ['15', 'Tannerellaceae', 'family'],
+                    ['16', 'Moraxellaceae', 'family'],
+                    ['17', 'Enterobacteriaceae', 'family'],
+                    ['18', 'Pseudomonadota', 'phylum'],
+                    ['19', 'Enterobacterales', 'order'],
+                    ['20', 'Gammaproteobacteria', 'class'],
+                    ['21', 'Bacteroidaceae', 'family'],
+                    ['22', 'Bacteroides', 'genus']
+                ]
+
+                def names = file("\${workDir}/names.dmp")
+                names.text = taxa.collect { t -> "\${t[0]}\\t|\\t\${t[1]}\\t|\\t\\t|\\t\${t.size() > 3 ? 'synonym' : 'scientific name'}\\t|\\n" }.join('')
+                def nodes = file("\${workDir}/nodes.dmp")
+                nodes.text = taxa.findAll { t -> t.size() == 3 }.collect { t -> "\${t[0]}\\t|\\t1\\t|\\t\${t[2]}\\t|\\t\\t|\\t0\\t|\\n" }.join('')
+
+                def rows = [
+                    ['k141_435_1', '0', '0', ''],
+                    ['k141_20_1', '5', '1.12e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter'],
+                    ['k141_957_1', '13', '6.45e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045'],
+                    ['k141_124_2', '17', '1.68e-183', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << rows }
+
+                input[0] = [ [ id:'test' ], tax, names, nodes, 'genus;species' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            def expected = [
+                'orf\ttaxid\tevalue\ttaxonomy\tgenus\tspecies',
+                'k141_435_1\t0\t0\tNA\tNA\tNA',
+                'k141_20_1\t5\t1.12e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter\tAcinetobacter\tNA',
+                'k141_957_1\t13\t6.45e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045\tAcinetobacter\tAcinetobacter pittii',
+                'k141_124_2\t17\t1.68e-183\tBacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae\tNA\tNA'
+            ]
+            assertAll(
+                { assert process.success },
+                { assert lines == expected },
+
+                { assert lines[0] == 'orf\ttaxid\tevalue\ttaxonomy\tgenus\tspecies' },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    // Synthetic taxa and lineages for what the NCBI and GTDB rows do not have. The expected table comes from the R module as above.
+    test("several names of a rank, a name that is two ranks, names that look like numbers, and lineages without a name") {
+
+        when {
+            process {
+                """
+                def taxa = [
+                    ['1', 'root', 'no rank'],
+                    ['2', 'Bacteria', 'domain'],
+                    ['3', 'Zeta', 'phylum'],
+                    ['4', 'alpha', 'phylum'],
+                    ['5', 'Beta', 'class'],
+                    ['6', 'beta', 'class'],
+                    ['7', 'Foo', 'genus'],
+                    ['8', 'Foo', 'species'],
+                    ['9', 'Bar', 'species'],
+                    ['19', 'Bar', 'species'],
+                    ['10', 'Alpha', 'phylum'],
+                    ['11', 'Kin', 'kingdom'],
+                    ['12', 'Sp one', 'species'],
+                    ['13', 'Dup', 'order'],
+                    ['14', 'Dup', 'family'],
+                    ['98', 'Bactoid', 'phylum'],
+                    ['98', 'SynonymName', 'phylum', 'syn'],
+                    ['16', '9', 'species'],
+                    ['17', '10', 'species'],
+                    ['18', '100', 'species']
+                ]
+
+                def names = file("\${workDir}/names.dmp")
+                names.text = taxa.collect { t -> "\${t[0]}\\t|\\t\${t[1]}\\t|\\t\\t|\\t\${t.size() > 3 ? 'synonym' : 'scientific name'}\\t|\\n" }.join('')
+                def nodes = file("\${workDir}/nodes.dmp")
+                nodes.text = taxa.findAll { t -> t.size() == 3 }.collect { t -> "\${t[0]}\\t|\\t1\\t|\\t\${t[2]}\\t|\\t\\t|\\t0\\t|\\n" }.join('')
+
+                def rows = [
+                    ['e1', '1', '1e-5', 'Bacteria;Zeta;Beta;Foo;Bar'],
+                    ['e2', '2', '0.5', 'Bacteria;alpha;beta;Foo;Foo;Bar'],
+                    ['e3', '3', '2', 'root;Unknown;Nothing'],
+                    ['e4', '4', '1', ''],
+                    ['e5', '5', '1', 'NA'],
+                    ['e6', '6', '1', 'b;a;Zeta;alpha;Alpha'],
+                    ['e7', '7', '1', 'Kin;Bacteria;Dup;Sp one'],
+                    ['e8', '8', '1', 'Bacteria;Zeta'],
+                    ['e9', '9', '1', ' Bacteria ;Zeta'],
+                    ['e1', '1', '1e-5', 'Bacteria;Zeta;Beta;Foo;Bar'],
+                    ['e10', '10', '1', 'Bacteria; Zeta;SynonymName;Bactoid'],
+                    [''],
+                    ['e11', '11', '1', 'a;B;Bacteria'],
+                    ['e12', '12', '1', 'A;b;Bacteria;Kin'],
+                    ['e13', '13', '1', 'Bacteria;9;10;100;Foo']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << rows }
+
+                input[0] = [ [ id:'test' ], tax, names, nodes, '' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            def expected = [
+                'orf\ttaxid\tevalue\ttaxonomy\tdomain\tkingdom\tphylum\tgenus\tspecies\tclass\tfamily\torder',
+                'e1\t1\t1e-5\tBacteria;Zeta;Beta;Foo;Bar\tBacteria\tNA\tZeta\tFoo\tBar/Foo\tBeta\tNA\tNA',
+                'e2\t2\t0.5\tBacteria;alpha;beta;Foo;Foo;Bar\tBacteria\tNA\talpha\tFoo\tBar/Foo\tbeta\tNA\tNA',
+                'e3\t3\t2\troot;Unknown;Nothing\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'e4\t4\t1\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'e5\t5\t1\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'e6\t6\t1\tb;a;Zeta;alpha;Alpha\tNA\tNA\tAlpha/Zeta/alpha\tNA\tNA\tNA\tNA\tNA',
+                'e7\t7\t1\tKin;Bacteria;Dup;Sp one\tBacteria\tKin\tNA\tNA\tSp one\tNA\tDup\tDup',
+                'e8\t8\t1\tBacteria;Zeta\tBacteria\tNA\tZeta\tNA\tNA\tNA\tNA\tNA',
+                'e9\t9\t1\tBacteria ;Zeta\tNA\tNA\tZeta\tNA\tNA\tNA\tNA\tNA',
+                'e1\t1\t1e-5\tBacteria;Zeta;Beta;Foo;Bar\tBacteria\tNA\tZeta\tFoo\tBar/Foo\tBeta\tNA\tNA',
+                'e10\t10\t1\tBacteria; Zeta;SynonymName;Bactoid\tBacteria\tNA\tBactoid\tNA\tNA\tNA\tNA\tNA',
+                'e11\t11\t1\ta;B;Bacteria\tBacteria\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'e12\t12\t1\tA;b;Bacteria;Kin\tBacteria\tKin\tNA\tNA\tNA\tNA\tNA\tNA',
+                'e13\t13\t1\tBacteria;9;10;100;Foo\tBacteria\tNA\tNA\tFoo\t10/100/9/Foo\tNA\tNA\tNA'
+            ]
+            assertAll(
+                { assert process.success },
+                { assert lines == expected },
+
+                // A lineage with two species names has both, sorted as text: 10 before 9, and capitals before lower case.
+                { assert lines.find { l -> l.startsWith('e13\t') }.contains('\t10/100/9/Foo\t') },
+                { assert lines.find { l -> l.startsWith('e6\t') }.contains('\tAlpha/Zeta/alpha\t') },
+
+                // A name that is both a genus and a species is in both columns, and a name in the lineage twice counts once.
+                { assert lines.find { l -> l.startsWith('e2\t') }.endsWith('\tBacteria\tNA\talpha\tFoo\tBar/Foo\tbeta\tNA\tNA') },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("a table without rows gives a header only") {
+
+        when {
+            process {
+                """
+                def taxa = [ ['1', 'Bacteria', 'domain'] ]
+
+                def names = file("\${workDir}/names.dmp")
+                names.text = taxa.collect { t -> "\${t[0]}\\t|\\t\${t[1]}\\t|\\t\\t|\\t\${t.size() > 3 ? 'synonym' : 'scientific name'}\\t|\\n" }.join('')
+                def nodes = file("\${workDir}/nodes.dmp")
+                nodes.text = taxa.findAll { t -> t.size() == 3 }.collect { t -> "\${t[0]}\\t|\\t1\\t|\\t\${t[2]}\\t|\\t\\t|\\t0\\t|\\n" }.join('')
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << '' }
+
+                input[0] = [ [ id:'test' ], tax, names, nodes, '' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.taxonomy[0][1]).linesGzip == [ 'orf\ttaxid\tevalue\ttaxonomy' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test' ], file('test.lineage.tsv.gz'), file('names.dmp'), file('nodes.dmp'), '' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

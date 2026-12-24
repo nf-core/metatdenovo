@@ -1,0 +1,209 @@
+nextflow_process {
+
+    name "Test Process FORMAT_DIAMOND_TAX_RANKLIST"
+    script "../main.nf"
+    process "FORMAT_DIAMOND_TAX_RANKLIST"
+
+    tag "modules"
+    tag "modules_local"
+    tag "format"
+    tag "format/diamond/tax/ranklist"
+
+    // Rows from a real Diamond and TaxonKit run (test_diamond) against the GTDB test database.
+    // The expected table is independent of the awk code: it was written by the R module this one replaced
+    // (tidyr::separate), from the same rows, except that the E-value is kept as Diamond wrote it.
+    test("lineages with more and fewer levels than ranks, and a protein without a taxon") {
+
+        when {
+            process {
+                """
+                def rows = [
+                    ['k141_435_1', '0', '0', ''],
+                    ['k141_20_1', '5', '1.12e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter'],
+                    ['k141_957_1', '13', '6.45e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045'],
+                    ['k141_124_2', '17', '1.68e-183', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << rows }
+
+                input[0] = [ [ id:'test' ], tax, 'domain;phylum;class;order;family;genus;species' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            def expected = [
+                'orf\ttaxid\tevalue\ttaxonomy\tdomain\tphylum\tclass\torder\tfamily\tgenus\tspecies',
+                'k141_435_1\t0\t0\tNA\tNA\tNA\tNA\tNA\tNA\tNA\tNA',
+                'k141_20_1\t5\t1.12e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter\tBacteria\tPseudomonadota\tGammaproteobacteria\tPseudomonadales\tMoraxellaceae\tAcinetobacter\tNA',
+                'k141_957_1\t13\t6.45e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045\tBacteria\tPseudomonadota\tGammaproteobacteria\tPseudomonadales\tMoraxellaceae\tAcinetobacter\tAcinetobacter pittii;000369045',
+                'k141_124_2\t17\t1.68e-183\tBacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae\tBacteria\tPseudomonadota\tGammaproteobacteria\tEnterobacterales\tEnterobacteriaceae\tNA\tNA'
+            ]
+            assertAll(
+                { assert process.success },
+
+                // A protein without a taxon has NA in the lineage and in every rank column.
+                { assert lines == expected },
+
+                // More levels than ranks: the rest stays in the last column.
+                { assert lines[3].endsWith('\tAcinetobacter pittii;000369045') },
+
+                // Fewer levels than ranks: NA in the columns that are left.
+                { assert lines[4].endsWith('\tEnterobacteriaceae\tNA\tNA') },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    // Rows the lineage splits in awkward ways, and values no real run has. The expected rows come from the
+    // R module for the same input, except for the quoted ones, which that module unquoted and quoted again.
+    test("empty levels, spaces, a lineage that is NA, quotes, a blank line and plain text input") {
+
+        when {
+            process {
+                """
+                def rows = [
+                    ['o1', '562', '3.70e-102', 'A;B;C'],
+                    ['o2', '100000', '0', 'A;B'],
+                    ['o3', '1000000', '1e-05', 'A'],
+                    ['o4', '5', '2.5', 'A;B;C;D;E'],
+                    ['o5', '0', '0', ''],
+                    ['o6', '6', '1', 'NA'],
+                    ['o7', '7', '1', 'A;;C'],
+                    ['o8', '8', '1', 'A;B;'],
+                    ['o9', '9', '1', 'A;B;C;'],
+                    ['o10', '10', '1', ' A;B ;C  '],
+                    [''],
+                    ['o11', '11', '0.1', 'A; B;C'],
+                    ['o12', '12', '1', ';B;C'],
+                    ['o13', '13', '1', '"quoted";B'],
+                    ['o14', '14', '1', 'Cand "x";B'],
+                    ['o15', '15', '1', ';'],
+                    ['o16', '16', '1', 'a;b;c;d;']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv")
+                tax.text = rows
+
+                input[0] = [ [ id:'test' ], tax, 'domain;phylum;class' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            def expected = [
+                'orf\ttaxid\tevalue\ttaxonomy\tdomain\tphylum\tclass',
+                'o1\t562\t3.70e-102\tA;B;C\tA\tB\tC',
+                'o2\t100000\t0\tA;B\tA\tB\tNA',
+                'o3\t1000000\t1e-05\tA\tA\tNA\tNA',
+                'o4\t5\t2.5\tA;B;C;D;E\tA\tB\tC;D;E',
+                'o5\t0\t0\tNA\tNA\tNA\tNA',
+                'o6\t6\t1\tNA\tNA\tNA\tNA',
+                'o7\t7\t1\tA;;C\tA\t\tC',
+                'o8\t8\t1\tA;B;\tA\tB\t',
+                'o9\t9\t1\tA;B;C;\tA\tB\tC;',
+                'o10\t10\t1\tA;B ;C\tA\tB \tC',
+                'o11\t11\t0.1\tA; B;C\tA\t B\tC',
+                'o12\t12\t1\t;B;C\t\tB\tC',
+                'o13\t13\t1\t"quoted";B\t"quoted"\tB\tNA',
+                'o14\t14\t1\tCand "x";B\tCand "x"\tB\tNA',
+                'o15\t15\t1\t;\t\t\tNA',
+                'o16\t16\t1\ta;b;c;d;\ta\tb\tc;d;'
+            ]
+            assertAll(
+                { assert process.success },
+
+                // A blank line is not a row.
+                { assert lines == expected },
+
+                // The E-value and the taxon id are kept as they are, where R wrote 1e-5 and 3.7e-102.
+                { assert lines.find { l -> l.startsWith('o1\t') }.startsWith('o1\t562\t3.70e-102\t') },
+                { assert lines.find { l -> l.startsWith('o3\t') }.startsWith('o3\t1000000\t1e-05\t') },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("without ranks the lineage is not split") {
+
+        when {
+            process {
+                """
+                def rows = [
+                    ['k141_435_1', '0', '0', ''],
+                    ['k141_20_1', '5', '1.12e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter'],
+                    ['k141_957_1', '13', '6.45e-56', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045'],
+                    ['k141_124_2', '17', '1.68e-183', 'Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << rows }
+
+                input[0] = [ [ id:'test' ], tax, '' ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.taxonomy[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines == [
+                'orf\ttaxid\tevalue\ttaxonomy',
+                'k141_435_1\t0\t0\tNA',
+                'k141_20_1\t5\t1.12e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter',
+                'k141_957_1\t13\t6.45e-56\tBacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Moraxellaceae;Acinetobacter;Acinetobacter pittii;000369045',
+                'k141_124_2\t17\t1.68e-183\tBacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae'
+            ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("a table without rows gives a header only") {
+
+        when {
+            process {
+                """
+                def tax = file("\${workDir}/test.lineage.tsv.gz")
+                new java.util.zip.GZIPOutputStream(tax.newOutputStream()).withWriter { w -> w << '' }
+
+                input[0] = [ [ id:'test' ], tax, 'domain;phylum' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.taxonomy[0][1]).linesGzip == [ 'orf\ttaxid\tevalue\ttaxonomy\tdomain\tphylum' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test' ], file('test.lineage.tsv.gz'), 'domain;phylum' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

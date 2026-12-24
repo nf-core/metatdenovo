@@ -1,0 +1,202 @@
+{
+    "a table without rows gives a header only": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy-taxdump.tsv.gz:md5,484bae5dce6b242d19ff553aee213756"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:20:35.532846998",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "ranks limit the columns": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy-taxdump.tsv.gz:md5,e60a868c73ee95cf16999b9dc98adcff"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:20:19.521132469",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "several names of a rank, a name that is two ranks, names that look like numbers, and lineages without a name": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy-taxdump.tsv.gz:md5,8e0e2f42f96e7822430bcab588f40edb"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:20:27.009359454",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy-taxdump.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:20:44.230527695",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "lineages from the NCBI taxonomy, and a protein without a taxon": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy-taxdump.tsv.gz:md5,5eb7f3c740b5bc03ae277183cc4b2590"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_TAXDUMP",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:20:12.586549557",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}
