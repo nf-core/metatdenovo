@@ -99,16 +99,13 @@
                     "gzip": 1.15
                 },
                 "FORMAT_DIAMOND_TAX_RANKLIST": {
-                    "R": "4.2.3",
-                    "tidyverse": "2.0.0"
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_DIAMOND_TAX_TAXDUMP": {
-                    "R": "4.5.3",
-                    "data.table": "1.17.8",
-                    "dplyr": "1.2.1",
-                    "dtplyr": "1.3.3",
-                    "readr": "2.2.0",
-                    "tidyr": "1.3.2"
+                    "coreutils": 9.12,
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_EUKULELE_TAX": {
                     "R": "4.5.3",
