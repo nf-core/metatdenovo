@@ -21,8 +21,6 @@ process FORMAT_DIAMOND_TAX_RANKLIST {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def rank_list = ranks ?: ''
-    // Each row is handled on its own, so memory use does not depend on the number of ORFs.
-    // A lineage with more levels than ranks keeps the rest in the last rank column, and one with fewer leaves NA.
     """
     export LC_ALL=C
 
