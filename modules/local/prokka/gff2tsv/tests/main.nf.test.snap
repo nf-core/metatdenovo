@@ -1,0 +1,162 @@
+{
+    "a Prokka GFF - stub": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.prokka-annotations.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T19:13:58.893701763",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "a value with an equals sign, a trailing semicolon and a feature without ID": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.prokka-annotations.tsv.gz:md5,6342ee5f9be4260bbaa2e9f9804dea40"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T19:12:30.014393425",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "two concatenated Prokka batches with different attribute keys": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.prokka-annotations.tsv.gz:md5,feaff190c1a0486ce438d94eadb3dac6"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T19:13:01.215851949",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "a GFF without features gives a header only": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.prokka-annotations.tsv.gz:md5,ea63cd64c033ca8493751ef7da18fc15"
+                    ]
+                ],
+                "versions_coreutils": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "coreutils",
+                        "9.12"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "PROKKAGFF2TSV",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T19:28:13.668861014",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

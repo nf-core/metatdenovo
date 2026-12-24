@@ -1,0 +1,150 @@
+nextflow_process {
+
+    name "Test Process PROKKAGFF2TSV"
+    script "../main.nf"
+    process "PROKKAGFF2TSV"
+
+    tag "modules"
+    tag "modules_local"
+    tag "prokka"
+    tag "prokka/gff2tsv"
+
+    // Rows from a real Prokka run (test_megahit_prokka). The expected table is independent of the awk
+    // code: it was written by tidyr's pivot_wider from the same rows.
+    test("two concatenated Prokka batches with different attribute keys") {
+
+        when {
+            process {
+                """
+                def batchA = '##gff-version 3\\n##sequence-region k141_0 1 576\\n' + [
+                    ['k141_0', 'Prodigal:v2.6', 'CDS', '17', '394', '.', '+', '0', 'ID=KPEFELCA_00001;Name=dnaK_1;gene=dnaK_1;inference=ab initio prediction:Prodigal:v2.6,protein motif:HAMAP:MF_00332;locus_tag=KPEFELCA_00001;product=Chaperone protein DnaK'],
+                    ['k141_2', 'Prodigal:v2.6', 'CDS', '22', '213', '.', '+', '0', 'ID=KPEFELCA_00002;eC_number=3.5.2.6;inference=ab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:Q9L4P2;locus_tag=KPEFELCA_00002;product=Beta-lactamase OXA-23'],
+                    ['k141_891', 'Aragorn:v1.2', 'tRNA', '29919', '29991', '.', '+', '.', 'ID=KPEFELCA_00264;inference=COORDINATES:profile:Aragorn:v1.2;locus_tag=KPEFELCA_00264;product=tRNA-Glu(ttc)']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n' + '##FASTA\\n>k141_0\\nGGAAGATATCGAAAAGATGGTTGCTGAAGCCGAAAAATTCAAGGAAGAAGATGAAAAGGA\\n'
+
+                def batchB = '##gff-version 3\\n##sequence-region k141_644 1 1554\\n' + [
+                    ['k141_644', 'infernal:1.1.5', 'rRNA', '486', '1554', '6.4e-33', '+', '.', 'ID=KPEFELCA_00628;Alias=SSU_rRNA_bacteria;Dbxref=Rfam:RF00177;locus_tag=KPEFELCA_00628;product=16S ribosomal RNA'],
+                    ['k141_474', 'Prodigal:v2.6', 'CDS', '987', '1730', '.', '+', '0', 'ID=KPEFELCA_00089;Name=ybgI;db_xref=COG:COG0327;gene=ybgI;inference=ab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:P0AFP6;locus_tag=KPEFELCA_00089;product=GTP cyclohydrolase 1 type 2 '],
+                    ['k141_71', 'Prodigal:v2.6', 'CDS', '17127', '17447', '.', '+', '0', 'ID=KPEFELCA_00169;inference=ab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:P0A8C1;locus_tag=KPEFELCA_00169;note=UPF0145 protein YbjQ;product=hypothetical protein']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n' + '##FASTA\\n>k141_644\\nACGTACGTAC\\n'
+
+                // GFF_CAT concatenates the batches, gzipped.
+                def gff = file("\${workDir}/test.prokka.gff.gz")
+                new java.util.zip.GZIPOutputStream(gff.newOutputStream()).withWriter { w -> w << batchA << batchB }
+
+                input[0] = [ [ id:'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.tsv[0][1]).linesGzip
+            def expected = [
+                'orf\tcontig\tgene_caller\tfeature\tstart\tend\tstrand\talias\tdb_xref\tdbxref\tec_number\tgene\tinference\tlocus_tag\tname\tnote\tproduct',
+                'KPEFELCA_00001\tk141_0\tProdigal:v2.6\tCDS\t17\t394\t+\tNA\tNA\tNA\tNA\tdnaK_1\tab initio prediction:Prodigal:v2.6,protein motif:HAMAP:MF_00332\tKPEFELCA_00001\tdnaK_1\tNA\tChaperone protein DnaK',
+                'KPEFELCA_00002\tk141_2\tProdigal:v2.6\tCDS\t22\t213\t+\tNA\tNA\tNA\t3.5.2.6\tNA\tab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:Q9L4P2\tKPEFELCA_00002\tNA\tNA\tBeta-lactamase OXA-23',
+                'KPEFELCA_00264\tk141_891\tAragorn:v1.2\ttRNA\t29919\t29991\t+\tNA\tNA\tNA\tNA\tNA\tCOORDINATES:profile:Aragorn:v1.2\tKPEFELCA_00264\tNA\tNA\ttRNA-Glu(ttc)',
+                'KPEFELCA_00628\tk141_644\tinfernal:1.1.5\trRNA\t486\t1554\t+\tSSU_rRNA_bacteria\tNA\tRfam:RF00177\tNA\tNA\tNA\tKPEFELCA_00628\tNA\tNA\t16S ribosomal RNA',
+                'KPEFELCA_00089\tk141_474\tProdigal:v2.6\tCDS\t987\t1730\t+\tNA\tCOG:COG0327\tNA\tNA\tybgI\tab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:P0AFP6\tKPEFELCA_00089\tybgI\tNA\tGTP cyclohydrolase 1 type 2',
+                'KPEFELCA_00169\tk141_71\tProdigal:v2.6\tCDS\t17127\t17447\t+\tNA\tNA\tNA\tNA\tNA\tab initio prediction:Prodigal:v2.6,similar to AA sequence:UniProtKB:P0A8C1\tKPEFELCA_00169\tNA\tUPF0145 protein YbjQ\thypothetical protein'
+            ]
+            assertAll(
+                { assert process.success },
+
+                // Sequence and comment lines are not rows.
+                { assert lines.size() == 7 },
+
+                // One column per key in any batch, lower case and sorted: alias and dbxref occur only in the
+                // second batch, db_xref (underscore) comes before dbxref, and the first batch gets NA there.
+                { assert lines[0] == expected[0] },
+
+                // Rows come in the order of the GFF, the 6th (score) and 8th (phase) columns are left out.
+                { assert lines[1..6] == expected[1..6] },
+
+                // A key a feature lacks is NA, whatever batch it is in.
+                { assert lines[1].split('\t')[7] == 'NA' },
+                { assert lines[4].split('\t')[7] == 'SSU_rRNA_bacteria' },
+
+                // The last attribute loses trailing spaces, as UniProt product names can have them.
+                { assert lines[5].endsWith('\tGTP cyclohydrolase 1 type 2') },
+
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("a value with an equals sign, a trailing semicolon and a feature without ID") {
+
+        when {
+            process {
+                """
+                def gff = file("\${workDir}/test.prokka.gff")
+                gff.text = [
+                    ['c1', 'test', 'CDS', '1',   '90',  '.', '+', '0', 'ID=a1;note=EC=3.1.1.1;product=p;'],
+                    ['c1', 'test', 'CDS', '100', '190', '.', '-', '0', 'product=q']
+                ].collect { r -> r.join('\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.tsv[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines == [
+                    'orf\tcontig\tgene_caller\tfeature\tstart\tend\tstrand\tnote\tproduct',
+                    'a1\tc1\ttest\tCDS\t1\t90\t+\tEC=3.1.1.1\tp',
+                    'NA\tc1\ttest\tCDS\t100\t190\t-\tNA\tq'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("a GFF without features gives a header only") {
+
+        when {
+            process {
+                """
+                def gff = file("\${workDir}/test.prokka.gff")
+                gff.text = '##gff-version 3\\n'
+
+                input[0] = [ [ id:'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.tsv[0][1]).linesGzip == [ 'orf\tcontig\tgene_caller\tfeature\tstart\tend\tstrand' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("a Prokka GFF - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def gff = file("\${workDir}/empty.prokka.gff")
+                gff.text = ''
+
+                input[0] = [ [ id:'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

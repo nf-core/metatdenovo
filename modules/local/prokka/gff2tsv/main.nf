@@ -1,79 +1,72 @@
 process PROKKAGFF2TSV {
     tag "$meta.id"
-    label 'process_medium'
+    label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b997e8d619c30e5ea23a08d9fb7e4b0c9b441f3187b64d65ff1c0df5e12bba0/data' :
-        'community.wave.seqera.io/library/r-base_r-r.utils_r-dplyr_r-readr_pruned:b59bb1a4cfb1196e' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data'
+        : 'community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14'}"
 
     input:
     tuple val(meta), path(gff)
 
     output:
     tuple val(meta), path("*.prokka-annotations.tsv.gz"), emit: tsv
-    path "versions.yml"                          , emit: versions, topic: versions
+    tuple val("${task.process}"), val('coreutils'), eval('sort --version | sed "1!d; s/.* //"'), emit: versions_coreutils, topic: versions
+    tuple val("${task.process}"), val('gawk'), eval('awk --version | sed "1!d; s/GNU Awk //; s/,.*//"'), emit: versions_gawk, topic: versions
+    tuple val("${task.process}"), val('gzip'), eval('gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"'), emit: versions_gzip, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-
+    // The attribute keys differ between features, and the table has a column for each, so the GFF is
+    // read twice: once for the keys and once for the rows. Memory use does not depend on its size.
+    // Spaces around the whole attribute column are dropped, so only the last attribute loses trailing spaces.
     """
-    #!/usr/bin/env Rscript
+    export LC_ALL=C
 
-    library(data.table)
-    library(dtplyr)
-    library(dplyr)
-    library(tidyr)
-    library(readr)
-    library(stringr)
+    gzip -dcf ${gff} \\
+        | awk 'BEGIN { FS = "\\t" }
+            index(\$0, "\\t") {
+                n = split(\$9, kv, ";")
+                for (i = 1; i <= n; i++) {
+                    p = index(kv[i], "=")
+                    if (p > 1) { k = tolower(substr(kv[i], 1, p - 1)); if (k != "id" && !(k in seen)) { seen[k] = 1; print k } }
+                }
+            }' \\
+        | sort -u > keys.txt
 
-    fread(
-        cmd = "zgrep -P '\\t' $gff",
-        col.names = c('contig', 'gene_caller', 'feature', 'start', 'end', 'a', 'strand', 'b', 'c')
-    ) %>%
-        separate_rows(c, sep = ';') %>%
-        separate(c, c('k', 'v'), sep = '=') %>%
-        pivot_wider(names_from = k, values_from = v) %>%
-        select(-a, -b) %>%
-        rename(orf = ID) %>%
-        rename_all(str_to_lower) %>%
-        relocate(sort(colnames(.)[8:ncol(.)]), .after = 7) %>%
-        relocate(orf) %>%
-        as.data.table() %>%
-        write_tsv("${prefix}.prokka-annotations.tsv.gz")
+    gzip -dcf ${gff} \\
+        | awk -v keysfile=keys.txt 'BEGIN {
+                FS = OFS = "\\t"
+                while ((getline k < keysfile) > 0) key[++nk] = k
+                printf "orf\\tcontig\\tgene_caller\\tfeature\\tstart\\tend\\tstrand"
+                for (j = 1; j <= nk; j++) printf "\\t%s", key[j]
+                printf "\\n"
+            }
+            index(\$0, "\\t") {
+                delete v
+                attr = \$9
+                sub(/^ +/, "", attr); sub(/ +\$/, "", attr)
+                n = split(attr, kv, ";")
+                for (i = 1; i <= n; i++) {
+                    p = index(kv[i], "=")
+                    if (p > 1) v[tolower(substr(kv[i], 1, p - 1))] = substr(kv[i], p + 1)
+                }
+                printf "%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s", ("id" in v ? v["id"] : "NA"), \$1, \$2, \$3, \$4, \$5, \$7
+                for (j = 1; j <= nk; j++) printf "\\t%s", (key[j] in v ? v[key[j]] : "NA")
+                printf "\\n"
+            }' \\
+        | gzip -c > ${prefix}.prokka-annotations.tsv.gz
 
-    writeLines(
-        c(
-            "\\"${task.process}\\":",
-            paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
-            paste0("    data.table: ", packageVersion("data.table")),
-            paste0("    dtplyr: "    , packageVersion("dtplyr")),
-            paste0("    dplyr: "     , packageVersion("dplyr")),
-            paste0("    tidyr: "     , packageVersion("tidyr")),
-            paste0("    readr: "     , packageVersion("readr")),
-            paste0("    stringr: "   , packageVersion("stringr"))
-        ),
-        "versions.yml"
-    )
+    rm keys.txt
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo "" | gzip > ${prefix}.prokka-annotations.tsv.gz
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        R: 4.5.3
-        data.table: 1.17.8
-        dtplyr: 1.3.3
-        dplyr: 1.2.1
-        tidyr: 1.3.2
-        readr: 2.2.0
-        stringr: 1.6.0
-    END_VERSIONS
     """
 }
