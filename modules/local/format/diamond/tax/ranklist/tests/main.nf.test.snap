@@ -1,0 +1,167 @@
+{
+    "empty levels, spaces, a lineage that is NA, quotes, a blank line and plain text input": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy.tsv.gz:md5,6ca36432d1e7153e324af020d867a417"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:07:51.324044566",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "a table without rows gives a header only": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy.tsv.gz:md5,82af47d974a93caa5a6cdac593972a38"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:08:05.660352513",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "without ranks the lineage is not split": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy.tsv.gz:md5,ec199de5b7df7550288a79f69e94ae92"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:07:58.633600328",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:08:12.563962992",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "lineages with more and fewer levels than ranks, and a protein without a taxon": {
+        "content": [
+            {
+                "taxonomy": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.taxonomy.tsv.gz:md5,6c124b4816b842d03eb83ce2a2436636"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_DIAMOND_TAX_RANKLIST",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T07:07:44.298592346",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    }
+}

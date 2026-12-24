@@ -3,43 +3,59 @@ process FORMAT_DIAMOND_TAX_RANKLIST {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mulled-v2-b2ec1fea5791d428eebb8c8ea7409c350d31dada:a447f6b7a6afde38352b24c30ae9cd6e39df95c4-1' :
-        'biocontainers/mulled-v2-b2ec1fea5791d428eebb8c8ea7409c350d31dada:a447f6b7a6afde38352b24c30ae9cd6e39df95c4-1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b6843a97cf10e0b2e12dc395d927d6c474bea34be86b606e9c7061e82733c16/data'
+        : 'community.wave.seqera.io/library/coreutils_gawk_grep_gzip_sed:782448f0bf1f7c14'}"
 
     input:
     tuple val(meta), path(taxfile), val(ranks)
 
     output:
     tuple val(meta), path("*.taxonomy.tsv.gz"), emit: taxonomy
-    path "versions.yml"                       , emit: versions, topic: versions
+    tuple val("${task.process}"), val('gawk'), eval('awk --version | sed "1!d; s/GNU Awk //; s/,.*//"'), emit: versions_gawk, topic: versions
+    tuple val("${task.process}"), val('gzip'), eval('gzip --version  2>&1 | grep "^gzip" | sed "s/^gzip \\([0-9.]\\+\\).*/\\1/"'), emit: versions_gzip, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-
-    def sep = ""
-    if ( ranks ) {
-        sep = "separate(taxonomy, c(\"${ranks.tokenize(';').join('\",\"')}\"), remove = FALSE, extra = \"merge\", fill = \"right\", sep = \";\") %>%"
-    }
+    def rank_list = ranks ?: ''
     """
-    #!/usr/bin/env Rscript
+    export LC_ALL=C
 
-    library(tidyverse)
+    gzip -dcf ${taxfile} \\
+        | awk 'BEGIN {
+                FS = "\\t"
+                m = split("${rank_list}", rr, ";")
+                for (i = 1; i <= m; i++) if (rr[i] != "") rk[++n] = rr[i]
+                printf "orf\\ttaxid\\tevalue\\ttaxonomy"
+                for (i = 1; i <= n; i++) printf "\\t%s", rk[i]
+                printf "\\n"
+            }
+            \$0 != "" {
+                for (i = 1; i <= 4; i++) {
+                    f = (i <= NF ? \$i : "")
+                    sub(/^ +/, "", f); sub(/ +\$/, "", f)
+                    v[i] = (f == "" ? "NA" : f)
+                }
+                printf "%s\\t%s\\t%s\\t%s", v[1], v[2], v[3], v[4]
+                rest = v[4]
+                left = (rest != "NA")
+                for (j = 1; j <= n; j++) {
+                    if (!left) piece = "NA"
+                    else if (j == n || (p = index(rest, ";")) == 0) { piece = rest; left = 0 }
+                    else { piece = substr(rest, 1, p - 1); rest = substr(rest, p + 1) }
+                    printf "\\t%s", piece
+                }
+                printf "\\n"
+            }' \\
+        | gzip -c > ${prefix}.taxonomy.tsv.gz
+    """
 
-    read_tsv("${taxfile}", col_names = c("orf", "taxid", "evalue", "taxonomy")) %>%
-        ${sep}
-        write_tsv("${prefix}.taxonomy.tsv.gz")
-
-    writeLines(
-        c(
-            "\\"${task.process}\\":",
-            paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
-            paste0("    tidyverse: ", packageVersion('tidyverse'))
-        ),
-        "versions.yml"
-    )
+    stub:
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    """
+    echo "" | gzip > ${prefix}.taxonomy.tsv.gz
     """
 }

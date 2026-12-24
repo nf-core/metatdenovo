@@ -52,15 +52,13 @@
                     "subread": "2.1.1"
                 },
                 "FORMAT_DIAMOND_TAX_RANKLIST": {
-                    "R": "4.2.3",
-                    "tidyverse": "2.0.0"
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_DIAMOND_TAX_TAXDUMP": {
-                    "R": "4.2.3",
-                    "dplyr": "1.1.2",
-                    "readr": "2.1.4",
-                    "stringr": "1.5.0",
-                    "tidyr": "1.3.0"
+                    "coreutils": 9.12,
+                    "gawk": "5.4.2",
+                    "gzip": 1.15
                 },
                 "FORMAT_GFF2BED": {
                     "gawk": "5.4.2",

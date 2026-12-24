@@ -27,7 +27,7 @@
                             "db": "gtdb-r220-test",
                             "id": "test.gtdb-r220-test.diamond"
                         },
-                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,6244ba02be8b7d43f5c9a52172ed31f6"
+                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,5a3236de87ed668f6f57a6608519bc00"
                     ],
                     [
                         {
@@ -35,7 +35,7 @@
                             "db": "ncbi-refseq-test",
                             "id": "test.ncbi-refseq-test.diamond"
                         },
-                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,b4ab613452f3baa538400b226538e8cf"
+                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,c66053bef36fcc4efa466287520326de"
                     ]
                 ],
                 "taxonomy_taxdump": [
@@ -45,7 +45,7 @@
                             "db": "ncbi-refseq-test",
                             "id": "test.ncbi-refseq-test.diamond"
                         },
-                        "test.ncbi-refseq-test.diamond.taxonomy-taxdump.tsv.gz:md5,4a16a72843661a463216c1db55323608"
+                        "test.ncbi-refseq-test.diamond.taxonomy-taxdump.tsv.gz:md5,af1b3fb9060ac21fa02ecd9fa57747e4"
                     ]
                 ],
                 "to_count": [
@@ -53,13 +53,13 @@
                         "prodigal",
                         "diamondtax_gtdb-r220-test",
                         "taxid <> '0'",
-                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,6244ba02be8b7d43f5c9a52172ed31f6"
+                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,5a3236de87ed668f6f57a6608519bc00"
                     ],
                     [
                         "prodigal",
                         "diamondtax_ncbi-refseq-test",
                         "taxid <> '0'",
-                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,b4ab613452f3baa538400b226538e8cf"
+                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,c66053bef36fcc4efa466287520326de"
                     ]
                 ],
                 "tsv": [
@@ -120,7 +120,7 @@
                             "db": "gtdb-r220-test",
                             "id": "test.gtdb-r220-test.diamond"
                         },
-                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,6244ba02be8b7d43f5c9a52172ed31f6"
+                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,5a3236de87ed668f6f57a6608519bc00"
                     ],
                     [
                         {
@@ -128,7 +128,7 @@
                             "db": "ncbi-refseq-test",
                             "id": "test.ncbi-refseq-test.diamond"
                         },
-                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,b4ab613452f3baa538400b226538e8cf"
+                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,c66053bef36fcc4efa466287520326de"
                     ]
                 ],
                 "taxonomy_taxdump": [
@@ -138,7 +138,7 @@
                             "db": "ncbi-refseq-test",
                             "id": "test.ncbi-refseq-test.diamond"
                         },
-                        "test.ncbi-refseq-test.diamond.taxonomy-taxdump.tsv.gz:md5,4a16a72843661a463216c1db55323608"
+                        "test.ncbi-refseq-test.diamond.taxonomy-taxdump.tsv.gz:md5,af1b3fb9060ac21fa02ecd9fa57747e4"
                     ]
                 ],
                 "to_count": [
@@ -146,13 +146,13 @@
                         "prodigal",
                         "diamondtax_gtdb-r220-test",
                         "taxid <> '0'",
-                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,6244ba02be8b7d43f5c9a52172ed31f6"
+                        "test.gtdb-r220-test.diamond.taxonomy.tsv.gz:md5,5a3236de87ed668f6f57a6608519bc00"
                     ],
                     [
                         "prodigal",
                         "diamondtax_ncbi-refseq-test",
                         "taxid <> '0'",
-                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,b4ab613452f3baa538400b226538e8cf"
+                        "test.ncbi-refseq-test.diamond.taxonomy.tsv.gz:md5,c66053bef36fcc4efa466287520326de"
                     ]
                 ],
                 "tsv": [
