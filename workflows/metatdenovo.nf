@@ -455,11 +455,11 @@ workflow METATDENOVO {
     //
     // Call ORFs
     //
-    def ch_gff      = channel.empty()
-    def ch_protein  = channel.empty()
+    def ch_gff       = channel.empty()
+    def ch_protein   = channel.empty()
     def ch_orf_stats = channel.empty()
     // Gathered for a single UNPIGZ_GFF call: an unaliased process can only be invoked once per workflow
-    def ch_gff_gz   = channel.empty()
+    def ch_gff_gz    = channel.empty()
 
     def ch_parquet_tables = channel.empty()
 
@@ -537,9 +537,10 @@ workflow METATDENOVO {
 
     ch_multiqc_files = ch_multiqc_files.mix(
         SEQKIT_STATS.out.stats.collectFile { meta, stats ->
-            def lines   = stats.readLines().findAll { line -> line }
-            def columns = lines ? lines[0].split('\t').toList() : []
-            def values  = lines.size() > 1 ? lines[1].split('\t').toList() : []
+            def lines    = stats.readLines().findAll { line -> line }
+            def columns  = lines ? lines[0].split('\t').toList() : []
+            def values   = lines.size() > 1 ? lines[1].split('\t').toList() : []
+            if ( values ) { assert columns.containsAll(['num_seqs', 'sum_len']) }
             def n_orfs   = values ? values[columns.indexOf('num_seqs')] as long : 0L
             def total_aa = values ? values[columns.indexOf('sum_len')] as long : 0L
             def mean_aa  = n_orfs > 0 ? (total_aa / n_orfs) : 0.0
