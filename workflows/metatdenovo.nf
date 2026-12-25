@@ -58,6 +58,7 @@ include { BBMAP_BBDUK                                } from '../modules/nf-core/
 include { BBMAP_BBNORM                               } from '../modules/nf-core/bbmap/bbnorm/'
 include { BBMAP_INDEX                                } from '../modules/nf-core/bbmap/index/'
 include { SEQKIT_GREP                                } from '../modules/nf-core/seqkit/grep/'
+include { SEQKIT_STATS                               } from '../modules/nf-core/seqkit/stats/'
 include { CAT_FASTQ            	                     } from '../modules/nf-core/cat/fastq/'
 include { CUSTOM_COLLECTFEATURECOUNTS                } from '../modules/nf-core/custom/collectfeaturecounts/main'
 include { CUSTOM_COLLECTSTATS                        } from '../modules/nf-core/custom/collectstats/main'
@@ -456,6 +457,7 @@ workflow METATDENOVO {
     //
     def ch_gff      = channel.empty()
     def ch_protein  = channel.empty()
+    def ch_orf_stats = channel.empty()
     // Gathered for a single UNPIGZ_GFF call: an unaliased process can only be invoked once per workflow
     def ch_gff_gz   = channel.empty()
 
@@ -484,28 +486,7 @@ workflow METATDENOVO {
         )
         ch_protein      = ch_protein.mix(PRODIGAL.out.faa)
         ch_gff_gz       = ch_gff_gz.mix(PRODIGAL.out.gff)
-        // No MultiQC module for Prodigal, so write custom content
-        ch_multiqc_files = ch_multiqc_files.mix(
-            PRODIGAL.out.faa.collectFile { meta, faa ->
-                def n_orfs   = 0
-                def total_aa = 0L
-                // FIND_CONCATENATE's stub writes a zero-byte .gz, which GZIPInputStream cannot open
-                def reader   = faa.name.endsWith('.gz') && faa.size() > 0 ?
-                    new java.util.zip.GZIPInputStream(faa.newInputStream()).newReader() :
-                    faa.newReader()
-                reader.eachLine { line ->
-                    if (line.startsWith('>')) {
-                        n_orfs = n_orfs + 1
-                    } else {
-                        total_aa = total_aa + line.trim().length()
-                    }
-                }
-                reader.close()
-                def mean_aa = n_orfs > 0 ? (total_aa / n_orfs) : 0.0
-                def content = "Sample,n_orfs,total_aa,mean_aa_length\n${meta.id},${n_orfs},${total_aa},${String.format(Locale.ROOT, '%.1f', mean_aa)}\n"
-                [ 'prodigal_stats_mqc.csv', content ]
-            }
-        )
+        ch_orf_stats    = ch_orf_stats.mix(PRODIGAL.out.faa)
     }
 
     //
@@ -524,26 +505,7 @@ workflow METATDENOVO {
         PIGZ_TRANSDECODER_GFF(TRANSDECODER.out.gff)
         PIGZ_TRANSDECODER_PEP(TRANSDECODER.out.pep)
 
-        ch_multiqc_files = ch_multiqc_files.mix(
-            TRANSDECODER.out.pep.collectFile { meta, pep ->
-                def n_orfs   = 0
-                def total_aa = 0L
-                def reader   = pep.name.endsWith('.gz') ?
-                    new java.util.zip.GZIPInputStream(pep.newInputStream()).newReader() :
-                    pep.newReader()
-                reader.eachLine { line ->
-                    if (line.startsWith('>')) {
-                        n_orfs = n_orfs + 1
-                    } else {
-                        total_aa = total_aa + line.trim().length()
-                    }
-                }
-                reader.close()
-                def mean_aa = n_orfs > 0 ? (total_aa / n_orfs) : 0.0
-                def content = "Sample,n_orfs,total_aa,mean_aa_length\n${meta.id},${n_orfs},${total_aa},${String.format(Locale.ROOT, '%.1f', mean_aa)}\n"
-                [ 'transdecoder_stats_mqc.csv', content ]
-            }
-        )
+        ch_orf_stats = ch_orf_stats.mix(TRANSDECODER.out.pep)
     }
 
     //
@@ -567,27 +529,23 @@ workflow METATDENOVO {
 
         ch_gff_gz  = ch_gff_gz.mix(METAEUK.out.gff)
 
-        ch_multiqc_files = ch_multiqc_files.mix(
-            METAEUK.out.faa.collectFile { meta, faa ->
-                def n_orfs   = 0
-                def total_aa = 0L
-                def reader   = faa.name.endsWith('.gz') ?
-                    new java.util.zip.GZIPInputStream(faa.newInputStream()).newReader() :
-                    faa.newReader()
-                reader.eachLine { line ->
-                    if (line.startsWith('>')) {
-                        n_orfs = n_orfs + 1
-                    } else {
-                        total_aa = total_aa + line.trim().length()
-                    }
-                }
-                reader.close()
-                def mean_aa = n_orfs > 0 ? (total_aa / n_orfs) : 0.0
-                def content = "Sample,n_orfs,total_aa,mean_aa_length\n${meta.id},${n_orfs},${total_aa},${String.format(Locale.ROOT, '%.1f', mean_aa)}\n"
-                [ 'metaeuk_stats_mqc.csv', content ]
-            }
-        )
+        ch_orf_stats = ch_orf_stats.mix(METAEUK.out.faa)
     }
+
+    // No MultiQC module for these callers, so write custom content: one table per caller
+    SEQKIT_STATS ( ch_orf_stats )
+
+    ch_multiqc_files = ch_multiqc_files.mix(
+        SEQKIT_STATS.out.stats.collectFile { meta, stats ->
+            def lines   = stats.readLines().findAll { line -> line }
+            def columns = lines ? lines[0].split('\t').toList() : []
+            def values  = lines.size() > 1 ? lines[1].split('\t').toList() : []
+            def n_orfs   = values ? values[columns.indexOf('num_seqs')] as long : 0L
+            def total_aa = values ? values[columns.indexOf('sum_len')] as long : 0L
+            def mean_aa  = n_orfs > 0 ? (total_aa / n_orfs) : 0.0
+            [ "${meta.caller}_stats_mqc.csv", "Sample,n_orfs,total_aa,mean_aa_length\n${meta.id},${n_orfs},${total_aa},${String.format(Locale.ROOT, '%.1f', mean_aa)}\n" ]
+        }
+    )
 
     // User ORF sets act as further callers from here on. ch_gff must stay uncompressed.
     def ch_user_orfs_single = params.user_orfs_gff && params.user_orfs_faa ?
