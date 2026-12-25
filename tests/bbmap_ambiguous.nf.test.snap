@@ -1,7 +1,7 @@
 {
     "-profile test_bbmap_ambiguous": {
         "content": [
-            55,
+            56,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -96,6 +96,9 @@
                 },
                 "SAMTOOLS_STATS": {
                     "samtools": 1.25
+                },
+                "SEQKIT_STATS": {
+                    "seqkit": "2.13.0"
                 },
                 "SEQTK_MERGEPE": {
                     "seqtk": "1.4-r122"
