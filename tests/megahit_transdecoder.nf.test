@@ -37,6 +37,15 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/megahit.transdecoder.overall_stats.tsv.gz").linesGzip.findAll { l -> l.contains('transdecoder') },
                 ).match() },
                 { assert path("${params.outdir}/megahit/megahit_assembly.log").readLines().any { l -> l.contains('ALL DONE') } },
+                // The ORF statistics in MultiQC, counted by SeqKit, must agree with the published proteins
+                {
+                    def proteins = path("${params.outdir}/transdecoder/megahit.transdecoder.pep.gz").linesGzip
+                    def n_orfs   = proteins.count { l -> l.startsWith('>') }
+                    def total_aa = proteins.findAll { l -> ! l.startsWith('>') }.sum { l -> l.trim().length() }
+                    def mean_aa  = String.format(Locale.ROOT, '%.1f', total_aa / n_orfs)
+                    assert path("${params.outdir}/multiqc/multiqc_data/multiqc_transdecoder_stats.txt").readLines().last().split('\t').toList() ==
+                        [ 'megahit.transdecoder', n_orfs.toString(), total_aa.toString(), mean_aa ]
+                },
                 { assert path("${params.outdir}/megahit/megahit_assembly.contigs.fa.gz").linesGzip.size() > 3000 },
                 { assert ! path("${params.outdir}/samtools/megahit.SAMPLE1_PE.idxstats").exists() },
                 { assert path("${params.outdir}/transdecoder/megahit.transdecoder.gff3.gz").linesGzip.findAll { l -> l.contains('CDS') }.size() > 2200 },

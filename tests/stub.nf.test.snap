@@ -241,6 +241,9 @@
                 "SEQKIT_GREP": {
                     "seqkit": "2.13.0"
                 },
+                "SEQKIT_STATS": {
+                    "seqkit": "2.13.0"
+                },
                 "SEQTK_HMMHITFAAS": {
                     "seqtk": "1.4-r122"
                 },

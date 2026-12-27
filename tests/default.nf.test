@@ -52,6 +52,15 @@ nextflow_pipeline {
                     }
                 ) },
                 { assert path("${params.outdir}/megahit/megahit_assembly.log").readLines().any { l -> l.contains('ALL DONE') } },
+                // The ORF statistics in MultiQC, counted by SeqKit, must agree with the published proteins
+                {
+                    def proteins = path("${params.outdir}/prodigal/megahit.prodigal.faa.gz").linesGzip
+                    def n_orfs   = proteins.count { l -> l.startsWith('>') }
+                    def total_aa = proteins.findAll { l -> ! l.startsWith('>') }.sum { l -> l.trim().length() }
+                    def mean_aa  = String.format(Locale.ROOT, '%.1f', total_aa / n_orfs)
+                    assert path("${params.outdir}/multiqc/multiqc_data/multiqc_prodigal_stats.txt").readLines().last().split('\t').toList() ==
+                        [ 'megahit.prodigal', n_orfs.toString(), total_aa.toString(), mean_aa ]
+                },
 
                 // With one caller nothing can merge, so the locus table must equal Prodigal's own (minus provenance).
                 { assert (
