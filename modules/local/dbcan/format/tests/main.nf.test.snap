@@ -1,38 +1,5 @@
 {
-    "two batches merged with Gene ID renamed to orf": {
-        "content": [
-            {
-                "dbcantsv": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test.dbcan.tsv.gz:md5,a49abf22d2dad5030c38ce1a3dd07abc"
-                    ]
-                ],
-                "versions_gawk": [
-                    [
-                        "DBCAN_FORMAT",
-                        "gawk",
-                        "5.4.2"
-                    ]
-                ],
-                "versions_gzip": [
-                    [
-                        "DBCAN_FORMAT",
-                        "gzip",
-                        "1.15"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-28T21:49:42.793984396",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.9"
-        }
-    },
-    "two batches merged - stub": {
+    "stub output and tool versions - stub": {
         "content": [
             {
                 "0": [
@@ -81,7 +48,40 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-28T21:48:56.759783125",
+        "timestamp": "2026-12-28T23:56:54.093817987",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "two batches merged with Gene ID renamed to orf": {
+        "content": [
+            {
+                "dbcantsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.dbcan.tsv.gz:md5,9cc993b70045778ddccb35f545f44da7"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "DBCAN_FORMAT",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DBCAN_FORMAT",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T23:56:10.426479122",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.9"

@@ -14,14 +14,14 @@ nextflow_process {
         when {
             process {
                 """
-                def header = 'Gene ID\\tEC#\\tHMMER\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\n'
+                def header = 'Gene ID\\tEC#\\tdbCAN_hmm\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\tSubstrate\\n'
                 def first = file("\${workDir}/first_overview.tsv")
                 first.text = header +
-                    'orf1\\t3.2.1.4\\tGH5(10-300)\\tGH5_e1\\tGH5\\t3\\tGH5\\n' +
-                    'orf2\\t-\\tGT2(15-210)\\t-\\tGT2\\t2\\tGT2\\n'
+                    'orf1\\t3.2.1.4\\tGH5(10-300)\\tGH5_e1\\tGH5\\t3\\tGH5\\t-\\n' +
+                    'orf2\\t-\\tGT2(15-210)\\t-\\tGT2\\t2\\tGT2\\t-\\n'
                 def second = file("\${workDir}/second_overview.tsv")
                 second.text = header +
-                    'orf3\\t-\\tCBM50(1-50)\\tCBM50_e2\\t-\\t2\\tCBM50\\n'
+                    'orf3\\t-\\tCBM50(1-50)\\tCBM50_e2\\t-\\t2\\tCBM50\\t-\\n'
                 input[0] = [ [ id: 'test' ], [ first, second ] ]
                 """
             }
@@ -31,10 +31,10 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.dbcantsv[0][1]).linesGzip == [
-                    'orf\tEC#\tHMMER\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results',
-                    'orf1\t3.2.1.4\tGH5(10-300)\tGH5_e1\tGH5\t3\tGH5',
-                    'orf2\t-\tGT2(15-210)\t-\tGT2\t2\tGT2',
-                    'orf3\t-\tCBM50(1-50)\tCBM50_e2\t-\t2\tCBM50'
+                    'orf\tEC#\tdbCAN_hmm\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results\tSubstrate',
+                    'orf1\t3.2.1.4\tGH5(10-300)\tGH5_e1\tGH5\t3\tGH5\t-',
+                    'orf2\t-\tGT2(15-210)\t-\tGT2\t2\tGT2\t-',
+                    'orf3\t-\tCBM50(1-50)\tCBM50_e2\t-\t2\tCBM50\t-'
                 ] },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
@@ -47,7 +47,7 @@ nextflow_process {
             process {
                 """
                 def nohits = file("\${workDir}/nohits_overview.tsv")
-                nohits.text = 'Gene ID\\tEC#\\tHMMER\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\n'
+                nohits.text = 'Gene ID\\tEC#\\tdbCAN_hmm\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\tSubstrate\\n'
                 input[0] = [ [ id: 'test' ], nohits ]
                 """
             }
@@ -57,13 +57,13 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.dbcantsv[0][1]).linesGzip == [
-                    'orf\tEC#\tHMMER\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results'
+                    'orf\tEC#\tdbCAN_hmm\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results\tSubstrate'
                 ] }
             )
         }
     }
 
-    test("two batches merged - stub") {
+    test("stub output and tool versions - stub") {
 
         options "-stub"
 
