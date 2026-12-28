@@ -12,7 +12,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,6a97780a9ba689715f0c0894b0e4b82b"
+                    "versions.yml:md5,f467ff4272337da6fd5121e448d154ee"
                 ],
                 "unassigned": [
                     [
@@ -24,14 +24,14 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,6a97780a9ba689715f0c0894b0e4b82b"
+                    "versions.yml:md5,f467ff4272337da6fd5121e448d154ee"
                 ]
             }
         ],
-        "timestamp": "2026-09-11T11:11:02.350354887",
+        "timestamp": "2026-12-28T20:10:19.993778453",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.9"
         }
     },
     "one file per Unassigned_* category is emitted, Assigned is skipped": {
