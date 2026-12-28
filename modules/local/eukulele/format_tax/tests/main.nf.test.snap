@@ -1,0 +1,14 @@
+{
+    "stub reports container R and dplyr versions - stub": {
+        "content": [
+            [
+                "versions.yml:md5,be7e614451c213244b87703883533990"
+            ]
+        ],
+        "timestamp": "2026-12-28T20:58:21.056934482",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}

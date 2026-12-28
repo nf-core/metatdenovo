@@ -137,12 +137,9 @@ nextflow_process {
             ]) }
         }
         then {
-            def versions = path(process.out.versions[0]).text
             assertAll(
                 { assert process.success },
-                { assert versions.contains('"FORMAT_EUKULELE_TAX":') },
-                { assert versions ==~ /(?s).*R: \d+\.\d+.*/ },
-                { assert versions ==~ /(?s).*dplyr: \d+\.\d+.*/ }
+                { assert snapshot(process.out.versions).match() }
             )
         }
     }
