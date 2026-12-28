@@ -1,0 +1,127 @@
+// .nf-core.yml excludes this file from the nf_test_content lint rule: the runs must fail, so there are no versions to snapshot.
+nextflow_pipeline {
+
+    name "User-supplied ORF parameters"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_user_orfs_single"
+
+    // The files only have to exist: the checks stop the run before any task reads them.
+    def dummyFiles = { dir ->
+        def d = new File(dir)
+        d.mkdirs()
+        ['contigs.fa', 'set.gff', 'set.faa'].each { name -> new File(d, name).text = 'x\n' }
+        d
+    }
+
+    test("--user_orfs_name equal to an --orf_caller value - stops before any task") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            params {
+                outdir         = "$outputDir"
+                orf_caller     = 'prodigal'
+                user_assembly  = "$d/contigs.fa"
+                user_orfs_gff  = "$d/set.gff"
+                user_orfs_faa  = "$d/set.faa"
+                user_orfs_name = 'prodigal'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("'prodigal' collides with an active --orf_caller value") } }
+            )
+        }
+    }
+
+    test("--user_orfs_name equal to a name the pipeline reserves - stops before any task") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            params {
+                outdir         = "$outputDir"
+                user_assembly  = "$d/contigs.fa"
+                user_orfs_gff  = "$d/set.gff"
+                user_orfs_faa  = "$d/set.faa"
+                user_orfs_name = 'locus_consolidate'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("'locus_consolidate' collides with an active --orf_caller value or a name the pipeline reserves") } }
+            )
+        }
+    }
+
+    test("--user_orfs_name with a dot - stops before any task") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            params {
+                outdir         = "$outputDir"
+                user_assembly  = "$d/contigs.fa"
+                user_orfs_gff  = "$d/set.gff"
+                user_orfs_faa  = "$d/set.faa"
+                user_orfs_name = 'my.set'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("my.set contain a '.'") } }
+            )
+        }
+    }
+
+    test("--user_orfs sheet with a repeated name - stops before any task") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            new File("$d/sheet.csv").text = "name,gff,faa\nsetA,$d/set.gff,$d/set.faa\nsetA,$d/set.gff,$d/set.faa\n"
+            params {
+                outdir        = "$outputDir"
+                user_assembly = "$d/contigs.fa"
+                user_orfs     = "$d/sheet.csv"
+                user_orfs_gff = null
+                user_orfs_faa = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('Duplicate user-supplied-ORFs name(s): setA') } }
+            )
+        }
+    }
+
+    test("--user_orfs_gff without --user_orfs_faa - stops before any task") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            params {
+                outdir         = "$outputDir"
+                user_assembly  = "$d/contigs.fa"
+                user_orfs_gff  = "$d/set.gff"
+                user_orfs_faa  = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('--user_orfs_faa file is missing') } }
+            )
+        }
+    }
+}
