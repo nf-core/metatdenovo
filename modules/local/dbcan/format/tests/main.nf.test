@@ -1,0 +1,87 @@
+nextflow_process {
+
+    name "Test Process DBCAN_FORMAT"
+    script "../main.nf"
+    process "DBCAN_FORMAT"
+
+    tag "modules"
+    tag "modules_local"
+    tag "dbcan"
+    tag "dbcan/format"
+
+    test("two batches merged with Gene ID renamed to orf") {
+
+        when {
+            process {
+                """
+                def header = 'Gene ID\\tEC#\\tHMMER\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\n'
+                def first = file("\${workDir}/first_overview.tsv")
+                first.text = header +
+                    'orf1\\t3.2.1.4\\tGH5(10-300)\\tGH5_e1\\tGH5\\t3\\tGH5\\n' +
+                    'orf2\\t-\\tGT2(15-210)\\t-\\tGT2\\t2\\tGT2\\n'
+                def second = file("\${workDir}/second_overview.tsv")
+                second.text = header +
+                    'orf3\\t-\\tCBM50(1-50)\\tCBM50_e2\\t-\\t2\\tCBM50\\n'
+                input[0] = [ [ id: 'test' ], [ first, second ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.dbcantsv[0][1]).linesGzip == [
+                    'orf\tEC#\tHMMER\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results',
+                    'orf1\t3.2.1.4\tGH5(10-300)\tGH5_e1\tGH5\t3\tGH5',
+                    'orf2\t-\tGT2(15-210)\t-\tGT2\t2\tGT2',
+                    'orf3\t-\tCBM50(1-50)\tCBM50_e2\t-\t2\tCBM50'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("no hits - header only") {
+
+        when {
+            process {
+                """
+                def nohits = file("\${workDir}/nohits_overview.tsv")
+                nohits.text = 'Gene ID\\tEC#\\tHMMER\\tdbCAN_sub\\tDIAMOND\\t#ofTools\\tRecommend Results\\n'
+                input[0] = [ [ id: 'test' ], nohits ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.dbcantsv[0][1]).linesGzip == [
+                    'orf\tEC#\tHMMER\tdbCAN_sub\tDIAMOND\t#ofTools\tRecommend Results'
+                ] }
+            )
+        }
+    }
+
+    test("two batches merged - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def empty = file("\${workDir}/empty_overview.tsv")
+                empty.text = ''
+                input[0] = [ [ id: 'test' ], empty ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
