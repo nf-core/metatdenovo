@@ -15,10 +15,10 @@
                     "cat": 9.5
                 },
                 "COLLECT_FEATURECOUNTSSUMMARY": {
-                    "R": "4.1.0",
-                    "dplyr": "1.0.7",
-                    "readr": "2.0.0",
-                    "stringr": "1.5.0"
+                    "R": "4.5.3",
+                    "dplyr": "1.2.1",
+                    "readr": "2.2.0",
+                    "stringr": "1.6.0"
                 },
                 "COLLECT_LOCUSCONSOLIDATE": {
                     "coreutils": 9.12,
@@ -108,8 +108,8 @@
                     "gzip": 1.15
                 },
                 "FORMAT_EUKULELE_TAX": {
-                    "R": "4.5.3",
-                    "dplyr": "1.2.1"
+                    "R": "4.2.3",
+                    "dplyr": "1.1.2"
                 },
                 "FORMAT_GFF2BED": {
                     "gawk": "5.4.2",

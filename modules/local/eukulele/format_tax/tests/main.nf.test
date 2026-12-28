@@ -128,4 +128,19 @@ nextflow_process {
             )
         }
     }
+
+    test("stub reports container R and dplyr versions - stub") {
+        options "-stub"
+        when {
+            process { inputs('Source_ID Domain Supergroup Division Class Order Family Genus Species', [
+                [ 'species', 'Eukaryota;SAR;Ochrophyta;Bacillariophyta;Naviculales;Phaeodactylaceae;Phaeodactylum;P.tricornutum', 'P.tricornutum' ]
+            ]) }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+    }
 }
