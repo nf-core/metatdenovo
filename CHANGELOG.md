@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#666](https://github.com/nf-core/metatdenovo/pull/666) - Add module tests for `EGGNOG_FORMAT`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#665](https://github.com/nf-core/metatdenovo/pull/665) - Add module tests for `DBCAN_FORMAT`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#655](https://github.com/nf-core/metatdenovo/pull/655) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#542](https://github.com/nf-core/metatdenovo/issues/542) (@erikrikarddaniel)
 
