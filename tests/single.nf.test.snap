@@ -1,7 +1,7 @@
 {
     "-profile test_single": {
         "content": [
-            83,
+            78,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -131,24 +131,14 @@
                 "bbmap/bbmap/SAMPLE4_PE_1.bbmap.log",
                 "bbmap/bbmap/SAMPLE5_PE.bbmap.log",
                 "featurecounts",
-                "featurecounts/SAMPLE1_SE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE1_SE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE1_SE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE1_SE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE2_SE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE2_SE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE2_SE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE2_SE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE3_SE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE3_SE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE3_SE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE3_SE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE4_PE_1.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE4_PE_1.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE4_PE_1.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE4_PE_1.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE5_PE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE5_PE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE5_PE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE5_PE.prodigal.featureCounts.tsv.summary",
                 "megahit",

@@ -302,7 +302,7 @@ Quantification of CDS features with `featureCounts` from the [subread](https://s
 <summary>Output files</summary>
 
 - `featurecounts/`
-  - `*.featureCounts.tsv`: tab separated file with count data
+  - `*.featureCounts.tsv`: tab separated file with count data, one per sample and ORF source. With more than one ORF source there is also one per sample for the consolidated loci, `<sample>.locus_consolidate.featureCounts.tsv`.
   - `*.featureCounts.tsv.summary`: summary statistics
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.counts.tsv.gz`: reformatted count data

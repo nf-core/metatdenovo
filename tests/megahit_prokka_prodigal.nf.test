@@ -52,6 +52,12 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/featurecounts/SAMPLE3_PE_1.prokka.featureCounts.tsv").exists() },
                 { assert path("${params.outdir}/featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv").exists() },
 
+                // With several sources the loci are counted too: 3 samples x (2 callers + loci)
+                { assert workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(':FEATURECOUNTS_CDS') } == 9 },
+                { assert path("${params.outdir}/featurecounts/SAMPLE1_PE.locus_consolidate.featureCounts.tsv").exists() },
+                { assert path("${params.outdir}/featurecounts/SAMPLE2_PE.locus_consolidate.featureCounts.tsv").exists() },
+                { assert path("${params.outdir}/featurecounts/SAMPLE3_PE_1.locus_consolidate.featureCounts.tsv").exists() },
+
                 // The callers' ORF ids must not overlap.
                 { assert (
                     path("${params.outdir}/summary_tables/megahit.prokka.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["orf"].toSet()

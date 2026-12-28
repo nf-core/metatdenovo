@@ -1,7 +1,7 @@
 {
     "-profile test_interproscan": {
         "content": [
-            61,
+            58,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -130,16 +130,10 @@
                 "bbmap/bbmap/SAMPLE2_PE.bbmap.log",
                 "bbmap/bbmap/SAMPLE3_PE_1.bbmap.log",
                 "featurecounts",
-                "featurecounts/SAMPLE1_PE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE1_PE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE1_PE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE1_PE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE2_PE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE2_PE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE2_PE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE2_PE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE3_PE_1.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE3_PE_1.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv.summary",
                 "interproscan",

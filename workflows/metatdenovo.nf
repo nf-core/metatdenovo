@@ -104,6 +104,11 @@ def eukuleleDbOldestMtime(dir) {
     dir.lastModified()
 }
 
+// With one ORF source, its featureCounts tables are also the loci's.
+def withLoci(meta, tables, single_source, locus_meta) {
+    single_source ? [ [ meta, tables ], [ locus_meta, tables ] ] : [ [ meta, tables ] ]
+}
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
@@ -664,9 +669,10 @@ workflow METATDENOVO {
 
     SAMTOOLS_TRIMHEADER ( ch_sorted_bam.trim.map { meta, bam, bai, _idxstats -> [ meta, bam, bai ] } )
 
+    // One source gives one locus per call, with the call's own ID, so counting the loci would repeat the source's counts
     def ch_featurecounts = SAMTOOLS_TRIMHEADER.out.bam
         .mix( ch_sorted_bam.keep.map { meta, bam, _bai, _idxstats -> [ meta, bam ] } )
-        .combine(ch_gff)   // every sample x every caller
+        .combine( ch_gff.filter { callerMeta, _gff -> total_orf_sources > 1 || callerMeta.caller != 'locus_consolidate' } )   // every sample x every caller
         .map { sampleMeta, bam, callerMeta, gff ->
             // Keep sample meta: FEATURECOUNTS_CDS reads single_end from it
             [ sampleMeta + [ id: "${sampleMeta.id}.${callerMeta.caller}", caller: callerMeta.caller ], bam, gff ]
@@ -680,10 +686,13 @@ workflow METATDENOVO {
     //
     // MODULE: Collect featurecounts output counts in one table
     //
+    def locus_meta = [ id: "${assembly_name}.locus_consolidate", caller: 'locus_consolidate' ]
+
     def ch_collect_feature = FEATURECOUNTS_CDS.out.counts
         .map { meta, fc -> [ meta.caller, fc ] }
         .groupTuple()
         .map { caller, fcs -> [ [ id: "${assembly_name}.${caller}", caller: caller ], fcs ] }
+        .flatMap { meta, fcs -> withLoci(meta, fcs, total_orf_sources == 1, locus_meta) }
         .branch { meta, _fcs ->
             locus_consolidate: meta.caller == 'locus_consolidate'
             other: true
@@ -730,6 +739,7 @@ workflow METATDENOVO {
 
     // Protein consolidation re-aggregates locus counts, so reuse the locus Unassigned_* counts for it
     def ch_unassigned_per_caller = COLLECT_FEATURECOUNTSSUMMARY.out.unassigned
+        .flatMap { meta, unassigned -> withLoci(meta, unassigned, total_orf_sources == 1, locus_meta) }
         .branch { meta, _unassigned ->
             locus_consolidate: meta.caller == 'locus_consolidate'
             other: true

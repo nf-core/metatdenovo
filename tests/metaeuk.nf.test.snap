@@ -1,7 +1,7 @@
 {
     "-profile test_metaeuk": {
         "content": [
-            51,
+            48,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -121,16 +121,10 @@
                 "bbmap/bbmap/RPL28_MRNA.bbmap.log",
                 "bbmap/bbmap/RPL28_MRNA_RECODED.bbmap.log",
                 "featurecounts",
-                "featurecounts/RPL28_GENOMIC.locus_consolidate.featureCounts.tsv",
-                "featurecounts/RPL28_GENOMIC.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/RPL28_GENOMIC.metaeuk.featureCounts.tsv",
                 "featurecounts/RPL28_GENOMIC.metaeuk.featureCounts.tsv.summary",
-                "featurecounts/RPL28_MRNA.locus_consolidate.featureCounts.tsv",
-                "featurecounts/RPL28_MRNA.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/RPL28_MRNA.metaeuk.featureCounts.tsv",
                 "featurecounts/RPL28_MRNA.metaeuk.featureCounts.tsv.summary",
-                "featurecounts/RPL28_MRNA_RECODED.locus_consolidate.featureCounts.tsv",
-                "featurecounts/RPL28_MRNA_RECODED.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/RPL28_MRNA_RECODED.metaeuk.featureCounts.tsv",
                 "featurecounts/RPL28_MRNA_RECODED.metaeuk.featureCounts.tsv.summary",
                 "megahit",

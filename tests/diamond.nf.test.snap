@@ -1,7 +1,7 @@
 {
     "-profile test_diamond": {
         "content": [
-            70,
+            67,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -150,16 +150,10 @@
                 "diamond_taxonomy/megahit.prodigal.gtdb-r220-test.lineage.tsv.gz",
                 "diamond_taxonomy/megahit.prodigal.ncbi-refseq-test.lineage.tsv.gz",
                 "featurecounts",
-                "featurecounts/SAMPLE1_PE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE1_PE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE1_PE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE1_PE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE2_PE.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE2_PE.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE2_PE.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE2_PE.prodigal.featureCounts.tsv.summary",
-                "featurecounts/SAMPLE3_PE_1.locus_consolidate.featureCounts.tsv",
-                "featurecounts/SAMPLE3_PE_1.locus_consolidate.featureCounts.tsv.summary",
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv.summary",
                 "megahit",
