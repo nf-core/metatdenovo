@@ -1,0 +1,90 @@
+{
+    "stub output and tool versions - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.emapper.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "2": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "emappertsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.emapper.tsv.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T00:17:27.77879389",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "two batches merged with #query renamed to orf and comments dropped": {
+        "content": [
+            {
+                "emappertsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.emapper.tsv.gz:md5,903b289ab60be57b154d9101ed144c8d"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gawk",
+                        "5.4.2"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "EGGNOG_FORMAT",
+                        "gzip",
+                        "1.15"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T00:16:03.388855831",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
