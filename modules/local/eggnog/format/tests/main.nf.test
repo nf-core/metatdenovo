@@ -1,0 +1,98 @@
+nextflow_process {
+
+    name "Test Process EGGNOG_FORMAT"
+    script "../main.nf"
+    process "EGGNOG_FORMAT"
+
+    tag "modules"
+    tag "modules_local"
+    tag "eggnog"
+    tag "eggnog/format"
+
+    test("two batches merged with #query renamed to orf and comments dropped") {
+
+        when {
+            process {
+                """
+                def header = '#query\\tseed_ortholog\\tevalue\\tscore\\teggNOG_OGs\\tmax_annot_lvl\\tCOG_category\\tDescription\\tPreferred_name\\tGOs\\tEC\\tKEGG_ko\\tKEGG_Pathway\\tKEGG_Module\\tKEGG_Reaction\\tKEGG_rclass\\tBRITE\\tKEGG_TC\\tCAZy\\tBiGG_Reaction\\tPFAMs\\n'
+                def firstRaw = file("\${workDir}/first.emapper.annotations")
+                firstRaw.text = '## emapper-2.1.12\\n' + header +
+                    'orf1\\t511145.b0001\\t1e-50\\t200.0\\tCOG0001@1|root\\t2|Bacteria\\tE\\tDesc one\\tgeneA\\t-\\t-\\tko:K00001\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\tPF00001\\n' +
+                    'orf2\\t511145.b0002\\t2e-30\\t150.0\\tCOG0002@1|root\\t2|Bacteria\\tJ\\tDesc two\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\tPF00002\\n' +
+                    '## 2 queries scanned\\n'
+                def first = file("\${workDir}/first.emapper.annotations.gz")
+                new java.util.zip.GZIPOutputStream(first.newOutputStream()).withWriter { w -> w << firstRaw.text }
+
+                def secondRaw = file("\${workDir}/second.emapper.annotations")
+                secondRaw.text = '## emapper-2.1.12\\n' + header +
+                    'orf3\\t511145.b0003\\t3e-20\\t100.0\\tCOG0003@1|root\\t2|Bacteria\\tS\\tDesc three\\tgeneC\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\tPF00003\\n' +
+                    '## 1 queries scanned\\n'
+                def second = file("\${workDir}/second.emapper.annotations.gz")
+                new java.util.zip.GZIPOutputStream(second.newOutputStream()).withWriter { w -> w << secondRaw.text }
+                input[0] = [ [ id: 'test' ], [ first, second ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.emappertsv[0][1]).linesGzip == [
+                    'orf\tseed_ortholog\tevalue\tscore\teggNOG_OGs\tmax_annot_lvl\tCOG_category\tDescription\tPreferred_name\tGOs\tEC\tKEGG_ko\tKEGG_Pathway\tKEGG_Module\tKEGG_Reaction\tKEGG_rclass\tBRITE\tKEGG_TC\tCAZy\tBiGG_Reaction\tPFAMs',
+                    'orf1\t511145.b0001\t1e-50\t200.0\tCOG0001@1|root\t2|Bacteria\tE\tDesc one\tgeneA\t-\t-\tko:K00001\t-\t-\t-\t-\t-\t-\t-\t-\tPF00001',
+                    'orf2\t511145.b0002\t2e-30\t150.0\tCOG0002@1|root\t2|Bacteria\tJ\tDesc two\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\tPF00002',
+                    'orf3\t511145.b0003\t3e-20\t100.0\tCOG0003@1|root\t2|Bacteria\tS\tDesc three\tgeneC\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\tPF00003'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("no hits - header only") {
+
+        when {
+            process {
+                """
+                def nohitsRaw = file("\${workDir}/nohits.emapper.annotations")
+                nohitsRaw.text = '## emapper-2.1.12\\n' +
+                    '#query\\tseed_ortholog\\tevalue\\tscore\\teggNOG_OGs\\tmax_annot_lvl\\tCOG_category\\tDescription\\tPreferred_name\\tGOs\\tEC\\tKEGG_ko\\tKEGG_Pathway\\tKEGG_Module\\tKEGG_Reaction\\tKEGG_rclass\\tBRITE\\tKEGG_TC\\tCAZy\\tBiGG_Reaction\\tPFAMs\\n' +
+                    '## 0 queries scanned\\n'
+                def nohits = file("\${workDir}/nohits.emapper.annotations.gz")
+                new java.util.zip.GZIPOutputStream(nohits.newOutputStream()).withWriter { w -> w << nohitsRaw.text }
+                input[0] = [ [ id: 'test' ], nohits ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.emappertsv[0][1]).linesGzip == [
+                    'orf\tseed_ortholog\tevalue\tscore\teggNOG_OGs\tmax_annot_lvl\tCOG_category\tDescription\tPreferred_name\tGOs\tEC\tKEGG_ko\tKEGG_Pathway\tKEGG_Module\tKEGG_Reaction\tKEGG_rclass\tBRITE\tKEGG_TC\tCAZy\tBiGG_Reaction\tPFAMs'
+                ] }
+            )
+        }
+    }
+
+    test("stub output and tool versions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def empty = file("\${workDir}/empty.emapper.annotations.gz")
+                empty.text = ''
+                input[0] = [ [ id: 'test' ], empty ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
