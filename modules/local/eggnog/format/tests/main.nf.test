@@ -28,9 +28,7 @@ nextflow_process {
                     'orf3\\t511145.b0003\\t3e-20\\t100.0\\tCOG0003@1|root\\t2|Bacteria\\tS\\tDesc three\\tgeneC\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\t-\\tPF00003\\n' +
                     '## 1 queries scanned\\n'
                 def second = file("\${workDir}/second.emapper.annotations.gz")
-                ['gzip', '-c', secondRaw.toString()].execute().getInputStream().withStream { s ->
-                    second.withOutputStream { o -> o << s }
-                }
+                new java.util.zip.GZIPOutputStream(second.newOutputStream()).withWriter { w -> w << secondRaw.text }
                 input[0] = [ [ id: 'test' ], [ first, second ] ]
                 """
             }
