@@ -1,0 +1,88 @@
+nextflow_process {
+
+    name "Test Process FORMAT_PRODIGAL_GFF"
+    script "../main.nf"
+    process "FORMAT_PRODIGAL_GFF"
+
+    tag "modules"
+    tag "modules_local"
+    tag "format"
+    tag "format/prodigal"
+
+    test("gzipped prodigal gff rewrites ID prefix to contig name and preserves comments") {
+
+        when {
+            process {
+                """
+                def gffText = '# Sequence Data: seqnum=1;seqlen=1000;seqhdr="k141_10"\\n' +
+                    '# Model Data: version=Prodigal.v2.6.3\\n' +
+                    'k141_10\\tProdigal_v2.6.3\\tCDS\\t1\\t300\\t50.0\\t+\\t0\\tID=1_1;partial=00;start_type=ATG\\n' +
+                    'k141_10\\tProdigal_v2.6.3\\tCDS\\t320\\t620\\t60.0\\t-\\t0\\tID=1_2;partial=00;start_type=GTG\\n' +
+                    'k141_25\\tProdigal_v2.6.3\\tCDS\\t5\\t250\\t40.0\\t+\\t0\\tID=2_1;partial=01;start_type=ATG\\n'
+                def gff = file("\${workDir}/prodigal.gff.gz")
+                new java.util.zip.GZIPOutputStream(gff.newOutputStream()).withWriter { w -> w << gffText }
+                input[0] = [ [ id: 'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.format_gff[0][1]).linesGzip == [
+                    '# Sequence Data: seqnum=1;seqlen=1000;seqhdr="k141_10"',
+                    '# Model Data: version=Prodigal.v2.6.3',
+                    'k141_10\tProdigal_v2.6.3\tCDS\t1\t300\t50.0\t+\t0\tID=k141_10_1;partial=00;start_type=ATG',
+                    'k141_10\tProdigal_v2.6.3\tCDS\t320\t620\t60.0\t-\t0\tID=k141_10_2;partial=00;start_type=GTG',
+                    'k141_25\tProdigal_v2.6.3\tCDS\t5\t250\t40.0\t+\t0\tID=k141_25_1;partial=01;start_type=ATG'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("plain uncompressed prodigal gff rewrites ID prefix to contig name") {
+
+        when {
+            process {
+                """
+                def gff = file("\${workDir}/prodigal.gff")
+                gff.text = 'k141_7\\tProdigal_v2.6.3\\tCDS\\t10\\t210\\t45.0\\t+\\t0\\tID=12_3;partial=01;start_type=ATG\\n'
+                input[0] = [ [ id: 'test' ], gff ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.format_gff[0][1]).linesGzip == [
+                    'k141_7\tProdigal_v2.6.3\tCDS\t10\t210\t45.0\t+\t0\tID=k141_7_3;partial=01;start_type=ATG'
+                ] }
+            )
+        }
+    }
+
+    test("stub output and tool versions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def empty = file("\${workDir}/empty.gff.gz")
+                empty.text = ''
+                input[0] = [ [ id: 'test' ], empty ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.format_gff[0][1]).linesGzip == [] },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
