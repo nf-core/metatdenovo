@@ -1,0 +1,66 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_user_orfs_single"
+
+    test("-profile test_user_orfs_single") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            // stable_name: All files + folders in ${params.outdir}/ with a stable name
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/multiqc_plots', 'multiqc/multiqc_plots/**' ])
+            // stable_path: All files in ${params.outdir}/ with stable content
+            def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            def cols = ['orf', 'chr', 'start', 'end', 'strand', 'length', 'sample', 'count', 'tpm']
+            // Read inside the assertions, so a failed run is reported as such and not as a missing file.
+            def table = { name -> path("${params.outdir}/summary_tables/user_assembly.${name}.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true) }
+            // The writers print tpm with different digits, so compare it rounded.
+            def rows = { name -> cols.collect { c -> table(name).columns[c].collect { v -> c == 'tpm' ? (v as double).round(4) : v } }.transpose().toSet() }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    // Number of successful tasks
+                    workflow.trace.succeeded().size(),
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_metatdenovo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_name,
+                    // All files with stable contents
+                    stable_path,
+                    // Important files with unstable content
+                    path("${params.outdir}/summary_tables/user_assembly.prodigal_single.counts.tsv.gz").linesGzip.findAll { l -> l.contains('orf') },
+                ).match() },
+
+                // No ORF caller runs, so there is no caller output.
+                { assert ! new File("${params.outdir}/prodigal").exists() },
+
+                // The set's own ORF ids, not new ones, reach the tables, for every sample.
+                { assert table('prodigal_single').columns["orf"].every { o -> o.startsWith('prodigal_single_') } },
+                { assert table('prodigal_single').columns["sample"].toSet() == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].toSet() },
+
+                // One featureCounts run per sample; the loci are not counted again.
+                { assert workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(':FEATURECOUNTS_CDS') } == 3 },
+                { assert new File("${params.outdir}/featurecounts").list().findAll { f -> f.contains('locus_consolidate') } == [] },
+                { assert new File("${params.outdir}/featurecounts").list().findAll { f -> f.endsWith('.prodigal_single.featureCounts.tsv') }.size() == 3 },
+
+                // One source gives one locus per ORF, so the locus table is the set's own table.
+                { assert rows('prodigal_single') == rows('locus_consolidate') },
+                { assert table('locus_consolidate').rows.every { r -> r["callers"] == 'prodigal_single' && (r["n_calls"] as int) == 1 } },
+
+                // The per-sample Unassigned_* columns of the protein-consolidate table come from the set's featureCounts summaries.
+                {
+                    def stats = { name -> path("${params.outdir}/summary_tables/user_assembly.${name}.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true).rows.collectEntries { r -> [ r["sample"], [ r["Unassigned_Ambiguity"], r["Unassigned_NoFeatures"], r["Unassigned_Unmapped"] ] ] } }
+                    assert stats('protein_consolidate_99') == stats('prodigal_single')
+                    assert stats('prodigal_single').values().any { v -> (v[1] as int) > 0 }
+                },
+            )
+        }
+    }
+}

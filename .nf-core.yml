@@ -10,6 +10,7 @@ lint:
   nf_test_content:
     - tests/eukulele_database.nf.test
     - tests/diamond_db_names.nf.test
+    - tests/user_orfs_names.nf.test
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:

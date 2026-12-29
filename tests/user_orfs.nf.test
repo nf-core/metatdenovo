@@ -1,0 +1,78 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_user_orfs"
+
+    test("-profile test_user_orfs") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            // stable_name: All files + folders in ${params.outdir}/ with a stable name
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'multiqc/multiqc_plots', 'multiqc/multiqc_plots/**' ])
+            // stable_path: All files in ${params.outdir}/ with stable content
+            def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // The first 8 of the 24 contigs, sorted by name: the only ones the `subset` set covers.
+            def subset_contigs = ['k141_1024', 'k141_1073', 'k141_1086', 'k141_1087', 'k141_1135', 'k141_1200', 'k141_1321', 'k141_1375']
+            // Read inside the assertions, so a failed run is reported as such and not as a missing file.
+            def locusRows = { path("${params.outdir}/summary_tables/user_assembly.locus_consolidate.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).rows }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    // Number of successful tasks
+                    workflow.trace.succeeded().size(),
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_metatdenovo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_name,
+                    // All files with stable contents
+                    stable_path,
+                    // Important files with unstable content
+                    path("${params.outdir}/summary_tables/user_assembly.locus_consolidate.counts.tsv.gz").linesGzip.findAll { l -> l.contains('orf') },
+                ).match() },
+
+                // Each set of the sheet is counted as a caller of its own, and so is the loci's.
+                // 3 samples x (Prodigal + 2 user sets + loci)
+                { assert workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(':FEATURECOUNTS_CDS') } == 12 },
+                { assert ['prodigal', 'prodigal_single', 'subset', 'locus_consolidate'].every { n ->
+                    ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].every { s -> path("${params.outdir}/featurecounts/${s}.${n}.featureCounts.tsv").exists() }
+                } },
+                { assert ['prodigal', 'prodigal_single', 'subset'].every { n ->
+                    path("${params.outdir}/summary_tables/user_assembly.${n}.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["orf"].every { o -> n == 'prodigal' || o.startsWith("${n}_") }
+                } },
+
+                // Calls from different sources merge into one locus, and the locus says which sources made them.
+                { assert locusRows().collectMany { r -> r["callers"].split(',').toList() }.toSet() == ['prodigal', 'prodigal_single', 'subset'].toSet() },
+                { assert locusRows().every { r -> (r["n_calls"] as int) == r["callers"].split(',').size() } },
+                { assert locusRows().count { r -> (r["n_calls"] as int) == 3 } > 100 },
+                { assert locusRows().findAll { r -> (r["n_calls"] as int) == 3 }.every { r -> r["callers"] == 'prodigal,prodigal_single,subset' } },
+
+                // The subset set holds only ORFs of its 8 contigs, so only loci on those can have a call from it.
+                { assert locusRows().findAll { r -> r["callers"].contains('subset') }.every { r -> r["chr"] in subset_contigs } },
+                // Most loci have a call from both Prodigal runs; loci outside the 8 contigs have at most two calls.
+                { assert locusRows().count { r -> r["callers"] == 'prodigal,prodigal_single' } > 100 },
+                { assert locusRows().findAll { r -> ! (r["chr"] in subset_contigs) }.every { r -> (r["n_calls"] as int) <= 2 } },
+
+                { assert locusRows().collect { r -> r["sample"] }.toSet() == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].toSet() },
+
+                // With several sources the protein-consolidate group is counted on the loci: its Unassigned_* columns
+                // are those of the locus featureCounts summaries, not of any one source.
+                {
+                    def stats = path("${params.outdir}/summary_tables/user_assembly.protein_consolidate_99.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true).rows
+                    assert stats.size() == 3
+                    stats.each { r ->
+                        def summary = path("${params.outdir}/featurecounts/${r['sample']}.locus_consolidate.featureCounts.tsv.summary").readLines()
+                            .collectEntries { l -> l.split('\t').toList().with { f -> [ f[0], f[1] ] } }
+                        ['Unassigned_Ambiguity', 'Unassigned_NoFeatures', 'Unassigned_Unmapped'].each { c -> assert (r[c] as int) == (summary[c] as int) }
+                    }
+                },
+            )
+        }
+    }
+}

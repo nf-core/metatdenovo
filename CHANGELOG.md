@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Added`
 
 - [#665](https://github.com/nf-core/metatdenovo/pull/665) - Add module tests for `DBCAN_FORMAT`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
+- [#664](https://github.com/nf-core/metatdenovo/pull/664) - Add pipeline tests for user-supplied ORFs, given with `--user_orfs` or with `--user_orfs_gff` and `--user_orfs_faa`. Closes [#662](https://github.com/nf-core/metatdenovo/issues/662) (@erikrikarddaniel)
 - [#655](https://github.com/nf-core/metatdenovo/pull/655) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#542](https://github.com/nf-core/metatdenovo/issues/542) (@erikrikarddaniel)
 
 ### `Changed`
