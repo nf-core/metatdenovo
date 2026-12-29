@@ -1,0 +1,90 @@
+{
+    "gzipped prodigal gff rewrites ID prefix to contig name and preserves comments": {
+        "content": [
+            {
+                "format_gff": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_format.gff.gz:md5,d85c2798fbc0132ceb34316e68447d41"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "sed",
+                        "4.10"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T19:25:06.756976314",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "stub output and tool versions - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_format.gff.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "2": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "sed",
+                        "4.10"
+                    ]
+                ],
+                "format_gff": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_format.gff.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "FORMAT_PRODIGAL_GFF",
+                        "sed",
+                        "4.10"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T19:26:11.233907206",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
