@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#668](https://github.com/nf-core/metatdenovo/pull/668) - The MultiQC report shows, for each sample, mapping statistics from `samtools stats` and how featureCounts assigned the reads. With several ORF sources, the featureCounts numbers are those for the consolidated loci. Closes [#563](https://github.com/nf-core/metatdenovo/issues/563) (@erikrikarddaniel)
 - [#667](https://github.com/nf-core/metatdenovo/pull/667) - Add module tests for `FORMAT_PRODIGAL_GFF`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#666](https://github.com/nf-core/metatdenovo/pull/666) - Add module tests for `EGGNOG_FORMAT`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#665](https://github.com/nf-core/metatdenovo/pull/665) - Add module tests for `DBCAN_FORMAT`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)

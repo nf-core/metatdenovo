@@ -76,3 +76,8 @@ samtools/*.stats
 trimgalore/fastqc/*_fastqc.{html,zip}
 multiqc/multiqc_data/bbduk*.txt
 multiqc/multiqc_data/bbduk-filtered*.txt
+# Read counts vary by a few reads between runs (BBMap); the values are asserted in the tests.
+multiqc/multiqc_data/multiqc_featurecounts.txt
+multiqc/multiqc_data/featureCounts_assignment_plot.txt
+multiqc/multiqc_data/multiqc_samtools_stats.txt
+multiqc/multiqc_data/samtools*.txt

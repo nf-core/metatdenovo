@@ -61,6 +61,15 @@ nextflow_pipeline {
 
                 { assert locusRows().collect { r -> r["sample"] }.toSet() == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].toSet() },
 
+                // With several sources MultiQC shows the counting on the consolidated loci, one row per sample
+                {
+                    def assigned = path("${params.outdir}/multiqc/multiqc_data/multiqc_featurecounts.txt").csv(sep: '\t', header: true).rows.collectEntries { r -> [ r["Sample"], r["Assigned"] as int ] }
+                    assert assigned == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].collectEntries { s ->
+                        def summary = path("${params.outdir}/featurecounts/${s}.locus_consolidate.featureCounts.tsv.summary").readLines()
+                        [ s, summary.find { l -> l.startsWith('Assigned\t') }.split('\t')[1] as int ]
+                    }
+                },
+
                 // With several sources the protein-consolidate group is counted on the loci: its Unassigned_* columns
                 // are those of the locus featureCounts summaries, not of any one source.
                 {

@@ -50,6 +50,15 @@ nextflow_pipeline {
                 { assert new File("${params.outdir}/featurecounts").list().findAll { f -> f.contains('locus_consolidate') } == [] },
                 { assert new File("${params.outdir}/featurecounts").list().findAll { f -> f.endsWith('.prodigal_single.featureCounts.tsv') }.size() == 3 },
 
+                // With a single source there are no locus summaries: MultiQC shows the set
+                {
+                    def assigned = path("${params.outdir}/multiqc/multiqc_data/multiqc_featurecounts.txt").csv(sep: '\t', header: true).rows.collectEntries { r -> [ r["Sample"], r["Assigned"] as int ] }
+                    assert assigned == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].collectEntries { s ->
+                        def summary = path("${params.outdir}/featurecounts/${s}.prodigal_single.featureCounts.tsv.summary").readLines()
+                        [ s, summary.find { l -> l.startsWith('Assigned\t') }.split('\t')[1] as int ]
+                    }
+                },
+
                 // One source gives one locus per ORF, so the locus table is the set's own table.
                 { assert rows('prodigal_single') == rows('locus_consolidate') },
                 { assert table('locus_consolidate').rows.every { r -> r["callers"] == 'prodigal_single' && (r["n_calls"] as int) == 1 } },
