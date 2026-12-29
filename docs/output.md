@@ -340,7 +340,8 @@ The files in `eggnog/` are one set per batch of proteins, numbered `00001`, `000
 [KOfamScan](https://github.com/takaram/kofam_scan) will perform an analysis to assign KEGG orthologs to ORFs.
 
 The tables keep hits below the KO's own score threshold (`thrshld`), since fragmented genes from community data often score below it; filter on `score`, `thrshld` and `evalue` as needed.
-E-values are computed per batch, so they scale with the number of proteins in a batch and are only comparable between runs with the same `--kofamscan_batchsize`.
+KofamScan computes E-values per batch of proteins, and the pipeline rescales them in `summary_tables/` to the whole protein set, so apart from rounding they do not depend on `--kofamscan_batchsize`.
+The per-batch files in `kofamscan/` keep the E-values as KofamScan wrote them.
 
 <details markdown="1">
 <summary>Output files</summary>

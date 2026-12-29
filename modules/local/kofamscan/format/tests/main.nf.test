@@ -9,7 +9,7 @@ nextflow_process {
     tag "kofamscan"
     tag "kofamscan/format"
 
-    test("two batches, one with a hash sign in a KO definition") {
+    test("two batches of 1 and 3 proteins - E-values scaled to all 4, hash sign in a KO definition") {
 
         when {
             process {
@@ -18,8 +18,13 @@ nextflow_process {
                 def first = file("\${workDir}/first.tsv")
                 first.text = header + '*\\torf1\\tK03531\\t136.73\\t504.3\\t9.9e-153\\t"cell division protein FtsZ"\\n'
                 def second = file("\${workDir}/second.tsv")
-                second.text = header + '\\torf2\\tK17548\\t174.00\\t12.5\\t23\\t"extracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]"\\n'
-                input[0] = [ [ id: 'test' ], [ first, second ] ]
+                second.text = header + '\\torf2\\tK17548\\t174.00\\t12.5\\t23\\t"extracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]"\\n' +
+                    '\\torf3\\tK00000\\t\\t31.0\\t1.5e-05\\t"KO without a threshold"\\n'
+                def first_faa = file("\${workDir}/kofamscan.1.faa")
+                first_faa.text = '>orf1\\nMKV\\n'
+                def second_faa = file("\${workDir}/kofamscan.2.faa")
+                second_faa.text = '>orf2\\nMKV\\n>orf3\\nMKV\\n>orf4\\nMKV\\n'
+                input[0] = [ [ id: 'test' ], [ first, second ], [ first_faa, second_faa ] ]
                 """
             }
         }
@@ -29,8 +34,9 @@ nextflow_process {
                 { assert process.success },
                 { assert path(process.out.kofamtsv[0][1]).linesGzip == [
                     'orf\tko\tthrshld\tscore\tevalue\tko_definition',
-                    'orf1\tK03531\t136.73\t504.3\t9.9e-153\tcell division protein FtsZ',
-                    'orf2\tK17548\t174.00\t12.5\t23\textracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]'
+                    'orf1\tK03531\t136.73\t504.3\t4e-152\tcell division protein FtsZ',
+                    'orf2\tK17548\t174.00\t12.5\t31\textracellular tyrosine-protein kinase PKDCC&#160; [EC:2.7.10.2]',
+                    'orf3\tK00000\t\t31.0\t2e-05\tKO without a threshold'
                 ] },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
@@ -44,7 +50,9 @@ nextflow_process {
                 """
                 def nohits = file("\${workDir}/nohits.tsv")
                 nohits.text = '#\\tgene name\\tKO\\tthrshld\\tscore\\tE-value\\t"KO definition"\\n#\\t---------\\t------\\t-------\\t------\\t---------\\t-------------\\n'
-                input[0] = [ [ id: 'test' ], nohits ]
+                def faa = file("\${workDir}/kofamscan.1.faa")
+                faa.text = '>orf1\\nMKV\\n'
+                input[0] = [ [ id: 'test' ], nohits, faa ]
                 """
             }
         }

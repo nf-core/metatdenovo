@@ -67,6 +67,7 @@
                 },
                 "KOFAMSCAN_FORMAT": {
                     "coreutils": 9.12,
+                    "gawk": "5.4.2",
                     "grep": 3.12,
                     "gzip": 1.15,
                     "sed": 4.1
@@ -252,7 +253,7 @@
                 "multiqc_citations.txt:md5,4d9fdd2cb80640f5d1bd9d8e0ede5b66"
             ]
         ],
-        "timestamp": "2026-12-29T09:44:53.002663728",
+        "timestamp": "2026-12-29T19:37:17.376488152",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

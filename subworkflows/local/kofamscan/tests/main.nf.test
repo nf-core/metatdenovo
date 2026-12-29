@@ -22,6 +22,20 @@ def expected_best = [
     'k141_479_4':   'K07497', 'k141_580_1':   'K07480', 'k141_756_25':  'K03590'
 ]
 
+// E-value per protein and KO from the same single run
+def expected_evalue = [
+    'k141_1023_4 K03590': 1.5e-07d, 'k141_1034_10 K06142': 2.7e-36d, 'k141_1034_23 K07483': 8.7e-05d,
+    'k141_1034_23 K23514': 1.4e-05d, 'k141_1034_28 K21572': 1.8e-06d, 'k141_1034_59 K07407': 1.1e-47d,
+    'k141_1034_61 K21572': 1.2e-79d, 'k141_1034_62 K21573': 1.8e-252d, 'k141_1034_63 K07165': 2.6e-68d,
+    'k141_1034_64 K23514': 5.3e-49d, 'k141_1051_1 K15633': 2.9e-09d, 'k141_1060_12 K15633': 9.2e-06d,
+    'k141_1071_2 K07497': 2.9e-06d, 'k141_1071_3 K07483': 2.5e-05d, 'k141_1071_4 K07483': 2e-23d,
+    'k141_1072_13 K08218': 6.7e-126d, 'k141_1095_2 K01546': 1.6e-49d, 'k141_1138_1 K07126': 1.6e-41d,
+    'k141_119_1 K02968': 1.8e-24d, 'k141_1232_1 K15633': 2.4e-45d, 'k141_1278_5 K04079': 1.9e-253d,
+    'k141_1546_12 K07042': 8.4e-35d, 'k141_1679_1 K24119': 9.1e-75d, 'k141_324_27 K09955': 6.9e-64d,
+    'k141_479_4 K07483': 3.4e-07d, 'k141_479_4 K07497': 2.4e-28d, 'k141_4_1 K03531': 8.2e-49d,
+    'k141_580_1 K07480': 3.2e-14d, 'k141_756_25 K03590': 1.1e-102d
+]
+
 nextflow_workflow {
 
     name "Test Subworkflow KOFAMSCAN"
@@ -51,6 +65,8 @@ nextflow_workflow {
                 { assert rows(workflow.out.kofam_table_uniq).collectEntries { r -> [ r[0], r[1] ] } == expected_best },
                 // All 29 hits, including the weaker second KO of two proteins
                 { assert rows(workflow.out.kofam_table_tsv).size() == 29 },
+                // KofamScan writes two digits, so a rescaled E-value can be several percent off
+                { assert rows(workflow.out.kofam_table_tsv).every { r -> Math.abs((r[4] as double) / expected_evalue["${r[0]} ${r[1]}".toString()] - 1) < 0.1 } },
                 { assert rows(workflow.out.kofam_table_tsv).collect { r -> r[0..1].join(" ") }.containsAll([ 'k141_479_4 K07483', 'k141_1034_23 K07483' ]) },
                 { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_kofamscan', '' ] ] },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
@@ -76,6 +92,8 @@ nextflow_workflow {
                 { assert workflow.out.kofam_table_out[0][1].size() == 1 },
                 { assert rows(workflow.out.kofam_table_uniq).collectEntries { r -> [ r[0], r[1] ] } == expected_best },
                 { assert rows(workflow.out.kofam_table_tsv).size() == 29 },
+                // KofamScan writes two digits, so a rescaled E-value can be several percent off
+                { assert rows(workflow.out.kofam_table_tsv).every { r -> Math.abs((r[4] as double) / expected_evalue["${r[0]} ${r[1]}".toString()] - 1) < 0.1 } },
                 { assert workflow.out.to_count.collect { t -> t[0..2] } == [ [ 'prodigal', 'n_kofamscan', '' ] ] },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )

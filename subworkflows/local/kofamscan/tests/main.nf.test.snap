@@ -25,7 +25,7 @@
                             "caller": "prodigal",
                             "id": "test"
                         },
-                        "test.kofamscan.tsv.gz:md5,b1a11887a5bb4e7a3abaf4b434870e13"
+                        "test.kofamscan.tsv.gz:md5,e1353e9ca064f52450a13716f22f4859"
                     ]
                 ],
                 "kofam_table_uniq": [
@@ -34,19 +34,19 @@
                             "caller": "prodigal",
                             "id": "test"
                         },
-                        "test.kofamscan-uniq.tsv.gz:md5,ac30c333d307ab5b59e38545643dbfdb"
+                        "test.kofamscan-uniq.tsv.gz:md5,759737136ca05db3d7551de71b9b24b6"
                     ]
                 ],
                 "to_count": [
                     [
                         "prodigal",
                         "n_kofamscan",
-                        "test.kofamscan-uniq.tsv.gz:md5,ac30c333d307ab5b59e38545643dbfdb"
+                        "test.kofamscan-uniq.tsv.gz:md5,759737136ca05db3d7551de71b9b24b6"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-21T18:28:05.017328278",
+        "timestamp": "2026-12-29T19:27:56.661630746",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
