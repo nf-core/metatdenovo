@@ -658,6 +658,8 @@ workflow METATDENOVO {
         ch_assembly_contigs.map { meta, fasta -> [meta, fasta, []] }
     )
 
+    ch_multiqc_files = ch_multiqc_files.mix(BAM_SORT_STATS_SAMTOOLS.out.stats.map { _meta, stats -> stats })
+
     // featureCounts crashes when the binary BAM header reaches 2 GiB, about 40M contigs; idxstats is about half that size
     def ch_sorted_bam = BAM_SORT_STATS_SAMTOOLS.out.bam
         .join(BAM_SORT_STATS_SAMTOOLS.out.index)
@@ -682,6 +684,13 @@ workflow METATDENOVO {
         .combine(BAM_SORT_STATS_SAMTOOLS.out.idxstats.collect { _meta, idxstats -> idxstats }.map { idxstats -> [ idxstats ] } )
 
     FEATURECOUNTS_CDS ( ch_featurecounts)
+
+    // MultiQC names featureCounts rows after the BAM, so the summaries of two sources overwrite each other
+    ch_multiqc_files = ch_multiqc_files.mix(
+        FEATURECOUNTS_CDS.out.summary
+            .filter { meta, _summary -> total_orf_sources == 1 || meta.caller == 'locus_consolidate' }
+            .map { _meta, summary -> summary }
+    )
 
     //
     // MODULE: Collect featurecounts output counts in one table

@@ -62,6 +62,24 @@ nextflow_pipeline {
                         [ 'megahit.prodigal', n_orfs.toString(), total_aa.toString(), mean_aa ]
                 },
 
+                // MultiQC has one featureCounts row per sample, with the reads assigned to the ORFs
+                {
+                    def assigned = path("${params.outdir}/multiqc/multiqc_data/multiqc_featurecounts.txt").csv(sep: '\t', header: true).rows.collectEntries { r -> [ r["Sample"], r["Assigned"] as int ] }
+                    assert assigned == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].collectEntries { s ->
+                        def summary = path("${params.outdir}/featurecounts/${s}.prodigal.featureCounts.tsv.summary").readLines()
+                        [ s, summary.find { l -> l.startsWith('Assigned\t') }.split('\t')[1] as int ]
+                    }
+                },
+
+                // MultiQC has one samtools stats row per sample, with the reads that flagstat counts as mapped
+                {
+                    def mapped = path("${params.outdir}/multiqc/multiqc_data/multiqc_samtools_stats.txt").csv(sep: '\t', header: true).rows.collectEntries { r -> [ r["Sample"], r["reads_mapped"] as int ] }
+                    assert mapped == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].collectEntries { s ->
+                        def flagstat = path("${params.outdir}/samtools/megahit.${s}.flagstat").readLines()
+                        [ s, flagstat.find { l -> l.contains(' primary mapped ') }.split(' ')[0] as int ]
+                    }
+                },
+
                 // The loci of a single source repeat its counts, so featureCounts runs once per sample, not twice
                 { assert workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(':FEATURECOUNTS_CDS') } == 3 },
                 { assert new File("${params.outdir}/featurecounts").list().findAll { f -> f.contains('locus_consolidate') } == [] },
