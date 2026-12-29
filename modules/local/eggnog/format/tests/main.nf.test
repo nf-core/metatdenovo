@@ -58,9 +58,7 @@ nextflow_process {
                     '#query\\tseed_ortholog\\tevalue\\tscore\\teggNOG_OGs\\tmax_annot_lvl\\tCOG_category\\tDescription\\tPreferred_name\\tGOs\\tEC\\tKEGG_ko\\tKEGG_Pathway\\tKEGG_Module\\tKEGG_Reaction\\tKEGG_rclass\\tBRITE\\tKEGG_TC\\tCAZy\\tBiGG_Reaction\\tPFAMs\\n' +
                     '## 0 queries scanned\\n'
                 def nohits = file("\${workDir}/nohits.emapper.annotations.gz")
-                ['gzip', '-c', nohitsRaw.toString()].execute().getInputStream().withStream { s ->
-                    nohits.withOutputStream { o -> o << s }
-                }
+                new java.util.zip.GZIPOutputStream(nohits.newOutputStream()).withWriter { w -> w << nohitsRaw.text }
                 input[0] = [ [ id: 'test' ], nohits ]
                 """
             }
