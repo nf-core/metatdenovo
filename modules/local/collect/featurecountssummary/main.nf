@@ -75,12 +75,17 @@ process COLLECT_FEATURECOUNTSSUMMARY {
     """
     touch '${safeCaller}.Unassigned_NoFeatures.featureCounts.tsv'
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        R: 4.1.0
-        readr: 2.0.0
-        dplyr: 1.0.7
-        stringr: 1.5.0
-    END_VERSIONS
+    Rscript -e '
+        writeLines(
+            c(
+                "\\"${task.process}\\":",
+                paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
+                paste0("    readr: ", packageVersion("readr")),
+                paste0("    dplyr: ", packageVersion("dplyr")),
+                paste0("    stringr: ", packageVersion("stringr"))
+            ),
+            "versions.yml"
+        )
+    '
     """
 }

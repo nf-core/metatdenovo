@@ -70,10 +70,15 @@ process FORMAT_EUKULELE_TAX {
     """
     echo "" | gzip > ${prefix}.taxonomy_classification.tsv.gz
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        R: 4.5.3
-        dplyr: 1.2.1
-    END_VERSIONS
+    Rscript -e '
+        writeLines(
+            c(
+                "\\"${task.process}\\":",
+                paste0("    R: ", paste0(R.Version()[c("major","minor")], collapse = ".")),
+                paste0("    dplyr: ", packageVersion("dplyr"))
+            ),
+            "versions.yml"
+        )
+    '
     """
 }
