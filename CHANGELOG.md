@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#671](https://github.com/nf-core/metatdenovo/pull/671) - Add a pipeline test for protein consolidation with a non-default `--cluster_min_seq_id`. Closes [#533](https://github.com/nf-core/metatdenovo/issues/533) (@AravindSuresh-Bio)
 - [#670](https://github.com/nf-core/metatdenovo/pull/670) - The featureCounts section of the MultiQC report says that with several ORF sources its numbers are those for the consolidated loci (@erikrikarddaniel)
 - [#669](https://github.com/nf-core/metatdenovo/pull/669) - Add module tests for `FORMATSPADES`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#668](https://github.com/nf-core/metatdenovo/pull/668) - The MultiQC report shows, for each sample, mapping statistics from `samtools stats` and how featureCounts assigned the reads. With several ORF sources, the featureCounts numbers are those for the consolidated loci. Closes [#563](https://github.com/nf-core/metatdenovo/issues/563) (@erikrikarddaniel, reviewed by @vagkaratzas)
