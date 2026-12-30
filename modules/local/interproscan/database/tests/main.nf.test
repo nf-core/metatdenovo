@@ -1,0 +1,149 @@
+def writeTarGz = { File target, Map entries ->
+    target.parentFile.mkdirs()
+    def putStr = { byte[] buf, int off, String s ->
+        def bytes = s.getBytes('UTF-8')
+        System.arraycopy(bytes, 0, buf, off, bytes.length)
+    }
+    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withStream { gz ->
+        entries.each { String name, String content ->
+            def data = content.getBytes('UTF-8')
+            def header = new byte[512]
+            putStr(header, 0, name)
+            putStr(header, 100, '0000644')
+            putStr(header, 108, '0000000')
+            putStr(header, 116, '0000000')
+            putStr(header, 124, String.format('%011o', data.length))
+            putStr(header, 136, String.format('%011o', 0L))
+            for (int i = 148; i < 156; i++) {
+                header[i] = (byte) 32
+            }
+            header[156] = (byte) '0'
+            putStr(header, 257, 'ustar')
+            putStr(header, 263, '00')
+            int sum = 0
+            for (int i = 0; i < 512; i++) {
+                sum += (header[i] & 0xFF)
+            }
+            putStr(header, 148, String.format('%06o', sum))
+            header[154] = (byte) 0
+            header[155] = (byte) 32
+            gz.write(header)
+            gz.write(data)
+            def rem = data.length % 512
+            if (rem != 0) {
+                gz.write(new byte[512 - rem])
+            }
+        }
+        gz.write(new byte[1024])
+    }
+}
+
+nextflow_process {
+
+    name "Test Process INTERPROSCAN_DATABASE"
+    script "../main.nf"
+    process "INTERPROSCAN_DATABASE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "interproscan"
+    tag "interproscan/database"
+
+    test("extracts data directory from versioned release archive") {
+
+        when {
+            def archive = new File("$outputDir/interproscan-5.73-104.0-64-bit.tar.gz")
+            writeTarGz(archive, [
+                'interproscan-5.73-104.0/data/pfam/marker.txt': 'pfam data\n',
+                'interproscan-5.73-104.0/README.txt'          : 'ignored\n'
+            ])
+            process {
+                """
+                input[0] = file("${archive.absolutePath}")
+                """
+            }
+        }
+
+        then {
+            def dbDir = file(process.out.db[0])
+            def dbFiles = [:]
+            dbDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = dbDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                    dbFiles[rel] = f.text
+                }
+            }
+            dbFiles = dbFiles.sort()
+            assertAll(
+                { assert process.success },
+                { assert dbDir.name == 'interproscan_db' },
+                { assert new File(dbDir, 'pfam/marker.txt').exists() },
+                { assert new File(dbDir, 'pfam/marker.txt').text == 'pfam data\n' },
+                { assert !new File(dbDir, 'README.txt').exists() },
+                { assert !new File(dbDir, 'interproscan-5.73-104.0').exists() },
+                { assert snapshot(dbDir.name, dbFiles).match() }
+            )
+        }
+    }
+
+    test("extracts top-level data directory from test archive") {
+
+        when {
+            def archive = new File("$outputDir/interproscan_test.tar.gz")
+            writeTarGz(archive, [
+                'data/panther/marker.txt': 'panther data\n'
+            ])
+            process {
+                """
+                input[0] = file("${archive.absolutePath}")
+                """
+            }
+        }
+
+        then {
+            def dbDir = file(process.out.db[0])
+            def dbFiles = [:]
+            dbDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = dbDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                    dbFiles[rel] = f.text
+                }
+            }
+            dbFiles = dbFiles.sort()
+            assertAll(
+                { assert process.success },
+                { assert dbDir.name == 'interproscan_db' },
+                { assert new File(dbDir, 'panther/marker.txt').exists() },
+                { assert new File(dbDir, 'panther/marker.txt').text == 'panther data\n' },
+                { assert snapshot(dbDir.name, dbFiles).match() }
+            )
+        }
+    }
+
+    test("stub creates empty interproscan_db directory - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def archive = file("${workDir}/interproscan_stub.tar.gz")
+                archive.text = ''
+                input[0] = archive
+                """
+            }
+        }
+
+        then {
+            def dbDir = file(process.out.db[0])
+            def entries = dbDir.listFiles() ? dbDir.listFiles().collect { f -> f.name }.sort() : []
+            assertAll(
+                { assert process.success },
+                { assert dbDir.isDirectory() },
+                { assert dbDir.name == 'interproscan_db' },
+                { assert entries == [] },
+                { assert snapshot(dbDir.name, entries).match() }
+            )
+        }
+    }
+}
