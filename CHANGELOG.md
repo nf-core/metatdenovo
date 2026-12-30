@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- Report `retrieved=unknown` instead of `1970-01-01` for `EUKULELE_DB` when the database directory does not exist yet. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
+- [#677](https://github.com/nf-core/metatdenovo/pull/677) - Report `retrieved=unknown` instead of `1970-01-01` for `EUKULELE_DB` when the database directory does not exist yet. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#663](https://github.com/nf-core/metatdenovo/pull/663) - `-stub` runs report the R package versions of the containers instead of hard-coded ones. Closes [#566](https://github.com/nf-core/metatdenovo/issues/566) (@tranphuongminh2346)
 - [#656](https://github.com/nf-core/metatdenovo/pull/656) - The default `--interproscan_db_url` is an `ftp://` URL, since `ftp.ebi.ac.uk` sometimes refuses the `https://` connection when Nextflow stages the InterProScan database (@erikrikarddaniel)
 - [#654](https://github.com/nf-core/metatdenovo/pull/654) - With `--featurecounts_fraction`, the counts of annotated ORFs in `summary_tables/*.overall_stats.tsv.gz` are rounded to two decimals, so a sum of fractional counts no longer shows rounding noise such as `10000.0000000188` (@erikrikarddaniel)
