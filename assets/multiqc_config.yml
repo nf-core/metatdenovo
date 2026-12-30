@@ -8,6 +8,9 @@ report_section_order:
   "nf-core-metatdenovo-summary":
     order: -1002
 
+section_comments:
+  featurecounts: "With more than one ORF source, these numbers are for the consolidated loci."
+
 export_plots: true
 
 custom_data:

@@ -62,6 +62,7 @@ nextflow_pipeline {
                 { assert locusRows().collect { r -> r["sample"] }.toSet() == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].toSet() },
 
                 // With several sources MultiQC shows the counting on the consolidated loci, one row per sample
+                { assert path("${params.outdir}/multiqc/multiqc_report.html").text.contains("these numbers are for the consolidated loci") },
                 {
                     def assigned = path("${params.outdir}/multiqc/multiqc_data/multiqc_featurecounts.txt").csv(sep: '\t', header: true).rows.collectEntries { r -> [ r["Sample"], r["Assigned"] as int ] }
                     assert assigned == ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1'].collectEntries { s ->
