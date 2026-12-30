@@ -97,11 +97,19 @@ include { methodsDescriptionText                     } from '../subworkflows/loc
 
 // EUKulele writes its Diamond index into the reference dir, so the directory mtime is not the download date.
 def eukuleleDbOldestMtime(dir) {
+    if (dir == null || !dir.exists()) {
+        return 0L
+    }
     if (dir.isDirectory()) {
         def entries = dir.listFiles()
         return entries ? entries.collect { f -> eukuleleDbOldestMtime(f) }.min() : dir.lastModified()
     }
     dir.lastModified()
+}
+
+def eukuleleDbRetrievedDate(dir) {
+    def mtime = eukuleleDbOldestMtime(dir)
+    mtime > 0 ? new Date(mtime).format('yyyy-MM-dd') : 'unknown'
 }
 
 // With one ORF source, its featureCounts tables are also the loci's.
@@ -871,7 +879,7 @@ workflow METATDENOVO {
         // Not EUKULELE_SEARCH: its versions.yml would replace a tuple under the same key.
         ch_db_versions = ch_db_versions.mix(
             ch_eukulele_db.map { db, directory ->
-                [ 'EUKULELE_DB', 'eukulele_db', "source=${db ?: 'user-provided'}; retrieved=${new Date(eukuleleDbOldestMtime(directory)).format('yyyy-MM-dd')}" ]
+                [ 'EUKULELE_DB', 'eukulele_db', "source=${db ?: 'user-provided'}; retrieved=${eukuleleDbRetrievedDate(directory)}" ]
             }
         )
     }
