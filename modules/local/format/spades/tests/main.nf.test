@@ -1,0 +1,68 @@
+nextflow_process {
+
+    name "Test Process FORMATSPADES"
+    script "../main.nf"
+    process "FORMATSPADES"
+
+    tag "modules"
+    tag "modules_local"
+    tag "format"
+    tag "format/spades"
+
+    test("shortens rnaSPAdes NODE headers and leaves other headers unchanged") {
+
+        when {
+            process {
+                """
+                def fastaText = '>NODE_1_length_500_cov_12.3456_g0_i0\\n' +
+                    'ACGTACGT\\n' +
+                    '>NODE_42_length_1200_cov_3.5_g1_i2\\n' +
+                    'TTTTGGGG\\n' +
+                    '>other_contig_1 description\\n' +
+                    'CCCCAAAA\\n'
+                def assembly = file("\${workDir}/transcripts.fasta.gz")
+                new java.util.zip.GZIPOutputStream(assembly.newOutputStream()).withWriter { w -> w << fastaText }
+                input[0] = [ [ id: 'test' ], assembly ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.assembly[0][1]).linesGzip == [
+                    '>NODE_1',
+                    'ACGTACGT',
+                    '>NODE_42',
+                    'TTTTGGGG',
+                    '>other_contig_1 description',
+                    'CCCCAAAA'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub output and tool versions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def empty = file("\${workDir}/empty.fasta.gz")
+                empty.text = ''
+                input[0] = [ [ id: 'test' ], empty ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.assembly[0][1]).linesGzip == [] },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
