@@ -1,0 +1,51 @@
+{
+    "stub creates empty spades.yaml - stub": {
+        "content": [
+            "spades.yaml",
+            [
+                
+            ]
+        ],
+        "timestamp": "2026-12-30T22:12:04.606625846",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "writes single reads entry when only se is provided": {
+        "content": [
+            [
+                "[ { type: \"single\", single reads: [ \"s1_se.fastq.gz\", \"s2_se.fastq.gz\" ] } ]"
+            ]
+        ],
+        "timestamp": "2026-12-30T22:11:45.74297566",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "writes paired-end interlaced reads entry when only pe is provided": {
+        "content": [
+            [
+                "[ { orientation: \"fr\", type: \"paired-end\", interlaced reads: [ \"s1_interlaced.fastq.gz\", \"s2_interlaced.fastq.gz\" ] } ]"
+            ]
+        ],
+        "timestamp": "2026-12-30T22:11:37.272301888",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "writes both paired-end and single-end entries when pe and se are provided": {
+        "content": [
+            [
+                "[ { orientation: \"fr\", type: \"paired-end\", interlaced reads: [ \"s1_interlaced.fastq.gz\" ] }, { type: \"single\", single reads: [ \"s2_se.fastq.gz\" ] } ]"
+            ]
+        ],
+        "timestamp": "2026-12-30T22:11:54.776287607",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
