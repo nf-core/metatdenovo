@@ -1,0 +1,90 @@
+{
+    "stub output and tool versions - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "rnaspades.format_header.transcript.fa.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        "FORMATSPADES",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "2": [
+                    [
+                        "FORMATSPADES",
+                        "sed",
+                        "4.10"
+                    ]
+                ],
+                "assembly": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "rnaspades.format_header.transcript.fa.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMATSPADES",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "FORMATSPADES",
+                        "sed",
+                        "4.10"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T20:41:36.876037613",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "shortens rnaSPAdes NODE headers and leaves other headers unchanged": {
+        "content": [
+            {
+                "assembly": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "rnaspades.format_header.transcript.fa.gz:md5,d122134e0013b84abb9d7b5f5ea15a81"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "FORMATSPADES",
+                        "gzip",
+                        "1.15"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "FORMATSPADES",
+                        "sed",
+                        "4.10"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-29T20:41:12.145521076",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
