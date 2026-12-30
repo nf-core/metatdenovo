@@ -1,0 +1,96 @@
+nextflow_process {
+
+    name "Test Process SEQTK_HMMHITFAAS"
+    script "../main.nf"
+    process "SEQTK_HMMHITFAAS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "seqtk"
+    tag "seqtk/hmmhitfaas"
+
+    test("extracts per-profile hit FASTAs from hmmrank") {
+
+        when {
+            process {
+                """
+                def hmmrankText = 'profile\\taccno\\tevalue\\tscore\\n' +
+                    'PF00001\\torf_1\\t1e-20\\t80.0\\n' +
+                    'PF00002\\torf_2\\t1e-15\\t65.0\\n' +
+                    'PF00001\\torf_3\\t1e-10\\t50.0\\n'
+                def faaText = '>orf_1\\nMKTLLV\\n' +
+                    '>orf_2\\nMGSSHH\\n' +
+                    '>orf_3\\nMSVAAK\\n' +
+                    '>orf_unhit\\nMNNNNN\\n'
+                def hmmrank = file("\${workDir}/test.hmmrank.tsv.gz")
+                def faa = file("\${workDir}/test.faa.gz")
+                new java.util.zip.GZIPOutputStream(hmmrank.newOutputStream()).withWriter('UTF-8') { w -> w << hmmrankText }
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter('UTF-8') { w -> w << faaText }
+                input[0] = [ [ id: 'test' ], hmmrank, faa ]
+                """
+            }
+        }
+
+        then {
+            def faaFiles = process.out.faas[0][1].collect { f -> file(f) }.sort { f -> f.name }
+            def faaContents = faaFiles.collectEntries { f -> [ (f.name): path(f.toString()).linesGzip ] }
+            assertAll(
+                { assert process.success },
+                { assert faaFiles.collect { f -> f.name } == [ 'test.PF00001.faa.gz', 'test.PF00002.faa.gz' ] },
+                { assert snapshot(faaContents, process.out.versions_seqtk).match() }
+            )
+        }
+    }
+
+    test("emits no hit FASTAs when hmmrank has only a header") {
+
+        when {
+            process {
+                """
+                def hmmrankText = 'profile\\taccno\\tevalue\\tscore\\n'
+                def faaText = '>orf_1\\nMKTLLV\\n'
+                def hmmrank = file("\${workDir}/empty.hmmrank.tsv.gz")
+                def faa = file("\${workDir}/test.faa.gz")
+                new java.util.zip.GZIPOutputStream(hmmrank.newOutputStream()).withWriter('UTF-8') { w -> w << hmmrankText }
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter('UTF-8') { w -> w << faaText }
+                input[0] = [ [ id: 'test' ], hmmrank, faa ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.faas == [] },
+                { assert snapshot(process.out.versions_seqtk).match() }
+            )
+        }
+    }
+
+    test("stub output and tool versions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def hmmrank = file("\${workDir}/empty.hmmrank.tsv.gz")
+                def faa = file("\${workDir}/empty.faa.gz")
+                hmmrank.text = ''
+                faa.text = ''
+                input[0] = [ [ id: 'test' ], hmmrank, faa ]
+                """
+            }
+        }
+
+        then {
+            def stubFaa = file(process.out.faas[0][1])
+            assertAll(
+                { assert process.success },
+                { assert stubFaa.name == 'test.faa.gz' },
+                { assert path(stubFaa.toString()).linesGzip == [] },
+                { assert snapshot(stubFaa.name, path(stubFaa.toString()).linesGzip, process.out.versions_seqtk).match() }
+            )
+        }
+    }
+}

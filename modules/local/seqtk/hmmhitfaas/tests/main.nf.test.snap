@@ -1,0 +1,66 @@
+{
+    "stub output and tool versions - stub": {
+        "content": [
+            "test.faa.gz",
+            [
+                
+            ],
+            [
+                [
+                    "SEQTK_HMMHITFAAS",
+                    "seqtk",
+                    "1.4-r122"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-30T20:31:58.48290305",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "emits no hit FASTAs when hmmrank has only a header": {
+        "content": [
+            [
+                [
+                    "SEQTK_HMMHITFAAS",
+                    "seqtk",
+                    "1.4-r122"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-30T20:31:21.318486191",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "extracts per-profile hit FASTAs from hmmrank": {
+        "content": [
+            {
+                "test.PF00001.faa.gz": [
+                    ">orf_1",
+                    "MKTLLV",
+                    ">orf_3",
+                    "MSVAAK"
+                ],
+                "test.PF00002.faa.gz": [
+                    ">orf_2",
+                    "MGSSHH"
+                ]
+            },
+            [
+                [
+                    "SEQTK_HMMHITFAAS",
+                    "seqtk",
+                    "1.4-r122"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-30T20:30:42.034562637",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
