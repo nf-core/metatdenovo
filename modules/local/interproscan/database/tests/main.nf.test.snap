@@ -1,0 +1,41 @@
+{
+    "extracts top-level data directory from test archive": {
+        "content": [
+            "interproscan_db",
+            {
+                "panther/marker.txt": "panther data\n"
+            }
+        ],
+        "timestamp": "2026-12-31T01:49:01.827551347",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "extracts data directory from versioned release archive": {
+        "content": [
+            "interproscan_db",
+            {
+                "pfam/marker.txt": "pfam data\n"
+            }
+        ],
+        "timestamp": "2026-12-31T01:48:51.852594441",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "stub creates empty interproscan_db directory - stub": {
+        "content": [
+            "interproscan_db",
+            [
+                
+            ]
+        ],
+        "timestamp": "2026-12-31T01:46:24.277959079",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
