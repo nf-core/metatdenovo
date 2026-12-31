@@ -24,6 +24,10 @@ input:
         type: file
         description: Raw, gzipped KofamScan detail-tsv output, one or more files
         pattern: "*.tsv.gz"
+    - batch_faa:
+        type: file
+        description: The protein fasta searched for each file in `kofamscan_tsv`, in the same order
+        pattern: "*.faa"
 
 output:
   kofamtsv:
@@ -44,6 +48,16 @@ output:
           type: string
           description: The name of the tool
       - 'sort --version | sed "1!d; s/.* //"':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_gawk:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
           type: eval
           description: The expression to obtain the version of the tool
   versions_grep:
@@ -85,6 +99,15 @@ topics:
           type: string
           description: The name of the tool
       - 'sort --version | sed "1!d; s/.* //"':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - 'awk --version | sed "1!d; s/GNU Awk //; s/,.*//"':
           type: eval
           description: The expression to obtain the version of the tool
     - - "${task.process}":

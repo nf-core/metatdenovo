@@ -28,30 +28,35 @@ workflow KOFAMSCAN {
             plain: true
         }
 
-    // E-values are relative to each batch's size; KO assignment uses score thresholds only
-    KOFAMSCAN_SCAN(
-        ch_kofamscan_split.gz
+    ch_kofamscan_batches = ch_kofamscan_split.gz
             .splitFasta(size: batchsize, file: 'kofamscan.faa', elem: 1)
             .mix( ch_kofamscan_split.plain.splitFasta(size: batchsize, file: 'kofamscan.faa', elem: 1) )
             .map { meta, faa -> [ meta, faa, faa.baseName.tokenize('.').last() as Integer ] }
             .mix( ch_kofamscan_split.empty.map { meta, faa -> [ meta, faa, 1 ] } )
-            .map { meta, faa, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], faa ] },
+            .map { meta, faa, n -> [ meta + [ id: String.format('%s.%05d', meta.id, n), batch: n, parent: meta ], faa ] }
+
+    KOFAMSCAN_SCAN(
+        ch_kofamscan_batches,
         KOFAMSCAN_DOWNLOAD.out.koprofiles,
         KOFAMSCAN_DOWNLOAD.out.ko_list
     )
 
     // Sorted by batch number: input order is part of the downstream task hashes and the merged row order
-    ch_kofamscan_tsv = KOFAMSCAN_SCAN.out.tsv
-        .map { meta, tsv -> [ meta.parent, [ meta.batch, tsv ] ] }
+    ch_kofamscan_results = KOFAMSCAN_SCAN.out.tsv
+        .join(ch_kofamscan_batches)
+        .map { meta, tsv, faa -> [ meta.parent, [ meta.batch, tsv, faa ] ] }
         .groupTuple()
-        .map { meta, batches -> [ meta, batches.sort { b -> b[0] }.collect { b -> b[1] } ] }
+        .map { meta, batches ->
+            def sorted = batches.sort { b -> b[0] }
+            [ meta, sorted.collect { b -> b[1] }, sorted.collect { b -> b[2] } ]
+        }
 
-    KOFAMSCAN_FORMAT( ch_kofamscan_tsv )
+    KOFAMSCAN_FORMAT( ch_kofamscan_results )
 
     KOFAMSCAN_UNIQUE( KOFAMSCAN_FORMAT.out.kofamtsv )
 
     emit:
-    kofam_table_out   = ch_kofamscan_tsv
+    kofam_table_out   = ch_kofamscan_results.map { meta, tsv, _faa -> [ meta, tsv ] }
     kofam_table_tsv   = KOFAMSCAN_FORMAT.out.kofamtsv
     kofam_table_uniq  = KOFAMSCAN_UNIQUE.out.kofamuniq
     to_count          = KOFAMSCAN_UNIQUE.out.kofamuniq.map { meta, tsv -> [ meta.caller, 'n_kofamscan', '', tsv ] } // channel: [ val(caller), val(column name), val(filter), path(table) ], for CUSTOM_COUNTANNOTATED

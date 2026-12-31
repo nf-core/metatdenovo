@@ -497,7 +497,9 @@ The annotation does not depend on the batch size.
 
 KofamScan runs on batches of proteins, by default 50 million amino acids each (`--kofamscan_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
 A batch of the default size takes about 3 to 4 hours with the default 6 CPUs, within the default 8 hour time limit for `KOFAMSCAN_SCAN`; raise the time limit too if you raise the batch size.
-KO assignments do not depend on the batch size, but the reported E-values do, since they scale with the number of sequences searched.
+The results do not depend on the batch size: the E-values in `summary_tables/` are rescaled to the whole protein set, and differ between batch sizes only by rounding.
+KofamScan and the rescaling both keep two significant digits, so an E-value can be off by up to about 10%.
+If you add `-E` (`--e-value`) to the `ext.args` of `KOFAMSCAN_SCAN`, KofamScan filters on the E-value of the batch, before the rescaling, so the reported hits then depend on `--kofamscan_batchsize`.
 
 :::note
 Currently, the standard download procedure for the eggNOG database using the `download_eggnog_data.py` tool (v.2.1.9) doesn't work because the domain it tries to download from doesn't exist.
