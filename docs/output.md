@@ -435,7 +435,7 @@ You can run [hmmsearch](https://www.ebi.ac.uk/Tools/hmmer/search/hmmsearch) on O
 
 - `hmmer/`
   - `*.tbl.gz`: results from individual HMMER runs in tabular format.
-  - `hits/*.faa.gz`: Sequences of the best ranked hits to the different HMMER profiles.
+  - `hits/*.faa.gz`: Sequences with hits, one file per HMMER profile.
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.hmmrank.tsv.gz`: ranked hmmsearch hits
 
