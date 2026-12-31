@@ -71,4 +71,29 @@ nextflow_process {
             )
         }
     }
+
+    // Names and ids that look like numbers, e.g. 70000.10, would lose digits as DOUBLE
+    test("names and ids of the ranked HMMER hits stay text") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def table = file("\${workDir}/test.prodigal.hmmrank.tsv")
+                table.text = 'profile\\taccno\\tprofile_desc\\tevalue\\tscore\\trank\\n' +
+                    '1234.50\\t70000.10\\t99.90\\t1e-20\\t80.0\\t1\\n'
+                input[0] = [ [ id: 'test.prodigal.hmmrank' ], table ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def bytes = new String(new File(process.out.parquet[0][1].toString()).bytes, 'ISO-8859-1')
+            assert [ '1234.50', '70000.10', '99.90' ].every { value -> bytes.contains(value) }
+        }
+    }
 }
