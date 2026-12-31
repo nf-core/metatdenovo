@@ -1,0 +1,119 @@
+nextflow_process {
+
+    name "Test Process WRITESPADESYAML"
+    script "../main.nf"
+    process "WRITESPADESYAML"
+
+    tag "modules"
+    tag "modules_local"
+    tag "spades"
+    tag "spades/writeyaml"
+
+    test("writes paired-end interlaced reads entry when only pe is provided") {
+
+        when {
+            process {
+                """
+                def pe1 = file("\${workDir}/s1_interlaced.fastq.gz")
+                def pe2 = file("\${workDir}/s2_interlaced.fastq.gz")
+                pe1.text = ''
+                pe2.text = ''
+                input[0] = [ pe1, pe2 ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            def yamlFile = file(process.out.yaml[0])
+            def lines = path(yamlFile.toString()).readLines()
+            assertAll(
+                { assert process.success },
+                { assert yamlFile.name == 'spades.yaml' },
+                { assert lines == [ '[ { orientation: "fr", type: "paired-end", interlaced reads: [ "s1_interlaced.fastq.gz", "s2_interlaced.fastq.gz" ] } ]' ] },
+                { assert snapshot(lines).match() }
+            )
+        }
+    }
+
+    test("writes single reads entry when only se is provided") {
+
+        when {
+            process {
+                """
+                def se1 = file("\${workDir}/s1_se.fastq.gz")
+                def se2 = file("\${workDir}/s2_se.fastq.gz")
+                se1.text = ''
+                se2.text = ''
+                input[0] = []
+                input[1] = [ se1, se2 ]
+                """
+            }
+        }
+
+        then {
+            def yamlFile = file(process.out.yaml[0])
+            def lines = path(yamlFile.toString()).readLines()
+            assertAll(
+                { assert process.success },
+                { assert yamlFile.name == 'spades.yaml' },
+                { assert lines == [ '[ { type: "single", single reads: [ "s1_se.fastq.gz", "s2_se.fastq.gz" ] } ]' ] },
+                { assert snapshot(lines).match() }
+            )
+        }
+    }
+
+    test("writes both paired-end and single-end entries when pe and se are provided") {
+
+        when {
+            process {
+                """
+                def pe1 = file("\${workDir}/s1_interlaced.fastq.gz")
+                def se1 = file("\${workDir}/s2_se.fastq.gz")
+                pe1.text = ''
+                se1.text = ''
+                input[0] = [ pe1 ]
+                input[1] = [ se1 ]
+                """
+            }
+        }
+
+        then {
+            def yamlFile = file(process.out.yaml[0])
+            def lines = path(yamlFile.toString()).readLines()
+            assertAll(
+                { assert process.success },
+                { assert yamlFile.name == 'spades.yaml' },
+                { assert lines == [ '[ { orientation: "fr", type: "paired-end", interlaced reads: [ "s1_interlaced.fastq.gz" ] }, { type: "single", single reads: [ "s2_se.fastq.gz" ] } ]' ] },
+                { assert snapshot(lines).match() }
+            )
+        }
+    }
+
+    test("stub creates empty spades.yaml - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def pe1 = file("\${workDir}/s1_interlaced.fastq.gz")
+                pe1.text = ''
+                input[0] = [ pe1 ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            def yamlFile = file(process.out.yaml[0])
+            def lines = path(yamlFile.toString()).readLines()
+            assertAll(
+                { assert process.success },
+                { assert yamlFile.name == 'spades.yaml' },
+                { assert path(yamlFile.toString()).text == '' },
+                { assert snapshot(yamlFile.name, lines).match() }
+            )
+        }
+    }
+}

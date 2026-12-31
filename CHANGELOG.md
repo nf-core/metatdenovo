@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#676](https://github.com/nf-core/metatdenovo/pull/676) - Add module tests for `INTERPROSCAN_DATABASE`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
+- [#675](https://github.com/nf-core/metatdenovo/pull/675) - Add module tests for `WRITESPADESYAML`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
+- [#672](https://github.com/nf-core/metatdenovo/pull/672) - Add module tests for `SEQTK_HMMHITFAAS`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#671](https://github.com/nf-core/metatdenovo/pull/671) - Add a pipeline test for protein consolidation with a non-default `--cluster_min_seq_id`. Closes [#533](https://github.com/nf-core/metatdenovo/issues/533) (@AravindSuresh-Bio)
 - [#670](https://github.com/nf-core/metatdenovo/pull/670) - The featureCounts section of the MultiQC report says that with several ORF sources its numbers are those for the consolidated loci (@erikrikarddaniel)
 - [#669](https://github.com/nf-core/metatdenovo/pull/669) - Add module tests for `FORMATSPADES`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
@@ -39,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#677](https://github.com/nf-core/metatdenovo/pull/677) - Report `retrieved=unknown` instead of `1970-01-01` for `EUKULELE_DB` when the database directory does not exist yet. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#673](https://github.com/nf-core/metatdenovo/pull/673) - The E-values in `summary_tables/*.kofamscan.tsv.gz` and `*.kofamscan-uniq.tsv.gz` no longer depend on `--kofamscan_batchsize`: they are rescaled to the whole protein set, and differ between batch sizes only by rounding. When KofamScan ran in several batches, they are higher than in version 2.1.0, so revisit E-value cutoffs. Closes [#591](https://github.com/nf-core/metatdenovo/issues/591) (@erikrikarddaniel)
 - [#663](https://github.com/nf-core/metatdenovo/pull/663) - `-stub` runs report the R package versions of the containers instead of hard-coded ones. Closes [#566](https://github.com/nf-core/metatdenovo/issues/566) (@tranphuongminh2346)
 - [#656](https://github.com/nf-core/metatdenovo/pull/656) - The default `--interproscan_db_url` is an `ftp://` URL, since `ftp.ebi.ac.uk` sometimes refuses the `https://` connection when Nextflow stages the InterProScan database (@erikrikarddaniel)

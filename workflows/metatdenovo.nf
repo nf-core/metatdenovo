@@ -104,6 +104,11 @@ def eukuleleDbOldestMtime(dir) {
     dir.lastModified()
 }
 
+def eukuleleDbRetrievedDate(dir) {
+    def mtime = eukuleleDbOldestMtime(dir)
+    mtime > 0 ? new Date(mtime).format('yyyy-MM-dd') : 'unknown'
+}
+
 // With one ORF source, its featureCounts tables are also the loci's.
 def withLoci(meta, tables, single_source, locus_meta) {
     single_source ? [ [ meta, tables ], [ locus_meta, tables ] ] : [ [ meta, tables ] ]
@@ -871,7 +876,7 @@ workflow METATDENOVO {
         // Not EUKULELE_SEARCH: its versions.yml would replace a tuple under the same key.
         ch_db_versions = ch_db_versions.mix(
             ch_eukulele_db.map { db, directory ->
-                [ 'EUKULELE_DB', 'eukulele_db', "source=${db ?: 'user-provided'}; retrieved=${new Date(eukuleleDbOldestMtime(directory)).format('yyyy-MM-dd')}" ]
+                [ 'EUKULELE_DB', 'eukulele_db', "source=${db ?: 'user-provided'}; retrieved=${eukuleleDbRetrievedDate(directory)}" ]
             }
         )
     }

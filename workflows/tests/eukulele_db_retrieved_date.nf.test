@@ -1,0 +1,75 @@
+nextflow_function {
+
+    name "Test function eukuleleDbRetrievedDate"
+    script "../metatdenovo.nf"
+    function "eukuleleDbRetrievedDate"
+
+    tag "workflows"
+    tag "eukulele"
+
+    test("returns unknown when the database path does not exist") {
+
+        when {
+            function {
+                """
+                input[0] = new File("${outputDir}/missing_eukulele_db")
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'unknown' }
+            )
+        }
+    }
+
+    test("returns the directory date when the directory is empty") {
+
+        when {
+            function {
+                """
+                def dbDir = new File("${outputDir}/empty_eukulele_db")
+                dbDir.mkdirs()
+                dbDir.setLastModified(java.time.Instant.parse('2025-06-15T12:00:00Z').toEpochMilli())
+                input[0] = dbDir
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '2025-06-15' }
+            )
+        }
+    }
+
+    test("returns the oldest file date across nested files") {
+
+        when {
+            function {
+                """
+                def dbDir = new File("${outputDir}/nested_eukulele_db")
+                def subDir = new File(dbDir, 'subdir')
+                subDir.mkdirs()
+                def olderFile = new File(subDir, 'reference.pep.fa')
+                olderFile.text = '>seq1\\nACDE\\n'
+                olderFile.setLastModified(java.time.Instant.parse('2024-03-10T12:00:00Z').toEpochMilli())
+                def newerFile = new File(dbDir, 'tax-table.txt')
+                newerFile.text = 'id\\ttax\\n'
+                newerFile.setLastModified(java.time.Instant.parse('2026-01-20T12:00:00Z').toEpochMilli())
+                input[0] = dbDir
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '2024-03-10' }
+            )
+        }
+    }
+}
