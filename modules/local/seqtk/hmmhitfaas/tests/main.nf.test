@@ -42,6 +42,47 @@ nextflow_process {
         }
     }
 
+    test("keeps apart profiles whose names start with another profile's name") {
+
+        when {
+            process {
+                """
+                def hmmrankText = 'profile\\taccno\\tevalue\\tscore\\n' +
+                    'NrdA\\torf_1\\t1e-20\\t80.0\\n' +
+                    'NrdAc\\torf_2\\t1e-15\\t65.0\\n' +
+                    'Nrd.\\torf_3\\t1e-10\\t50.0\\n' +
+                    '1.1\\torf_4\\t1e-10\\t50.0\\n' +
+                    '1.10\\torf_5\\t1e-10\\t50.0\\n' +
+                    'profileX\\torf_6\\t1e-10\\t50.0\\n'
+                def faaText = '>orf_1\\nMKTLLV\\n' +
+                    '>orf_2\\nMGSSHH\\n' +
+                    '>orf_3\\nMSVAAK\\n' +
+                    '>orf_4\\nMAAAAA\\n' +
+                    '>orf_5\\nMCCCCC\\n' +
+                    '>orf_6\\nMDDDDD\\n'
+                def hmmrank = file("\${workDir}/test.hmmrank.tsv.gz")
+                def faa = file("\${workDir}/test.faa.gz")
+                new java.util.zip.GZIPOutputStream(hmmrank.newOutputStream()).withWriter('UTF-8') { w -> w << hmmrankText }
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter('UTF-8') { w -> w << faaText }
+                input[0] = [ [ id: 'test' ], hmmrank, faa ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def faaContents = process.out.faas[0][1].collectEntries { f -> [ (file(f).name): path(f).linesGzip ] }
+            assert faaContents == [
+                'test.1.1.faa.gz'     : [ '>orf_4', 'MAAAAA' ],
+                'test.1.10.faa.gz'    : [ '>orf_5', 'MCCCCC' ],
+                'test.Nrd..faa.gz'    : [ '>orf_3', 'MSVAAK' ],
+                'test.NrdA.faa.gz'    : [ '>orf_1', 'MKTLLV' ],
+                'test.NrdAc.faa.gz'   : [ '>orf_2', 'MGSSHH' ],
+                'test.profileX.faa.gz': [ '>orf_6', 'MDDDDD' ]
+            ]
+        }
+    }
+
     test("emits no hit FASTAs when hmmrank has only a header") {
 
         when {
