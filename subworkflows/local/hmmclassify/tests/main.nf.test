@@ -59,6 +59,26 @@ nextflow_workflow {
         }
     }
 
+    test("writes the FASTA of an ORF whose id the table quotes") {
+
+        when {
+            workflow {
+                inputs.replace('@FAA@', '>ctg#1\\n' + atp_cone + '\\n')
+            }
+        }
+
+        then {
+            assert workflow.success
+            def hits = workflow.out.faas[0][1].collectEntries { f ->
+                [ (file(f).name): path(f).linesGzip.findAll { l -> l.startsWith('>') } ]
+            }
+            assert hits == [
+                'test.prodigal.1.1.faa.gz' : [ '>ctg#1' ],
+                'test.prodigal.1.10.faa.gz': [ '>ctg#1' ]
+            ]
+        }
+    }
+
     test("writes a table with only a header and no FASTA files when nothing hits") {
 
         when {

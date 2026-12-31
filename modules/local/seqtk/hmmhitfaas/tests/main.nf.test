@@ -83,6 +83,33 @@ nextflow_process {
         }
     }
 
+    test("removes the quotes the table puts around names and ids") {
+
+        when {
+            process {
+                """
+                def hmmrankText = 'profile\\taccno\\tevalue\\tscore\\n' +
+                    '"a#b"\\t"ctg#1"\\t1e-20\\t80.0\\n' +
+                    '"a#b"\\t"say""2"\\t1e-15\\t65.0\\n'
+                def faaText = '>ctg#1\\nMKTLLV\\n' +
+                    '>say"2\\nMGSSHH\\n'
+                def hmmrank = file("\${workDir}/test.hmmrank.tsv.gz")
+                def faa = file("\${workDir}/test.faa.gz")
+                new java.util.zip.GZIPOutputStream(hmmrank.newOutputStream()).withWriter('UTF-8') { w -> w << hmmrankText }
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter('UTF-8') { w -> w << faaText }
+                input[0] = [ [ id: 'test' ], hmmrank, faa ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def faaFile = process.out.faas[0][1]
+            assert file(faaFile).name == 'test.a#b.faa.gz'
+            assert path(faaFile).linesGzip == [ '>ctg#1', 'MKTLLV', '>say"2', 'MGSSHH' ]
+        }
+    }
+
     test("emits no hit FASTAs when hmmrank has only a header") {
 
         when {
