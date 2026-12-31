@@ -41,7 +41,7 @@ nextflow_pipeline {
                 { assert tasksFor('CUSTOM_COUNTANNOTATED') == 4 }, // one per protein set, for all its annotation tables
                 { assert tasksFor('DUCKDB_TABLE2PARQUET') == 46 }, // one per summary_tables/ tsv
                 { assert tasksFor('SEQKIT_STATS') == 2 }, // ORF statistics for MultiQC: prodigal and transdecoder, not prokka
-                { assert succeeded.size() == 244 },
+                { assert succeeded.size() == 252 },
                 // Splits with the same file name, or `file: true`, can share batch files and truncate them while a task reads them
                 { assert splitNames.size() >= 10 },
                 { assert ! splitNames.values().flatten().contains('true') },

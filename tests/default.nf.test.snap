@@ -81,12 +81,17 @@
                     "gzip": 1.15,
                     "sed": 4.1
                 },
+                "HMMER_FORMATTSV": {
+                    "gawk": "5.3.1"
+                },
                 "HMMER_HMMRANK": {
-                    "r-base": "4.2.3",
-                    "r-tidyverse": "2.0.0"
+                    "duckdb": "1.5.5"
                 },
                 "HMMER_HMMSEARCH": {
                     "hmmer": 3.4
+                },
+                "HMMTBLOUT_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "MEGAHIT": {
                     "megahit": "1.2.9"
@@ -327,10 +332,10 @@
                 "sample\tn_post_trimming\tn_non_contaminated\tidxs_n_mapped\tidxs_n_unmapped\tUnassigned_Ambiguity\tUnassigned_Chimera\tUnassigned_Duplicate\tUnassigned_FragmentLength\tUnassigned_MappingQuality\tUnassigned_MultiMapping\tUnassigned_NoFeatures\tUnassigned_NonSplit\tUnassigned_Overlapping_Length\tUnassigned_Read_Type\tUnassigned_Secondary\tUnassigned_Singleton\tUnassigned_Unmapped\tprodigal"
             ]
         ],
-        "timestamp": "2026-12-29T09:38:57.207476469",
+        "timestamp": "2026-12-31T18:00:20.803300028",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.9"
         }
     }
 }
