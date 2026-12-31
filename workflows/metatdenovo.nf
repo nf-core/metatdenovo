@@ -97,9 +97,6 @@ include { methodsDescriptionText                     } from '../subworkflows/loc
 
 // EUKulele writes its Diamond index into the reference dir, so the directory mtime is not the download date.
 def eukuleleDbOldestMtime(dir) {
-    if (dir == null || !dir.exists()) {
-        return 0L
-    }
     if (dir.isDirectory()) {
         def entries = dir.listFiles()
         return entries ? entries.collect { f -> eukuleleDbOldestMtime(f) }.min() : dir.lastModified()
