@@ -109,6 +109,17 @@ def eukuleleDbRetrievedDate(dir) {
     mtime > 0 ? new Date(mtime).format('yyyy-MM-dd') : 'unknown'
 }
 
+// `metaeuk databases` writes its source's own release file as *.version: several lines for UniProt, gzipped for Pfam.
+def metaeukDbVersion(database) {
+    def version_file = database instanceof Path && database.isDirectory() ? database.listFiles().find { f -> f.name.endsWith('.version') } : null
+    // not readLines() on the file, which throws on binary content
+    def lines = version_file ? new String(version_file.bytes, 'UTF-8').readLines()*.trim().findAll() : []
+    // the first line of a UniRef release note is only the database name
+    def line = [ lines[0], lines.find { l -> l ==~ /Release:.*\d.*/ } ].findAll().join('; ')
+    // quoted, since the line goes into the versions YAML as is
+    line && !(line =~ /[\x00-\x08\x0E-\x1F\uFFFD]/) ? "'${line.replace("'", "''")}'" : 'unknown'
+}
+
 // With one ORF source, its featureCounts tables are also the loci's.
 def withLoci(meta, tables, single_source, locus_meta) {
     single_source ? [ [ meta, tables ], [ locus_meta, tables ] ] : [ [ meta, tables ] ]
@@ -530,10 +541,7 @@ workflow METATDENOVO {
         )
         // database is a file or a directory; only `metaeuk databases` writes a *.version file, into a directory.
         ch_db_versions = ch_db_versions.mix(
-            METAEUK.out.database.map { database ->
-                def version_file = database instanceof Path && database.isDirectory() ? database.listFiles().find { f -> f.name.endsWith('.version') } : null
-                [ 'METAEUK_EASYPREDICT', 'metaeuk_db', version_file ? version_file.text.trim() : 'unknown' ]
-            }
+            METAEUK.out.database.map { database -> [ 'METAEUK_EASYPREDICT', 'metaeuk_db', metaeukDbVersion(database) ] }
         )
         ch_protein = ch_protein.mix(METAEUK.out.faa)
 

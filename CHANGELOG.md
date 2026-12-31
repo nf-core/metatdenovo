@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#679](https://github.com/nf-core/metatdenovo/pull/679) - MultiQC no longer fails with `--orf_caller metaeuk` and a downloaded UniProt database, such as the default UniRef50: `metaeuk_db` in the software versions is now the first line of the database's version file, plus the release if the file states one on a `Release:` line. Closes [#678](https://github.com/nf-core/metatdenovo/issues/678) (@erikrikarddaniel)
 - [#677](https://github.com/nf-core/metatdenovo/pull/677) - Report `retrieved=unknown` instead of `1970-01-01` for `EUKULELE_DB` when the database directory does not exist yet. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#673](https://github.com/nf-core/metatdenovo/pull/673) - The E-values in `summary_tables/*.kofamscan.tsv.gz` and `*.kofamscan-uniq.tsv.gz` no longer depend on `--kofamscan_batchsize`: they are rescaled to the whole protein set, and differ between batch sizes only by rounding. When KofamScan ran in several batches, they are higher than in version 2.1.0, so revisit E-value cutoffs. Closes [#591](https://github.com/nf-core/metatdenovo/issues/591) (@erikrikarddaniel)
 - [#663](https://github.com/nf-core/metatdenovo/pull/663) - `-stub` runs report the R package versions of the containers instead of hard-coded ones. Closes [#566](https://github.com/nf-core/metatdenovo/issues/566) (@tranphuongminh2346)

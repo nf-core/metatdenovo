@@ -1,0 +1,150 @@
+nextflow_function {
+
+    name "Test function metaeukDbVersion"
+    script "../metatdenovo.nf"
+    function "metaeukDbVersion"
+
+    tag "workflows"
+    tag "metaeuk"
+
+    test("reports the name and release of the UniRef50 release note") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/uniref50")
+                db.mkdirs()
+                db.resolve('db.version').text = '''                  UniProt Reference Clusters - UniRef50
+
+                      Release: 2026_04, 04-Nov-2026
+                      Number of clusters: 41,243,524
+
+ Copyrighted by the UniProt Consortium, see http://www.uniprot.org/terms.
+ Distributed under the Creative Commons Attribution (CC BY 4.0) License.
+'''
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert new org.yaml.snakeyaml.Yaml().load("metaeuk_db: ${function.result}").metaeuk_db == 'UniProt Reference Clusters - UniRef50; Release: 2026_04, 04-Nov-2026' }
+            )
+        }
+    }
+
+    test("leaves out a release line without a release, as some downloaded UniRef50 notes have") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/uniref50_blank")
+                db.mkdirs()
+                db.resolve('db.version').text = '''                  UniProt Reference Clusters - UniRef50
+
+                              Release: , --
+                      Number of clusters: 38,794,121
+'''
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert new org.yaml.snakeyaml.Yaml().load("metaeuk_db: ${function.result}").metaeuk_db == 'UniProt Reference Clusters - UniRef50' }
+            )
+        }
+    }
+
+    test("keeps the YAML valid for a UniProtKB release file, whose first line ends with a colon") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/uniprotkb")
+                db.mkdirs()
+                db.resolve('db.version').text = '''UniProt Knowledgebase Release 2026_04 consists of:
+UniProtKB/Swiss-Prot Release 2026_04 of 04-Nov-2026
+UniProtKB/TrEMBL Release 2026_04 of 04-Nov-2026
+'''
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert new org.yaml.snakeyaml.Yaml().load("metaeuk_db: ${function.result}").metaeuk_db == 'UniProt Knowledgebase Release 2026_04 consists of:' }
+            )
+        }
+    }
+
+    test("reports unknown for a compressed version file, as downloaded for Pfam") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/pfam")
+                db.mkdirs()
+                db.resolve('db.version').withOutputStream { out ->
+                    new java.util.zip.GZIPOutputStream(out).withStream { gz -> gz.write('Pfam release       : 38.0'.bytes) }
+                }
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'unknown' }
+            )
+        }
+    }
+
+    test("reports unknown for an empty version file") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/empty")
+                db.mkdirs()
+                db.resolve('db.version').text = ''
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'unknown' }
+            )
+        }
+    }
+
+    test("reports unknown for a database given as a single file") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/reference_db.faa")
+                db.text = '>seq1'
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'unknown' }
+            )
+        }
+    }
+}
