@@ -23,7 +23,7 @@ process SEQTK_HMMHITFAAS {
     mkdir hits/
 
     for profile in \$(gunzip -c $hmmrank | grep -v '^profile' | cut -f 1 | sort -u); do
-        seqtk subseq $faa <(gunzip -c $hmmrank | grep "^\${profile}" | cut -f 2) | gzip -c > hits/${prefix}.\${profile}.faa.gz
+        seqtk subseq $faa <(gunzip -c $hmmrank | awk -F'\\t' -v p="\$profile" '\$1 == p { print \$2 }') | gzip -c > hits/${prefix}.\${profile}.faa.gz
     done
     """
 
