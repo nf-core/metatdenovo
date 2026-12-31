@@ -7,7 +7,7 @@ nextflow_function {
     tag "workflows"
     tag "metaeuk"
 
-    test("reports the first line of the UniRef50 release note") {
+    test("reports the name and release of the UniRef50 release note") {
 
         when {
             function {
@@ -16,11 +16,36 @@ nextflow_function {
                 db.mkdirs()
                 db.resolve('db.version').text = '''                  UniProt Reference Clusters - UniRef50
 
-                              Release: , --
-                      Number of clusters: 38,794,121
+                      Release: 2026_04, 04-Nov-2026
+                      Number of clusters: 41,243,524
 
  Copyrighted by the UniProt Consortium, see http://www.uniprot.org/terms.
  Distributed under the Creative Commons Attribution (CC BY 4.0) License.
+'''
+                input[0] = db
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert new org.yaml.snakeyaml.Yaml().load("metaeuk_db: ${function.result}").metaeuk_db == 'UniProt Reference Clusters - UniRef50; Release: 2026_04, 04-Nov-2026' }
+            )
+        }
+    }
+
+    test("leaves out a release line without a release, as some downloaded UniRef50 notes have") {
+
+        when {
+            function {
+                """
+                def db = file("${outputDir}/uniref50_blank")
+                db.mkdirs()
+                db.resolve('db.version').text = '''                  UniProt Reference Clusters - UniRef50
+
+                              Release: , --
+                      Number of clusters: 38,794,121
 '''
                 input[0] = db
                 """

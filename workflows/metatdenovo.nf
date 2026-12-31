@@ -113,7 +113,9 @@ def eukuleleDbRetrievedDate(dir) {
 def metaeukDbVersion(database) {
     def version_file = database instanceof Path && database.isDirectory() ? database.listFiles().find { f -> f.name.endsWith('.version') } : null
     // not readLines() on the file, which throws on binary content
-    def line = version_file ? new String(version_file.bytes, 'UTF-8').readLines().find { l -> l.trim() }?.trim() : null
+    def lines = version_file ? new String(version_file.bytes, 'UTF-8').readLines()*.trim().findAll() : []
+    // the first line of a UniRef release note is only the database name
+    def line = [ lines[0], lines.find { l -> l ==~ /Release:.*\d.*/ } ].findAll().join('; ')
     // quoted, since the line goes into the versions YAML as is
     line && !(line =~ /[\x00-\x08\x0E-\x1F\uFFFD]/) ? "'${line.replace("'", "''")}'" : 'unknown'
 }
