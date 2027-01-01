@@ -138,12 +138,17 @@
                     "find": "4.6.0",
                     "pigz": 2.8
                 },
+                "HMMER_FORMATTSV": {
+                    "gawk": "5.3.1"
+                },
                 "HMMER_HMMRANK": {
-                    "r-base": "4.2.3",
-                    "r-tidyverse": "2.0.0"
+                    "duckdb": "1.5.5"
                 },
                 "HMMER_HMMSEARCH": {
                     "hmmer": 3.4
+                },
+                "HMMTBLOUT_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "INTERPROSCAN": {
                     "interproscan": "5.59-91.0"
@@ -291,10 +296,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-29T19:39:08.483782107",
+        "timestamp": "2026-12-31T18:02:59.256946933",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.9"
         }
     }
 }

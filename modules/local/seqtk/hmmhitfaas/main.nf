@@ -22,8 +22,13 @@ process SEQTK_HMMHITFAAS {
     """
     mkdir hits/
 
-    for profile in \$(gunzip -c $hmmrank | tail -n +2 | cut -f 1 | sort -u); do
-        seqtk subseq $faa <(gunzip -c $hmmrank | awk -F'\\t' -v p="\$profile" '\$1 "" == p { print \$2 }') | gzip -c > hits/${prefix}.\${profile}.faa.gz
+    # Profile and ORF id, without the quotes the table puts around values with e.g. a "#"
+    gunzip -c $hmmrank | awk -F'\\t' -v OFS='\\t' '
+        function unquote(v) { if (v ~ /^".*"\$/) { v = substr(v, 2, length(v) - 2); gsub(/""/, "\\"", v) } return v }
+        NR > 1 { print unquote(\$1), unquote(\$2) }' > hits.tsv
+
+    for profile in \$(cut -f 1 hits.tsv | sort -u); do
+        seqtk subseq $faa <(awk -F'\\t' -v p="\$profile" '\$1 "" == p { print \$2 }' hits.tsv) | gzip -c > hits/${prefix}.\${profile}.faa.gz
     done
     """
 

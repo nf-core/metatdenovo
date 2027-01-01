@@ -8,6 +8,8 @@ keywords:
   - ranking
 components:
   - hmmer/hmmsearch
+  - hmmer/formattsv
+  - duckdb/table2parquet
   - hmmer/hmmrank
   - seqtk/hmmhitfaas
 input:

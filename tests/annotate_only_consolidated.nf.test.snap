@@ -1,7 +1,7 @@
 {
     "-profile test_annotate_only_consolidated": {
         "content": [
-            85,
+            87,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -91,12 +91,17 @@
                     "find": "4.6.0",
                     "pigz": 2.8
                 },
+                "HMMER_FORMATTSV": {
+                    "gawk": "5.3.1"
+                },
                 "HMMER_HMMRANK": {
-                    "r-base": "4.2.3",
-                    "r-tidyverse": "2.0.0"
+                    "duckdb": "1.5.5"
                 },
                 "HMMER_HMMSEARCH": {
                     "hmmer": 3.4
+                },
+                "HMMTBLOUT_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "MEGAHIT": {
                     "megahit": "1.2.9"
@@ -318,10 +323,10 @@
                 "multiqc_citations.txt:md5,e04b5e58f254a3cd57c56d5bae1619bb"
             ]
         ],
-        "timestamp": "2026-12-29T09:30:17.249351776",
+        "timestamp": "2026-12-31T17:47:28.879002906",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.9"
         }
     }
 }

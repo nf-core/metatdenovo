@@ -1,0 +1,96 @@
+// HMMs from nf-core/test-datasets, saved under names that a table reader could take for numbers,
+// and proteins with numeric ids and a double quote in the description.
+// @FAA@ is replaced by the text of the protein file
+def inputs = """
+    def hmm = { source, name ->
+        def copy = file("\${workDir}/\${name}.hmm")
+        file(params.pipelines_testdata_base_path + "test_data/\${source}.hmm", checkIfExists: true).copyTo(copy)
+        copy
+    }
+    def faa = file("\${workDir}/test.faa.gz")
+    new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter('UTF-8') { w -> w << '@FAA@' }
+
+    def meta = [ id: 'test.prodigal', caller: 'prodigal' ]
+    input[0] = channel.of(
+        [ meta, hmm.call('PF03477', '1.1'), faa ],
+        [ meta, hmm.call('PF03477', '1.10'), faa ],
+        [ meta, hmm.call('PF00848', '2.50'), faa ]
+    )
+"""
+
+def atp_cone = 'MHCPFCFAVDTKVIDSRLVGEGSSVRRRRQCLVCNERFTTFEVAELVMPRVVKSNDVREPFNEEKLRSGMLRALEKRPVSSDDVEMAINHIKSQLRATGEREVPSKMIGNLVMEQLKKLDKVAYIRFASVYRSFEDIKEFGEEIARLED'
+def ring_hydroxyl = 'NNDYYTTYIGRQPIIIARNRNGELNAMINACSHRGAQLCRYKRGNKATYTCPFHGWTFNNSGKLLKVKDPTDAGYSDCFNQDGSHDLKKVARFESYKGFLFGSLNPDVPSLEEFLGETTKIIDMIVDQSEHGLEVLRGSSTYTYEGNWKLTAENGADGYHVSAVHWNYAATTQHRKETQAADNIRAMSAGSWGKQGGGSYGFENGHMLLWTQWANPEDRPNFPKADEYTEKYGEAMSKWMIERSRNHCLYPNVYLMDQFGSQIRVLRPLSVNRTEVTIYCIAPKGETPEARARRIRQYEDFFNASGMATPDDLEEFRACQAGYAGIALEWNDMCRGSKHWIYGPDDAANE'
+
+nextflow_workflow {
+
+    name "Test Subworkflow HMMCLASSIFY"
+    script "../main.nf"
+    workflow "HMMCLASSIFY"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "hmmclassify"
+
+    test("ranks the hits and writes one FASTA file per profile") {
+
+        when {
+            workflow {
+                inputs.replace('@FAA@', '>1.10 "quoted" protein\\n' + atp_cone + '\\n>8.50\\n' + ring_hydroxyl + '\\n')
+            }
+        }
+
+        then {
+            assert workflow.success
+            def lines = path(workflow.out.hmmrank[0][1]).linesGzip
+            assert lines[0] == 'profile\taccno\tprofile_desc\tevalue\tscore\trank'
+            def rows = lines.drop(1)
+                .collect { line -> line.split('\t') }
+                .collect { f -> [ f[0], f[1], f[2], f[3] as double, f[4] as double, f[5] ].join(' ') }
+                .sort()
+            assert rows == [ '1.1 1.10 ATP-cone 2.2E-19 57.1 1', '1.10 1.10 ATP-cone 2.2E-19 57.1 2', '2.50 8.50 Ring_hydroxyl_A 1.1E-23 71.4 1' ]
+            def hits = workflow.out.faas[0][1].collectEntries { f ->
+                [ (file(f).name): path(f).linesGzip.findAll { l -> l.startsWith('>') } ]
+            }
+            assert hits == [
+                'test.prodigal.1.1.faa.gz' : [ '>1.10 "quoted" protein' ],
+                'test.prodigal.1.10.faa.gz': [ '>1.10 "quoted" protein' ],
+                'test.prodigal.2.50.faa.gz': [ '>8.50' ]
+            ]
+        }
+    }
+
+    test("writes the FASTA of an ORF whose id the table quotes") {
+
+        when {
+            workflow {
+                inputs.replace('@FAA@', '>ctg#1\\n' + atp_cone + '\\n')
+            }
+        }
+
+        then {
+            assert workflow.success
+            def hits = workflow.out.faas[0][1].collectEntries { f ->
+                [ (file(f).name): path(f).linesGzip.findAll { l -> l.startsWith('>') } ]
+            }
+            assert hits == [
+                'test.prodigal.1.1.faa.gz' : [ '>ctg#1' ],
+                'test.prodigal.1.10.faa.gz': [ '>ctg#1' ]
+            ]
+        }
+    }
+
+    test("writes a table with only a header and no FASTA files when nothing hits") {
+
+        when {
+            workflow {
+                inputs.replace('@FAA@', '>unhit\\nMNNNNNNNNN\\n')
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path(workflow.out.hmmrank[0][1]).linesGzip == [ 'profile\taccno\tprofile_desc\tevalue\tscore\trank' ]
+            assert workflow.out.faas == []
+        }
+    }
+}
