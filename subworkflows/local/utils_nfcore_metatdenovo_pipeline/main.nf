@@ -216,6 +216,9 @@ def validateInputParameters() {
     if ( params.kofam_dir ) {
         log.warn("`--kofam_dir` is deprecated, use `--kofam_dbpath` instead. Using `--kofam_dir ${params.kofam_dir}`.")
     }
+    if ( params.save_parquet != null ) {
+        log.warn("`--save_parquet` is deprecated and has no effect: Parquet is written by default, use `--skip_parquet` to leave it out.")
+    }
 }
 
 //

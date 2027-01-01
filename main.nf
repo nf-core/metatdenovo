@@ -19,13 +19,14 @@
 
 params {
     annotate_only_consolidated: Boolean
-    save_parquet:               Boolean
+    save_parquet:               Boolean?
     skip_dbcan:                 Boolean
     skip_eggnog:                Boolean
     skip_eukulele:              Boolean
     skip_fastqc:                Boolean
     skip_kofamscan:             Boolean
     skip_interproscan:          Boolean
+    skip_parquet:               Boolean
     skip_protein_consolidation: Boolean
     skip_trimming:              Boolean
     bbnorm:                     Boolean

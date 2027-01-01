@@ -72,8 +72,10 @@ nextflow_process {
         }
     }
 
-    // Names and ids that look like numbers, e.g. 70000.10, would lose digits as DOUBLE
-    test("names and ids of the ranked HMMER hits stay text") {
+    // One table of each kind in summary_tables/, with the columns the pipeline writes. A name such as
+    // 1000.10 would lose digits as a number. The free text of awk-written tables can start with a
+    // quote, which read as CSV quoting would merge rows.
+    test("names stay text and numbers numeric in every kind of summary table") {
 
         when {
             params {
@@ -82,18 +84,71 @@ nextflow_process {
             }
             process {
                 """
-                def table = file("\${workDir}/test.prodigal.hmmrank.tsv")
-                table.text = 'profile\\taccno\\tprofile_desc\\tevalue\\tscore\\trank\\n' +
-                    '1234.50\\t70000.10\\t99.90\\t1e-20\\t80.0\\t1\\n'
-                input[0] = [ [ id: 'test.prodigal.hmmrank' ], table ]
+                def doubles = [ 'count', 'tpm', 'evalue', 'score', 'thrshld', 'max_score' ]
+                def integers = [ 'start', 'end', 'stop', 'length', 'taxid', 'rank', 'n_calls', 'n_loci', 'ambiguous', '#ofTools', 'n_post_trimming' ]
+                def quoted = [ 'Description', 'ko_definition', 'product', 'signature_description', 'Substrate', 'taxonomy' ]
+                def table = { name, header ->
+                    def columns = header.tokenize(' ')
+                    def values = columns.withIndex().collect { column, i ->
+                        column in doubles ? '80.125' : column in integers ? '7' : column in quoted ? '"q' + i : "\${1000 + i}.10"
+                    }
+                    def tsv = file("\${workDir}/\${name}.tsv")
+                    tsv.text = columns.join('\\t') + '\\n' + values.join('\\t') + '\\n'
+                    [ [ id: name, columns: columns, values: values ], tsv ]
+                }
+                def counts = 'orf chr start end strand length sample count tpm'
+                input[0] = channel.of(
+                    table.call('a.prodigal.counts', counts),
+                    table.call('a.locus_consolidate.counts', counts + ' callers n_calls'),
+                    table.call('a.protein_consolidate_99.counts', 'orf chr strand sample count tpm length callers n_calls n_loci loci'),
+                    table.call('a.prodigal.overall_stats', 'sample n_post_trimming'),
+                    table.call('a.prodigal.hmmrank', 'profile accno profile_desc evalue score rank'),
+                    table.call('a.prokka.prokka-annotations', 'orf contig gene_caller feature start end strand locus_tag product'),
+                    table.call('a.prodigal.emapper', 'orf seed_ortholog evalue score Description'),
+                    table.call('a.prodigal.kofamscan', 'orf ko thrshld score evalue ko_definition'),
+                    table.call('a.prodigal.kofamscan-uniq', 'orf ko thrshld score evalue ko_definition'),
+                    table.call('a.prodigal.dbcan', 'orf EC# dbCAN_hmm #ofTools Substrate'),
+                    table.call('a.prodigal.interproscan', 'orf md5 length analysis signature_description start stop score status date'),
+                    table.call('a.prodigal.gtdb.diamond.taxonomy', 'orf taxid evalue taxonomy domain'),
+                    table.call('a.prodigal.gtdb.taxonomy-taxdump', 'orf taxid evalue taxonomy class'),
+                    table.call('a.prodigal.phylodb.eukulele.taxonomy', 'orf classification_level domain max_score ambiguous database')
+                )
                 """
             }
         }
 
         then {
             assert process.success
-            def bytes = new String(new File(process.out.parquet[0][1].toString()).bytes, 'ISO-8859-1')
-            assert [ '1234.50', '70000.10', '99.90' ].every { value -> bytes.contains(value) }
+            assert process.out.parquet.size() == 14
+            // A text value is in the file as written, a number is stored in binary
+            def wrong = process.out.parquet.collectEntries { meta, parquet ->
+                def bytes = new String(new File(parquet.toString()).bytes, 'ISO-8859-1')
+                def lost = meta.values.findAll { value -> value.contains('.10') || value.startsWith('"') }.findAll { value -> !bytes.contains(value) }
+                [ (meta.id): lost + meta.values.findAll { value -> value == '80.125' && bytes.contains(value) } ]
+            }
+            assert wrong.findAll { _id, values -> values } == [:]
+        }
+    }
+
+    // InterProScan writes "-" as the score of some analyses, which can first appear far down the table
+    test("a late '-' in the InterProScan scores does not fail the conversion") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def table = file("\${workDir}/a.prodigal.interproscan.tsv")
+                table.text = 'orf\\tlength\\tstart\\tstop\\tscore\\n' + (1..25000).collect { i -> "g\${i}\\t99\\t1\\t33\\t\${i <= 24000 ? '1e-5' : '-'}\\n" }.join()
+                input[0] = [ [ id: 'a.prodigal.interproscan' ], table ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
         }
     }
 }
