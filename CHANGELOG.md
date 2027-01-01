@@ -68,14 +68,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
-| Tool      | Previous version | New version |
-| --------- | ---------------- | ----------- |
-| bedtools  | 2.31.1           |             |
-| coreutils |                  | 9.12        |
-| gawk      | 5.3.0            | 5.4.2       |
-| grep      |                  | 3.12        |
-| gzip      | 1.11             | 1.15        |
-| sed       |                  | 4.10        |
+| Tool                            | Previous version | New version |
+| ------------------------------- | ---------------- | ----------- |
+| bedtools                        | 2.31.1           |             |
+| coreutils                       |                  | 9.12        |
+| gawk                            | 5.3.0            | 5.4.2       |
+| grep                            |                  | 3.12        |
+| gzip                            | 1.11             | 1.15        |
+| r-base (`FORMAT_EUKULELE_TAX`)  | 4.2.3            | 4.5.3       |
+| r-dplyr (`FORMAT_EUKULELE_TAX`) | 1.1.2            | 1.2.1       |
+| r-readr (`FORMAT_EUKULELE_TAX`) | 2.1.4            | 2.2.0       |
+| r-tidyr (`FORMAT_EUKULELE_TAX`) | 1.3.0            | 1.3.2       |
+| sed                             |                  | 4.10        |
 
 ### `Deprecated`
 
