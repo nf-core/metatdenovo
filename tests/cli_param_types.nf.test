@@ -10,7 +10,7 @@ nextflow_pipeline {
     // types these, so Nextflow casts them once at launch instead.
     test("-profile test_stub -stub, boolean and integer params given on the command line") {
 
-        options "-stub --bbnorm false --trim_nextseq 20"
+        options "-stub --bbnorm false --trim_nextseq 20 --bbnorm_target 50 --bbmap_minid 0.95 --diamond_top 5 --prodigal_batchsize 500000000"
 
         when {
             params {

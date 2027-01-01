@@ -12,9 +12,11 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     PARAMS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Types for the boolean and some numeric params. Defaults stay in nextflow.config. Without a
+    Types for the boolean and numeric params. Defaults stay in nextflow.config. Without a
     type, a value given on the command line stays a String, so `--skip_fastqc false` is truthy.
     `help` takes either a boolean or a string and cannot be typed.
+    `prokka_batchsize`, `metaeuk_batchsize` and `transdecoder_batchsize` stay untyped because
+    they also accept memory-unit strings such as `'100.MB'`.
 */
 
 params {
@@ -40,8 +42,25 @@ params {
     save_idxstats:              Boolean
     save_eukulele_alignments:   Boolean
     trim_nextseq:               Integer?
+    bbnorm_target:              Integer
+    bbnorm_min:                 Integer
     min_contig_length:          Integer
+    megahit_k_min:              Integer?
+    megahit_k_max:              Integer?
+    megahit_k_step:             Integer?
+    megahit_min_count:          Integer?
+    bbmap_minid:                Float
     trim_bam_header_above:      Integer
+    cluster_min_seq_id:         Float
+    cluster_coverage:           Float
+    prodigal_batchsize:         Integer
+    eggnog_batchsize:           Integer
+    kofamscan_batchsize:        Integer
+    dbcan_batchsize:            Integer
+    interproscan_batchsize:     Integer
+    diamond_top:                Integer
+    diamond_batchsize:          Integer
+    eukulele_batchsize:         Integer
     version:                    Boolean
     plaintext_email:            Boolean
     monochrome_logs:            Boolean
