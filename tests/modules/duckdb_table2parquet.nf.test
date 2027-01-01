@@ -74,7 +74,8 @@ nextflow_process {
 
     // One table of each kind in summary_tables/, with the columns the pipeline writes. A name such as
     // 1000.10 would lose digits as a number. The free text of awk-written tables can start with a
-    // quote, which read as CSV quoting would merge rows.
+    // quote, which read as CSV quoting would merge rows. An ORF with several exons has its
+    // coordinates joined with ';' in the counts tables.
     test("names stay text and numbers numeric in every kind of summary table") {
 
         when {
@@ -90,7 +91,7 @@ nextflow_process {
                 def table = { name, header ->
                     def columns = header.tokenize(' ')
                     def values = columns.withIndex().collect { column, i ->
-                        column in doubles ? '80.125' : column in integers ? '7' : column in quoted ? '"q' + i : "\${1000 + i}.10"
+                        name.endsWith('.counts') && column in ['start', 'end'] ? '192;1102' : column in doubles ? '80.125' : column in integers ? '7' : column in quoted ? '"q' + i : "\${1000 + i}.10"
                     }
                     def tsv = file("\${workDir}/\${name}.tsv")
                     tsv.text = columns.join('\\t') + '\\n' + values.join('\\t') + '\\n'
@@ -100,7 +101,8 @@ nextflow_process {
                 input[0] = channel.of(
                     table.call('a.prodigal.counts', counts),
                     table.call('a.locus_consolidate.counts', counts + ' callers n_calls'),
-                    table.call('a.protein_consolidate_99.counts', 'orf chr strand sample count tpm length callers n_calls n_loci loci'),
+                    table.call('a.protein_consolidate_99.counts', counts + ' callers n_calls n_loci loci'),
+                    table.call('a.protein_consolidate_99_5.counts', counts + ' callers n_calls n_loci loci'),
                     table.call('a.prodigal.overall_stats', 'sample n_post_trimming'),
                     table.call('a.prodigal.hmmrank', 'profile accno profile_desc evalue score rank'),
                     table.call('a.prokka.prokka-annotations', 'orf contig gene_caller feature start end strand locus_tag product'),
@@ -119,11 +121,11 @@ nextflow_process {
 
         then {
             assert process.success
-            assert process.out.parquet.size() == 14
+            assert process.out.parquet.size() == 15
             // A text value is in the file as written, a number is stored in binary
             def wrong = process.out.parquet.collectEntries { meta, parquet ->
                 def bytes = new String(new File(parquet.toString()).bytes, 'ISO-8859-1')
-                def lost = meta.values.findAll { value -> value.contains('.10') || value.startsWith('"') }.findAll { value -> !bytes.contains(value) }
+                def lost = meta.values.findAll { value -> value.contains('.10') || value.contains(';') || value.startsWith('"') }.findAll { value -> !bytes.contains(value) }
                 [ (meta.id): lost + meta.values.findAll { value -> value == '80.125' && bytes.contains(value) } ]
             }
             assert wrong.findAll { _id, values -> values } == [:]
