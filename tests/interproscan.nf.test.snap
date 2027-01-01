@@ -1,7 +1,7 @@
 {
     "-profile test_interproscan": {
         "content": [
-            58,
+            62,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -40,6 +40,9 @@
                     "tidyr": "1.3.1"
                 },
                 "CUSTOM_COUNTANNOTATED": {
+                    "duckdb": "1.5.5"
+                },
+                "DUCKDB_TABLE2PARQUET": {
                     "duckdb": "1.5.5"
                 },
                 "FASTQC": {
@@ -215,9 +218,13 @@
                 "samtools/megahit.SAMPLE2_PE.flagstat",
                 "samtools/megahit.SAMPLE3_PE_1.flagstat",
                 "summary_tables",
+                "summary_tables/megahit.locus_consolidate.counts.parquet",
                 "summary_tables/megahit.locus_consolidate.counts.tsv.gz",
+                "summary_tables/megahit.prodigal.counts.parquet",
                 "summary_tables/megahit.prodigal.counts.tsv.gz",
+                "summary_tables/megahit.prodigal.interproscan.parquet",
                 "summary_tables/megahit.prodigal.interproscan.tsv.gz",
+                "summary_tables/megahit.prodigal.overall_stats.parquet",
                 "summary_tables/megahit.prodigal.overall_stats.tsv.gz",
                 "trimgalore",
                 "trimgalore/SAMPLE1_PE_1.fastq.gz_trimming_report.txt",
@@ -244,7 +251,7 @@
                 "multiqc_citations.txt:md5,4d9fdd2cb80640f5d1bd9d8e0ede5b66"
             ]
         ],
-        "timestamp": "2026-12-29T09:47:07.383470536",
+        "timestamp": "2027-01-01T11:27:36.209542244",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

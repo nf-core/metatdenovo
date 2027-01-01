@@ -1,7 +1,7 @@
 {
     "-profile test_metaeuk_transdecoder": {
         "content": [
-            79,
+            86,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -40,6 +40,9 @@
                     "readr": "2.2.0",
                     "stringr": "1.6.0",
                     "tidyr": "1.3.1"
+                },
+                "DUCKDB_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "FASTQC": {
                     "fastqc": "0.13.0"
@@ -273,12 +276,19 @@
                 "samtools/megahit.RPL28_MRNA.flagstat",
                 "samtools/megahit.RPL28_MRNA_RECODED.flagstat",
                 "summary_tables",
+                "summary_tables/megahit.locus_consolidate.counts.parquet",
                 "summary_tables/megahit.locus_consolidate.counts.tsv.gz",
+                "summary_tables/megahit.metaeuk.counts.parquet",
                 "summary_tables/megahit.metaeuk.counts.tsv.gz",
+                "summary_tables/megahit.metaeuk.overall_stats.parquet",
                 "summary_tables/megahit.metaeuk.overall_stats.tsv.gz",
+                "summary_tables/megahit.protein_consolidate_99.counts.parquet",
                 "summary_tables/megahit.protein_consolidate_99.counts.tsv.gz",
+                "summary_tables/megahit.protein_consolidate_99.overall_stats.parquet",
                 "summary_tables/megahit.protein_consolidate_99.overall_stats.tsv.gz",
+                "summary_tables/megahit.transdecoder.counts.parquet",
                 "summary_tables/megahit.transdecoder.counts.tsv.gz",
+                "summary_tables/megahit.transdecoder.overall_stats.parquet",
                 "summary_tables/megahit.transdecoder.overall_stats.tsv.gz",
                 "transdecoder",
                 "transdecoder/megahit.transdecoder.bed.gz",
@@ -329,7 +339,7 @@
                 "genomic_contig.p1\tgenomic_contig\t183\t611\t+\t429\tRPL28_GENOMIC\t12\t153410.553411\ttransdecoder\t1\t1\tgenomic_contig.p1"
             ]
         ],
-        "timestamp": "2026-12-29T09:58:52.678112515",
+        "timestamp": "2027-01-01T11:57:55.678244409",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
