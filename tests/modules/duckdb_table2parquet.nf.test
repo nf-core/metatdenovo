@@ -153,4 +153,52 @@ nextflow_process {
             assert process.success
         }
     }
+
+    // The writers of these tables put a name in quotes if it holds '#' or '"', which can first happen
+    // far down the table
+    test("a late quoted name loses its quotes") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def table = file("\${workDir}/a.prodigal.hmmrank.tsv")
+                table.text = 'profile\\taccno\\tevalue\\tscore\\trank\\n' + (1..25000).collect { i -> "p\${i}\\t\${i <= 24000 ? 'plain' : '"a#b"'}\\t1e-5\\t33\\t1\\n" }.join()
+                input[0] = [ [ id: 'a.prodigal.hmmrank' ], table ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def bytes = new String(new File(process.out.parquet[0][1].toString()).bytes, 'ISO-8859-1')
+            assert bytes.contains('a#b') && !bytes.contains('"a#b"')
+        }
+    }
+
+    // Every sample has NA here if trimming is skipped, and a guessed type would then be text. A number
+    // column is recognised by refusing text.
+    test("the trimmed read count is a number column") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def table = file("\${workDir}/a.prodigal.overall_stats.tsv")
+                table.text = 'sample\\tn_post_trimming\\ns1\\tunknown\\n'
+                input[0] = [ [ id: 'a.prodigal.overall_stats' ], table ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+    }
 }
