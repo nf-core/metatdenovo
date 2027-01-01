@@ -1,0 +1,94 @@
+def writeGzip = { File target, String content ->
+    target.parentFile.mkdirs()
+    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withWriter('UTF-8') { w ->
+        w << content
+    }
+}
+
+nextflow_process {
+
+    name "Test Process KOFAMSCAN_DOWNLOAD"
+    script "../main.nf"
+    process "KOFAMSCAN_DOWNLOAD"
+
+    tag "modules"
+    tag "modules_local"
+    tag "kofamscan"
+    tag "kofamscan/download"
+
+    test("extracts ko_list and profiles directory") {
+
+        when {
+            def koListGz = new File("$outputDir/ko_list.gz")
+            def profilesTarGz = new File("$outputDir/profiles.tar.gz")
+            def stageDir = new File("$outputDir/stage")
+            def profilesStageDir = new File(stageDir, 'profiles')
+            profilesStageDir.mkdirs()
+            new File(profilesStageDir, 'K00001.hmm').text = 'HMMER3/f\n'
+            new File(profilesStageDir, 'prokaryote.hal').text = 'K00001.hmm\n'
+            writeGzip(koListGz, "knum\tthreshold\tscore_type\nK00001\t100.0\tfull\n")
+            assert [ 'tar', '-czf', profilesTarGz.toString(), '-C', stageDir.toString(), 'profiles' ].execute().waitFor() == 0
+            process {
+                """
+                input[0] = file("${koListGz.absolutePath}")
+                input[1] = file("${profilesTarGz.absolutePath}")
+                """
+            }
+        }
+
+        then {
+            def koListFile = file(process.out.ko_list[0])
+            def profilesDir = file(process.out.koprofiles[0])
+            def profileFiles = [:]
+            profilesDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = profilesDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                    profileFiles[rel] = f.text
+                }
+            }
+            profileFiles = profileFiles.sort()
+            assertAll(
+                { assert process.success },
+                { assert koListFile.name == 'ko_list' },
+                { assert koListFile.text == "knum\tthreshold\tscore_type\nK00001\t100.0\tfull\n" },
+                { assert profilesDir.name == 'profiles' },
+                { assert new File(profilesDir, 'K00001.hmm').text == 'HMMER3/f\n' },
+                { assert new File(profilesDir, 'prokaryote.hal').text == 'K00001.hmm\n' },
+                { assert snapshot(koListFile.name, koListFile.text, profilesDir.name, profileFiles).match() }
+            )
+        }
+    }
+
+    test("stub creates empty ko_list and profiles directory - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def koListGz = file("${workDir}/ko_list.gz")
+                def profilesTarGz = file("${workDir}/profiles.tar.gz")
+                koListGz.text = ''
+                profilesTarGz.text = ''
+                input[0] = koListGz
+                input[1] = profilesTarGz
+                """
+            }
+        }
+
+        then {
+            def koListFile = file(process.out.ko_list[0])
+            def profilesDir = file(process.out.koprofiles[0])
+            def entries = profilesDir.listFiles() ? profilesDir.listFiles().collect { f -> f.name }.sort() : []
+            assertAll(
+                { assert process.success },
+                { assert koListFile.name == 'ko_list' },
+                { assert koListFile.text == '' },
+                { assert profilesDir.isDirectory() },
+                { assert profilesDir.name == 'profiles' },
+                { assert entries == [] },
+                { assert snapshot(koListFile.name, koListFile.text, profilesDir.name, entries).match() }
+            )
+        }
+    }
+}

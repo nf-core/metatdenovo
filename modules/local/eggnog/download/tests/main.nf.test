@@ -1,0 +1,113 @@
+def writeGzip = { File target, String content ->
+    target.parentFile.mkdirs()
+    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withWriter('UTF-8') { w ->
+        w << content
+    }
+}
+
+nextflow_process {
+
+    name "Test Process EGGNOG_DOWNLOAD"
+    script "../main.nf"
+    process "EGGNOG_DOWNLOAD"
+
+    tag "modules"
+    tag "modules_local"
+    tag "eggnog"
+    tag "eggnog/download"
+
+    test("extracts database files and emits database version") {
+
+        when {
+            def eggnogDbGz = new File("$outputDir/eggnog.db.gz")
+            def eggnogDmndGz = new File("$outputDir/eggnog_proteins.dmnd.gz")
+            def eggnogTaxaTarGz = new File("$outputDir/eggnog.taxa.tar.gz")
+            def stageDir = new File("$outputDir/stage")
+            stageDir.mkdirs()
+            new File(stageDir, 'eggnog.taxa.db').text = 'taxa db\n'
+            new File(stageDir, 'eggnog.taxa.db.traverse.pkl').text = 'taxa pkl\n'
+            writeGzip(eggnogDbGz, 'eggnog db\n')
+            writeGzip(eggnogDmndGz, 'eggnog dmnd\n')
+            assert [ 'tar', '-czf', eggnogTaxaTarGz.toString(), '-C', stageDir.toString(), 'eggnog.taxa.db', 'eggnog.taxa.db.traverse.pkl' ].execute().waitFor() == 0
+            process {
+                """
+                input[0] = file("${eggnogDbGz.absolutePath}")
+                input[1] = file("${eggnogDmndGz.absolutePath}")
+                input[2] = file("${eggnogTaxaTarGz.absolutePath}")
+                input[3] = '5.0.2'
+                """
+            }
+        }
+
+        then {
+            def eggnogDbFile = file(process.out.eggnog_db[0])
+            def dmndFile = file(process.out.dmnd[0])
+            def taxaDbFile = file(process.out.taxa_db[0])
+            def pklFile = file(process.out.pkl[0])
+            def filesMap = [
+                (eggnogDbFile.name): eggnogDbFile.text,
+                (dmndFile.name)    : dmndFile.text,
+                (taxaDbFile.name)  : taxaDbFile.text,
+                (pklFile.name)     : pklFile.text
+            ].sort()
+            assertAll(
+                { assert process.success },
+                { assert eggnogDbFile.name == 'eggnog.db' },
+                { assert dmndFile.name == 'eggnog_proteins.dmnd' },
+                { assert taxaDbFile.name == 'eggnog.taxa.db' },
+                { assert pklFile.name == 'eggnog.taxa.db.traverse.pkl' },
+                { assert eggnogDbFile.text == 'eggnog db\n' },
+                { assert dmndFile.text == 'eggnog dmnd\n' },
+                { assert taxaDbFile.text == 'taxa db\n' },
+                { assert pklFile.text == 'taxa pkl\n' },
+                { assert process.out.versions_db == [ [ 'EGGNOG_DOWNLOAD', 'eggnog_db', '5.0.2' ] ] },
+                { assert snapshot(filesMap, process.out.versions_db).match() }
+            )
+        }
+    }
+
+    test("stub creates empty database files and emits database version - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def eggnogDbGz = file("${workDir}/eggnog.db.gz")
+                def eggnogDmndGz = file("${workDir}/eggnog_proteins.dmnd.gz")
+                def eggnogTaxaTarGz = file("${workDir}/eggnog.taxa.tar.gz")
+                eggnogDbGz.text = ''
+                eggnogDmndGz.text = ''
+                eggnogTaxaTarGz.text = ''
+                input[0] = eggnogDbGz
+                input[1] = eggnogDmndGz
+                input[2] = eggnogTaxaTarGz
+                input[3] = '5.0.2'
+                """
+            }
+        }
+
+        then {
+            def eggnogDbFile = file(process.out.eggnog_db[0])
+            def dmndFile = file(process.out.dmnd[0])
+            def taxaDbFile = file(process.out.taxa_db[0])
+            def pklFile = file(process.out.pkl[0])
+            def filesMap = [
+                (eggnogDbFile.name): eggnogDbFile.text,
+                (dmndFile.name)    : dmndFile.text,
+                (taxaDbFile.name)  : taxaDbFile.text,
+                (pklFile.name)     : pklFile.text
+            ].sort()
+            assertAll(
+                { assert process.success },
+                { assert eggnogDbFile.name == 'eggnog.db' },
+                { assert dmndFile.name == 'eggnog_proteins.dmnd' },
+                { assert taxaDbFile.name == 'eggnog.taxa.db' },
+                { assert pklFile.name == 'eggnog.taxa.db.traverse.pkl' },
+                { assert filesMap.values().every { text -> text == '' } },
+                { assert process.out.versions_db == [ [ 'EGGNOG_DOWNLOAD', 'eggnog_db', '5.0.2' ] ] },
+                { assert snapshot(filesMap, process.out.versions_db).match() }
+            )
+        }
+    }
+}
