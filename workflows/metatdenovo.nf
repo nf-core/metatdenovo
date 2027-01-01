@@ -94,6 +94,9 @@ include { MMSEQS_FASTA_CLUSTER                       } from '../subworkflows/nf-
 include { UTILS_NEXTFLOW_PIPELINE                    } from '../subworkflows/nf-core/utils_nextflow_pipeline/'
 include { UTILS_NFCORE_PIPELINE                      } from '../subworkflows/nf-core/utils_nfcore_pipeline/'
 include { methodsDescriptionText                     } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
+include { orfCallers                                 } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
+include { userOrfNames                               } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
+include { proteinConsolidateName                     } from '../subworkflows/local/utils_nfcore_metatdenovo_pipeline'
 
 // EUKulele writes its Diamond index into the reference dir, so the directory mtime is not the download date.
 def eukuleleDbOldestMtime(dir) {
@@ -158,13 +161,9 @@ workflow METATDENOVO {
     def min_contig_length          = params.min_contig_length
     def trim_bam_header_above      = params.trim_bam_header_above
 
-    def orf_callers = params.orf_caller ? params.orf_caller.tokenize(',').collect { caller -> caller.trim() } : []
-    def user_orf_names = ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
-        ( params.user_orfs_gff && params.user_orfs_faa ? [ params.user_orfs_name ] : [] )
-    // Identity in the name keeps runs at different --cluster_min_seq_id apart. BigDecimal, not
-    // Math.round, so 0.995 and 1.0 differ: 0.99 -> 99, 1.0 -> 100, 0.995 -> 99_5.
-    def cluster_pct              = new java.math.BigDecimal(params.cluster_min_seq_id.toString()).multiply(new java.math.BigDecimal("100"))
-    def protein_consolidate_name = "protein_consolidate_" + cluster_pct.stripTrailingZeros().toPlainString().replace('.', '_')
+    def orf_callers              = orfCallers()
+    def user_orf_names           = userOrfNames()
+    def protein_consolidate_name = proteinConsolidateName()
 
     def assembler     = params.assembler
     def assembly_name = params.assembler ?: params.user_assembly_name

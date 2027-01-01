@@ -210,6 +210,30 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
+// Return the trimmed list of requested ORF callers
+//
+def orfCallers() {
+    params.orf_caller ? params.orf_caller.tokenize(',').collect { caller -> caller.trim() } : []
+}
+
+//
+// Return the list of user-supplied ORF set names
+//
+def userOrfNames() {
+    ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
+        ( params.user_orfs_gff && params.user_orfs_faa ? [ params.user_orfs_name ] : [] )
+}
+
+//
+// Identity in the name keeps runs at different --cluster_min_seq_id apart. BigDecimal, not
+// Math.round, so 0.995 and 1.0 differ: 0.99 -> 99, 1.0 -> 100, 0.995 -> 99_5.
+//
+def proteinConsolidateName() {
+    def cluster_pct = new java.math.BigDecimal(params.cluster_min_seq_id.toString()).multiply(new java.math.BigDecimal("100"))
+    return "protein_consolidate_" + cluster_pct.stripTrailingZeros().toPlainString().replace('.', '_')
+}
+
+//
 // Check and validate pipeline parameters
 //
 def validateInputParameters() {
@@ -237,7 +261,7 @@ def validateInputParameters() {
         error "You can't input your own ORFs (`--user_orfs`/`--user_orfs_gff`+`--user_orfs_faa`) if you call for assembly with `--assembler`."
     }
 
-    def orf_callers = params.orf_caller ? params.orf_caller.tokenize(',').collect { caller -> caller.trim() } : []
+    def orf_callers = orfCallers()
 
     // Fail fast: metaeuk's own error on a non-mmseqs2 directory is easy to mistake for an OOM kill
     if ( 'metaeuk' in orf_callers && params.metaeuk_db ) {
@@ -257,12 +281,8 @@ def validateInputParameters() {
 
     // Read synchronously so name collisions can `error` before any task runs. User ORF names act as
     // caller names downstream, so must not clash with callers, each other or reserved names.
-    def user_orf_names = ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
-        ( params.user_orfs_gff && params.user_orfs_faa ? [ params.user_orfs_name ] : [] )
-    // Identity in the name keeps runs at different --cluster_min_seq_id apart. BigDecimal, not
-    // Math.round, so 0.995 and 1.0 differ: 0.99 -> 99, 1.0 -> 100, 0.995 -> 99_5.
-    def cluster_pct              = new java.math.BigDecimal(params.cluster_min_seq_id.toString()).multiply(new java.math.BigDecimal("100"))
-    def protein_consolidate_name = "protein_consolidate_" + cluster_pct.stripTrailingZeros().toPlainString().replace('.', '_')
+    def user_orf_names           = userOrfNames()
+    def protein_consolidate_name = proteinConsolidateName()
 
     def reserved_caller_names = orf_callers + ['locus_consolidate', protein_consolidate_name]
     user_orf_names.each { name ->
