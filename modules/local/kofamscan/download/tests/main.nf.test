@@ -5,46 +5,6 @@ def writeGzip = { File target, String content ->
     }
 }
 
-def writeTarGz = { File target, Map entries ->
-    target.parentFile.mkdirs()
-    def putStr = { byte[] buf, int off, String s ->
-        def bytes = s.getBytes('UTF-8')
-        System.arraycopy(bytes, 0, buf, off, bytes.length)
-    }
-    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withStream { gz ->
-        entries.each { String name, String content ->
-            def data = content.getBytes('UTF-8')
-            def header = new byte[512]
-            putStr(header, 0, name)
-            putStr(header, 100, '0000644')
-            putStr(header, 108, '0000000')
-            putStr(header, 116, '0000000')
-            putStr(header, 124, String.format('%011o', data.length))
-            putStr(header, 136, String.format('%011o', 0L))
-            for (int i = 148; i < 156; i++) {
-                header[i] = (byte) 32
-            }
-            header[156] = (byte) '0'
-            putStr(header, 257, 'ustar')
-            putStr(header, 263, '00')
-            int sum = 0
-            for (int i = 0; i < 512; i++) {
-                sum += (header[i] & 0xFF)
-            }
-            putStr(header, 148, String.format('%06o', sum))
-            header[154] = (byte) 0
-            header[155] = (byte) 32
-            gz.write(header)
-            gz.write(data)
-            def rem = data.length % 512
-            if (rem != 0) {
-                gz.write(new byte[512 - rem])
-            }
-        }
-        gz.write(new byte[1024])
-    }
-}
-
 nextflow_process {
 
     name "Test Process KOFAMSCAN_DOWNLOAD"
@@ -61,11 +21,13 @@ nextflow_process {
         when {
             def koListGz = new File("$outputDir/ko_list.gz")
             def profilesTarGz = new File("$outputDir/profiles.tar.gz")
+            def stageDir = new File("$outputDir/stage")
+            def profilesStageDir = new File(stageDir, 'profiles')
+            profilesStageDir.mkdirs()
+            new File(profilesStageDir, 'K00001.hmm').text = 'HMMER3/f\n'
+            new File(profilesStageDir, 'prokaryote.hal').text = 'K00001.hmm\n'
             writeGzip(koListGz, "knum\tthreshold\tscore_type\nK00001\t100.0\tfull\n")
-            writeTarGz(profilesTarGz, [
-                'profiles/K00001.hmm'    : 'HMMER3/f\n',
-                'profiles/prokaryote.hal': 'K00001.hmm\n'
-            ])
+            assert [ 'tar', '-czf', profilesTarGz.toString(), '-C', stageDir.toString(), 'profiles' ].execute().waitFor() == 0
             process {
                 """
                 input[0] = file("${koListGz.absolutePath}")
