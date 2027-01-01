@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Changed`
 
 - [#685](https://github.com/nf-core/metatdenovo/pull/685) - The summary tables are also written as Parquet by default; `--skip_parquet` turns it off. In the Parquet files, names such as `1.10` are no longer changed to `1.1`: only counts, scores and the like are numbers, other columns, including `start` and `end` in the counts tables, are text, and a late unexpected value in a text column no longer fails the conversion. The EUKulele table is now named `*.eukulele.taxonomy.parquet`, like its TSV. Closes [#541](https://github.com/nf-core/metatdenovo/issues/541) (@erikrikarddaniel)
+- [#686](https://github.com/nf-core/metatdenovo/pull/686) - Move `FORMAT_EUKULELE_TAX` onto the shared pinned R 4.5.3 container, dropping the last legacy mulled R container. Closes [#543](https://github.com/nf-core/metatdenovo/issues/543) (@tranphuongminh2346)
 - [#683](https://github.com/nf-core/metatdenovo/pull/683) - Move cross-parameter checks into `PIPELINE_INITIALISATION` and simplify protein consolidation guards. Closes [#562](https://github.com/nf-core/metatdenovo/issues/562) (@tranphuongminh2346)
 - [#681](https://github.com/nf-core/metatdenovo/pull/681) - The tables of ranked HMMER hits, `summary_tables/*.hmmrank.tsv.gz`, are made with DuckDB instead of R, which needs less memory on large inputs. The columns are unchanged, but the rows are sorted by ORF and rank instead of by score, and numbers are written slightly differently, for example a score of `80.0` instead of `80`, and a name containing `#` is in quotes. With `--save_parquet`, profile names and ORF ids that look like numbers, such as `1.10`, are no longer changed to `1.1` in the Parquet version of these tables. A FASTA header that is not valid UTF-8 now stops the run, where it before gave a wrong row in the table. Closes [#537](https://github.com/nf-core/metatdenovo/issues/537) (@erikrikarddaniel)
 - [#661](https://github.com/nf-core/metatdenovo/pull/661) - With a single ORF source, featureCounts runs once per sample instead of twice, since the consolidated loci would only repeat the counts of that source. The tables have the same content, but `featurecounts/<sample>.locus_consolidate.featureCounts.tsv` and its `.summary` are no longer written in that case. Part of [#549](https://github.com/nf-core/metatdenovo/issues/549) (@erikrikarddaniel)
@@ -68,14 +69,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
-| Tool      | Previous version | New version |
-| --------- | ---------------- | ----------- |
-| bedtools  | 2.31.1           |             |
-| coreutils |                  | 9.12        |
-| gawk      | 5.3.0            | 5.4.2       |
-| grep      |                  | 3.12        |
-| gzip      | 1.11             | 1.15        |
-| sed       |                  | 4.10        |
+| Tool                            | Previous version | New version |
+| ------------------------------- | ---------------- | ----------- |
+| bedtools                        | 2.31.1           |             |
+| coreutils                       |                  | 9.12        |
+| gawk                            | 5.3.0            | 5.4.2       |
+| grep                            |                  | 3.12        |
+| gzip                            | 1.11             | 1.15        |
+| r-base (`FORMAT_EUKULELE_TAX`)  | 4.2.3            | 4.5.3       |
+| r-dplyr (`FORMAT_EUKULELE_TAX`) | 1.1.2            | 1.2.1       |
+| r-readr (`FORMAT_EUKULELE_TAX`) | 2.1.4            | 2.2.0       |
+| r-tidyr (`FORMAT_EUKULELE_TAX`) | 1.3.0            | 1.3.2       |
+| sed                             |                  | 4.10        |
 
 ### `Deprecated`
 
