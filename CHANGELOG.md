@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
-- Add module tests for `KOFAMSCAN_DOWNLOAD` and `EGGNOG_DOWNLOAD`. Closes [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
+- [#682](https://github.com/nf-core/metatdenovo/pull/682) - Add module tests for `KOFAMSCAN_DOWNLOAD` and `EGGNOG_DOWNLOAD`. Closes [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#676](https://github.com/nf-core/metatdenovo/pull/676) - Add module tests for `INTERPROSCAN_DATABASE`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#675](https://github.com/nf-core/metatdenovo/pull/675) - Add module tests for `WRITESPADESYAML`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#672](https://github.com/nf-core/metatdenovo/pull/672) - Add module tests for `SEQTK_HMMHITFAAS`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
