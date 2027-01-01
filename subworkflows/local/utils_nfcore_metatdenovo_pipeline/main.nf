@@ -210,11 +210,100 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
+// Return the trimmed list of requested ORF callers
+//
+def orfCallers() {
+    params.orf_caller ? params.orf_caller.tokenize(',').collect { caller -> caller.trim() } : []
+}
+
+//
+// Return the list of user-supplied ORF set names
+//
+def userOrfNames() {
+    ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
+        ( params.user_orfs_gff && params.user_orfs_faa ? [ params.user_orfs_name ] : [] )
+}
+
+//
+// Identity in the name keeps runs at different --cluster_min_seq_id apart. BigDecimal, not
+// Math.round, so 0.995 and 1.0 differ: 0.99 -> 99, 1.0 -> 100, 0.995 -> 99_5.
+//
+def proteinConsolidateName() {
+    def cluster_pct = new java.math.BigDecimal(params.cluster_min_seq_id.toString()).multiply(new java.math.BigDecimal("100"))
+    return "protein_consolidate_" + cluster_pct.stripTrailingZeros().toPlainString().replace('.', '_')
+}
+
+//
 // Check and validate pipeline parameters
 //
 def validateInputParameters() {
     if ( params.kofam_dir ) {
         log.warn("`--kofam_dir` is deprecated, use `--kofam_dbpath` instead. Using `--kofam_dir ${params.kofam_dir}`.")
+    }
+
+    if ( ( params.assembler && params.user_assembly ) || ( ! params.assembler && ! params.user_assembly ) ) {
+        error "Provide either `--assembler` or `--user_assembly`!"
+    }
+
+    if ( params.user_orfs_gff && ! params.user_orfs_faa ) {
+        error 'When supplying ORFs via --user_orfs_gff/--user_orfs_faa, both must be specified, --user_orfs_faa file is missing!'
+    } else if ( params.user_orfs_faa && ! params.user_orfs_gff ) {
+        error 'When supplying ORFs via --user_orfs_gff/--user_orfs_faa, both must be specified, --user_orfs_gff file is missing!'
+    }
+
+    // ORF sources are additive, not mutually exclusive
+    if ( ! params.orf_caller && ! params.user_orfs && ! ( params.user_orfs_gff && params.user_orfs_faa ) ) {
+        error "Provide `--orf_caller`, `--user_orfs`, `--user_orfs_gff`+`--user_orfs_faa`, or a combination of these!"
+    }
+
+    // User ORFs refer to contig ids of a fixed assembly, which a fresh --assembler run won't match
+    if ( params.assembler && ( params.user_orfs || ( params.user_orfs_gff && params.user_orfs_faa ) ) ) {
+        error "You can't input your own ORFs (`--user_orfs`/`--user_orfs_gff`+`--user_orfs_faa`) if you call for assembly with `--assembler`."
+    }
+
+    def orf_callers = orfCallers()
+
+    // Fail fast: metaeuk's own error on a non-mmseqs2 directory is easy to mistake for an OOM kill
+    if ( 'metaeuk' in orf_callers && params.metaeuk_db ) {
+        def metaeuk_db_path = file(params.metaeuk_db)
+        if ( metaeuk_db_path.isDirectory() && ! metaeuk_db_path.listFiles().any { f -> f.name.endsWith('.version') } ) {
+            error "--metaeuk_db points at a directory (${params.metaeuk_db}) with no '*.version' file inside -- this doesn't look like an mmseqs2-formatted MetaEuk database. See docs/usage.md for the expected layout."
+        }
+    }
+
+    // EUKulele downloads a database nobody asked for unless it has a name or finds all three files
+    if ( ! params.skip_eukulele && ! params.eukulele_db ) {
+        def missing_db_files = [ 'reference.pep.fa', 'tax-table.txt', 'prot-map.json' ].findAll { f -> ! file(params.eukulele_dbpath).resolve(f).exists() }
+        if ( missing_db_files ) {
+            error "EUKulele needs a database: choose one with `--eukulele_db`, or point `--eukulele_dbpath` to the directory of your own (${params.eukulele_dbpath} is missing ${missing_db_files.join(', ')}). Use `--skip_eukulele` to run without EUKulele."
+        }
+    }
+
+    // Read synchronously so name collisions can `error` before any task runs. User ORF names act as
+    // caller names downstream, so must not clash with callers, each other or reserved names.
+    def user_orf_names           = userOrfNames()
+    def protein_consolidate_name = proteinConsolidateName()
+
+    def reserved_caller_names = orf_callers + ['locus_consolidate', protein_consolidate_name]
+    user_orf_names.each { name ->
+        if ( name in reserved_caller_names ) {
+            error "--user_orfs/--user_orfs_name '${name}' collides with an active --orf_caller value or a name the pipeline reserves for itself. Pick a different name."
+        }
+    }
+    def duplicate_user_orf_names = user_orf_names.countBy { name -> name }.findAll { _name, count -> count > 1 }.keySet()
+    if ( duplicate_user_orf_names ) {
+        error "Duplicate user-supplied-ORFs name(s): ${duplicate_user_orf_names.join(', ')}. Every name (--user_orfs rows and --user_orfs_name) must be unique."
+    }
+    // Caller names become filename components that CUSTOM_COLLECTSTATS splits on dots
+    def dotted_user_orf_names = user_orf_names.findAll { name -> name.contains('.') }
+    if ( dotted_user_orf_names ) {
+        error "--user_orfs/--user_orfs_name name(s) ${dotted_user_orf_names.join(', ')} contain a '.', which is not allowed in a caller name. Pick a different name."
+    }
+
+    // Error, not warning: the double-counted cluster table looks ordinary. `toss` is allowed, its
+    // counts are conservative, not wrong.
+    if ( params.bbmap_ambiguous == 'all' && ! params.featurecounts_fraction && ! params.skip_protein_consolidation ) {
+        error "`--bbmap_ambiguous all` counts a multi-mapping read at full weight at every site it aligns to, which double-counts it when protein consolidation sums counts across a cluster. Add `--featurecounts_fraction` so each alignment is weighted 1/N, or `--skip_protein_consolidation` if you do not need the consolidated table."
     }
 }
 
