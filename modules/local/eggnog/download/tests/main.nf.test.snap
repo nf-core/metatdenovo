@@ -1,0 +1,46 @@
+{
+    "stub creates empty database files and emits database version - stub": {
+        "content": [
+            {
+                "eggnog.db": "",
+                "eggnog.taxa.db": "",
+                "eggnog.taxa.db.traverse.pkl": "",
+                "eggnog_proteins.dmnd": ""
+            },
+            [
+                [
+                    "EGGNOG_DOWNLOAD",
+                    "eggnog_db",
+                    "5.0.2"
+                ]
+            ]
+        ],
+        "timestamp": "2027-01-01T16:06:11.498932714",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "extracts database files and emits database version": {
+        "content": [
+            {
+                "eggnog.db": "eggnog db\n",
+                "eggnog.taxa.db": "taxa db\n",
+                "eggnog.taxa.db.traverse.pkl": "taxa pkl\n",
+                "eggnog_proteins.dmnd": "eggnog dmnd\n"
+            },
+            [
+                [
+                    "EGGNOG_DOWNLOAD",
+                    "eggnog_db",
+                    "5.0.2"
+                ]
+            ]
+        ],
+        "timestamp": "2027-01-01T16:05:58.657509883",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}
