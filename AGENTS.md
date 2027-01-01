@@ -13,7 +13,7 @@ The steps are FastQC, Trim Galore!, BBDuk (optional contaminant filter), BBNorm 
 
 `main.nf` runs `PIPELINE_INITIALISATION` (`subworkflows/local/utils_nfcore_metatdenovo_pipeline`), the `NFCORE_METATDENOVO` wrapper, `METATDENOVO` (`workflows/metatdenovo.nf`, the pipeline logic) and `PIPELINE_COMPLETION`.
 The samplesheet, the `--diamond_dbs` sheet and the `--user_orfs` sheet are parsed in `PIPELINE_INITIALISATION`.
-Parameter combinations are checked at the top of `workflows/metatdenovo.nf`, before any task runs.
+Parameter combinations are checked in `validateInputParameters()` in `PIPELINE_INITIALISATION`, before any task runs.
 
 ### ORF sources and consolidation
 
