@@ -19,14 +19,15 @@ workflow HMMCLASSIFY {
     // Grouped by caller, so each table holds only its own caller's summaries.
     HMMER_FORMATTSV (
         HMMER_HMMSEARCH.out.target_summary
-            .map { meta, summary -> [ meta.caller, meta.profile, summary ] }
-            .groupTuple()
+            .map { meta, summary -> [ meta.caller, [ meta.profile, summary ] ] }
+            // The list of profiles is part of the task hash, so its order must not depend on which search finishes first
+            .groupTuple(sort: { a, b -> a[0] <=> b[0] })
             .join(
                 ch_hmmclassify
                     .map { meta, _hmm, _seqdb -> [ meta.caller, meta ] }
                     .distinct()
             )
-            .map { _caller, profiles, summaries, callerMeta -> [ callerMeta, profiles, summaries ] },
+            .map { _caller, searches, callerMeta -> [ callerMeta, searches.collect { s -> s[0] }, searches.collect { s -> s[1] } ] },
         'tblout'
     )
 
