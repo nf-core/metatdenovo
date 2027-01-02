@@ -28,14 +28,14 @@ nextflow_workflow {
 
         when {
             def contigs = new File("$outputDir/input/contigs.fna.gz")
-            writeGzip(contigs, contigFasta)
+            writeGzip(contigs, contigFasta + contigFasta.replace('contig1', 'contig2'))
             workflow {
                 """
                 def db = params.pipelines_testdata_base_path + 'test_data/metaeuk/rpl28_reference_db.faa'
                 input[0] = channel.of([ [ id: 'test.metaeuk', caller: 'metaeuk' ], file("${contigs.absolutePath}") ])
                 input[1] = db
                 input[2] = null
-                input[3] = '10.MB'
+                input[3] = '500 B'
                 """
             }
         }
@@ -44,13 +44,17 @@ nextflow_workflow {
             def faaLines = path(workflow.out.faa[0][1]).linesGzip
             def gffLines = path(workflow.out.gff[0][1]).linesGzip
             def ranDownload = workflow.trace.tasks().any { t -> t.name.contains('METAEUK_DOWNLOAD') }
+            def metaEukTasks = workflow.trace.tasks().findAll { t -> t.name.contains('METAEUK_EASYPREDICT') }.size()
             assertAll(
                 { assert workflow.success },
                 { assert ! ranDownload },
+                { assert metaEukTasks == 2 },
                 { assert workflow.out.faa.size() == 1 },
                 { assert workflow.out.gff.size() == 1 },
                 { assert faaLines.any { l -> l.startsWith('>') } },
-                { assert gffLines.any { l -> l.contains('CDS') } },
+                { assert gffLines.any { l -> l.contains('\tCDS\t') } },
+                { assert faaLines.findAll { l -> l.startsWith('>') }.collect { l -> l.substring(1) }.sort() == gffLines.findAll { l -> l.contains('\tCDS\t') }.collect { l -> (l =~ /\tID=([^;]+)/)[0][1] }.sort() },
+                { assert gffLines.collect { l -> l.split('\t')[0] }.sort() == ['contig1', 'contig2'] },
                 { assert snapshot(faaLines, gffLines).match() }
             )
         }
