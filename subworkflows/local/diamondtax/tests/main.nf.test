@@ -116,9 +116,7 @@ nextflow_workflow {
         }
     }
 
-    test("gzipped FASTA without sequences fails before any task - stub") {
-
-        options "-stub"
+    test("gzipped FASTA without sequences fails before any task") {
 
         when {
             params {

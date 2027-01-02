@@ -21,13 +21,13 @@ workflow INTERPROSCAN_ANNOTATION {
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_interproscan_split = faa
         .map { meta, f ->
-            if ( f.size() > 0 && isEmptyFasta(f) ) {
+            if ( ! workflow.stubRun && isEmptyFasta(f) ) {
                 error "Input FASTA '${f.name}' for '${meta.id}' contains no sequences."
             }
             [ meta, f ]
         }
         .branch { _meta, f ->
-            empty: f.size() == 0
+            empty: isEmptyFasta(f)
             gz:    f.name.endsWith('.gz')
             plain: true
         }

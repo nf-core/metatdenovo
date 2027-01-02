@@ -22,13 +22,13 @@ workflow EUKULELE {
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_proteins_split = proteins
         .map { meta, faa ->
-            if ( faa.size() > 0 && isEmptyFasta(faa) ) {
+            if ( ! workflow.stubRun && isEmptyFasta(faa) ) {
                 error "Input FASTA '${faa.name}' for '${meta.id}' contains no sequences."
             }
             [ meta, faa ]
         }
         .branch { _meta, faa ->
-            empty: faa.size() == 0
+            empty: isEmptyFasta(faa)
             gz:    faa.name.endsWith('.gz')
             plain: true
         }
