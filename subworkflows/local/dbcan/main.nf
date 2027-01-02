@@ -5,6 +5,7 @@
 include { RUNDBCAN_DATABASE         } from '../../../modules/nf-core/rundbcan/database/main'
 include { RUNDBCAN_CAZYMEANNOTATION } from '../../../modules/nf-core/rundbcan/cazymeannotation/main'
 include { DBCAN_FORMAT              } from '../../../modules/local/dbcan/format/main'
+include { assertNonEmptyFasta; isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow DBCAN {
     take:
@@ -18,8 +19,9 @@ workflow DBCAN {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_dbcan_split = faa
+        .map { meta, f -> assertNonEmptyFasta(meta, f) }
         .branch { _meta, f ->
-            empty: f.size() == 0
+            empty: isEmptyFasta(f)
             gz:    f.name.endsWith('.gz')
             plain: true
         }

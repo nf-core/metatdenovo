@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
-- [#691](https://github.com/nf-core/metatdenovo/pull/691) - `--skip_orf_source_counts` counts reads only for the consolidated loci when there are several ORF sources, which saves one featureCounts run per sample and source. The counts tables and overall statistics of the individual sources are then not written. Closes [#549](https://github.com/nf-core/metatdenovo/issues/549) (@erikrikarddaniel)
+- [#692](https://github.com/nf-core/metatdenovo/pull/692) - `--skip_orf_source_counts` counts reads only for the consolidated loci when there are several ORF sources, which saves one featureCounts run per sample and source. The counts tables and overall statistics of the individual sources are then not written. Closes [#549](https://github.com/nf-core/metatdenovo/issues/549) (@erikrikarddaniel)
+- [#690](https://github.com/nf-core/metatdenovo/pull/690) - Add subworkflow tests for `FASTQC_TRIMGALORE`. (@tranphuongminh2346)
 - [#682](https://github.com/nf-core/metatdenovo/pull/682) - Add module tests for `KOFAMSCAN_DOWNLOAD` and `EGGNOG_DOWNLOAD`. Closes [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#676](https://github.com/nf-core/metatdenovo/pull/676) - Add module tests for `INTERPROSCAN_DATABASE`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#675](https://github.com/nf-core/metatdenovo/pull/675) - Add module tests for `WRITESPADESYAML`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
@@ -48,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#689](https://github.com/nf-core/metatdenovo/pull/689) - Fail with an error when a non-empty plain or gzipped FASTA contains no sequences, instead of silently dropping the caller after `splitFasta`. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#688](https://github.com/nf-core/metatdenovo/pull/688) - A `--user_orfs` sheet in TSV, JSON or YAML format, or with quoted column names, no longer stops the run at launch with an error about duplicate or missing names. Closes [#684](https://github.com/nf-core/metatdenovo/issues/684) (@erikrikarddaniel)
 - [#687](https://github.com/nf-core/metatdenovo/pull/687) - Type the remaining numeric parameters in `main.nf` so values passed on the command line are coerced from strings. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#680](https://github.com/nf-core/metatdenovo/pull/680) - The per-profile FASTA files in `hmmer/hits/` no longer include sequences that only hit another profile with a similar name, such as one starting with the name of that profile, and profiles whose names start with `profile` now get a file. Closes [#674](https://github.com/nf-core/metatdenovo/issues/674) (@erikrikarddaniel)

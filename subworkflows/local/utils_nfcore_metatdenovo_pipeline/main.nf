@@ -210,6 +210,29 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
+// Return true if a plain or gzipped FASTA has no sequence records (including zero-byte stub files).
+//
+def isEmptyFasta(f) {
+    if ( f.size() == 0 ) {
+        return true
+    }
+    def stream = f.name.endsWith('.gz') ? new java.util.zip.GZIPInputStream(f.newInputStream()) : f.newInputStream()
+    return stream.withReader('UTF-8') { reader ->
+        reader.iterator().find { line -> line.startsWith('>') } == null
+    }
+}
+
+//
+// Fail in non-stub runs when a FASTA input contains no sequences; pass through otherwise.
+//
+def assertNonEmptyFasta(meta, f) {
+    if ( ! workflow.stubRun && isEmptyFasta(f) ) {
+        error "Input FASTA '${f.name}' for '${meta.id}' contains no sequences."
+    }
+    return [ meta, f ]
+}
+
+//
 // Return the trimmed list of requested ORF callers
 //
 def orfCallers() {

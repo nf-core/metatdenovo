@@ -5,6 +5,7 @@
 include { INTERPROSCAN_DATABASE } from '../../../modules/local/interproscan/database/main'
 include { INTERPROSCAN          } from '../../../modules/nf-core/interproscan/main'
 include { INTERPROSCAN_FORMAT   } from '../../../modules/local/interproscan/format/main'
+include { assertNonEmptyFasta; isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow INTERPROSCAN_ANNOTATION {
     take:
@@ -19,8 +20,9 @@ workflow INTERPROSCAN_ANNOTATION {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_interproscan_split = faa
+        .map { meta, f -> assertNonEmptyFasta(meta, f) }
         .branch { _meta, f ->
-            empty: f.size() == 0
+            empty: isEmptyFasta(f)
             gz:    f.name.endsWith('.gz')
             plain: true
         }
