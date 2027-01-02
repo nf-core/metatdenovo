@@ -233,7 +233,7 @@ def orfCallers() {
 // Return the list of user-supplied ORF set names
 //
 def userOrfNames() {
-    ( params.user_orfs ? file(params.user_orfs).splitCsv(header: true).collect { row -> row.name } : [] ) +
+    ( params.user_orfs ? samplesheetToList(params.user_orfs, "${projectDir}/assets/schema_user_orfs.json").collect { meta, _gff, _faa -> meta.id } : [] ) +
         ( params.user_orfs_gff && params.user_orfs_faa ? [ params.user_orfs_name ] : [] )
 }
 
