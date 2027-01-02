@@ -21,6 +21,7 @@
 
 params {
     annotate_only_consolidated: Boolean
+    skip_orf_source_counts:     Boolean
     save_parquet:               Boolean?
     skip_dbcan:                 Boolean
     skip_eggnog:                Boolean

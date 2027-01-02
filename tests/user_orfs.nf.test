@@ -85,4 +85,47 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("-profile test_user_orfs --skip_orf_source_counts true") {
+
+        when {
+            params {
+                outdir                 = "$outputDir"
+                skip_orf_source_counts = true
+            }
+        }
+
+        then {
+            def samples = ['SAMPLE1_PE', 'SAMPLE2_PE', 'SAMPLE3_PE_1']
+            def published = { String dir -> new File("${params.outdir}/${dir}").list().toList().sort() }
+            assertAll(
+                { assert workflow.success },
+                // 3 samples x loci
+                { assert workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(':FEATURECOUNTS_CDS') } == 3 },
+                { assert published('featurecounts') == samples.collectMany { s -> ["${s}.locus_consolidate.featureCounts.tsv", "${s}.locus_consolidate.featureCounts.tsv.summary"] } },
+                // No counts or statistics for a single source, in either format
+                { assert published('summary_tables') == [
+                    'user_assembly.locus_consolidate.counts.parquet',
+                    'user_assembly.locus_consolidate.counts.tsv.gz',
+                    'user_assembly.protein_consolidate_99.counts.parquet',
+                    'user_assembly.protein_consolidate_99.counts.tsv.gz',
+                    'user_assembly.protein_consolidate_99.overall_stats.parquet',
+                    'user_assembly.protein_consolidate_99.overall_stats.tsv.gz',
+                ] },
+                // The consolidated tables still hold what every source called
+                { assert path("${params.outdir}/summary_tables/user_assembly.locus_consolidate.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).rows
+                    .collectMany { r -> r["callers"].split(',').toList() }.toSet() == ['prodigal', 'prodigal_single', 'subset'].toSet() },
+                // The Unassigned_* columns come from the locus featureCounts summaries
+                {
+                    def stats = path("${params.outdir}/summary_tables/user_assembly.protein_consolidate_99.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true).rows
+                    assert stats.size() == 3
+                    stats.each { r ->
+                        def summary = path("${params.outdir}/featurecounts/${r['sample']}.locus_consolidate.featureCounts.tsv.summary").readLines()
+                            .collectEntries { l -> l.split('\t').toList().with { f -> [ f[0], f[1] ] } }
+                        ['Unassigned_Ambiguity', 'Unassigned_NoFeatures', 'Unassigned_Unmapped'].each { c -> assert (r[c] as int) == (summary[c] as int) }
+                    }
+                },
+            )
+        }
+    }
 }

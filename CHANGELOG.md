@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#692](https://github.com/nf-core/metatdenovo/pull/692) - `--skip_orf_source_counts` counts reads only for the consolidated loci when there are several ORF sources, which saves one featureCounts run per sample and source. The counts tables and overall statistics of the individual sources are then not written. Closes [#549](https://github.com/nf-core/metatdenovo/issues/549) (@erikrikarddaniel)
 - [#691](https://github.com/nf-core/metatdenovo/pull/691) - Add subworkflow tests for `METAEUK`. (@tranphuongminh2346)
 - [#690](https://github.com/nf-core/metatdenovo/pull/690) - Add subworkflow tests for `FASTQC_TRIMGALORE`. (@tranphuongminh2346)
 - [#682](https://github.com/nf-core/metatdenovo/pull/682) - Add module tests for `KOFAMSCAN_DOWNLOAD` and `EGGNOG_DOWNLOAD`. Closes [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
