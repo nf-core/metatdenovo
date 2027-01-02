@@ -1,0 +1,56 @@
+{
+    "calls and reformats ORFs with a pre-built database": {
+        "content": [
+            [
+                ">NP_011412.1|contig1|+|100",
+                "MPSRFTKTRKHRGHVSAGKGRIGKHRKHPGGRGMAGGQHHHRINMDKYHPGYFGKVGMRYFHKQQAHFWKPVLNLDKLWTLIPEDKRDQYLKSASKETAPVIDTLAAGYGKILGKGRIPNVPVIVKARFVSKLAEEKIRAAGGVVELIA"
+            ],
+            [
+                "contig1\tMetaEuk\tCDS\t101\t547\t309\t+\t.\tID=NP_011412.1|contig1|+|100;Target_ID=NP_011412.1;TCS_ID=NP_011412.1|contig1|+|100_CDS_0;Parent=NP_011412.1|contig1|+|100_exon_0"
+            ]
+        ],
+        "timestamp": "2027-01-03T01:14:48.390459607",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "stub runs METAEUK_DOWNLOAD when db_path is null - stub": {
+        "content": [
+            [
+                [
+                    "test.metaeuk_format.faa.gz"
+                ]
+            ],
+            [
+                [
+                    "test.metaeuk_format.gff.gz"
+                ]
+            ]
+        ],
+        "timestamp": "2027-01-03T01:16:45.980221459",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "stub runs METAEUK with a pre-built database - stub": {
+        "content": [
+            [
+                [
+                    "test.metaeuk_format.faa.gz"
+                ]
+            ],
+            [
+                [
+                    "test.metaeuk_format.gff.gz"
+                ]
+            ]
+        ],
+        "timestamp": "2027-01-03T01:16:24.267290245",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}

@@ -1,0 +1,117 @@
+def writeGzip = { File target, String content ->
+    target.parentFile.mkdirs()
+    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withWriter('UTF-8') { w ->
+        w << content
+    }
+}
+
+def namesOf = { channelOut ->
+    channelOut.collect { _meta, files ->
+        def items = (files instanceof List) ? files : [ files ]
+        items.collect { f -> file(f).name }.sort()
+    }.sort()
+}
+
+def contigFasta = ">contig1\nACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTATGCCTTCTCGTTTTACTAAAACTCGTAAACATCGTGGTCATGTTTCTGCTGGTAAAGGTCGTATTGGTAAACATCGTAAACATCCTGGTGGTCGTGGTATGGCTGGTGGTCAACATCATCATCGTATTAATATGGATAAATATCATCCTGGTTATTTTGGTAAAGTTGGTATGCGTTATTTTCATAAACAACAAGCTCATTTTTGGAAACCTGTTCTGAATCTGGATAAACTGTGGACTCTGATTCCTGAAGATAAACGTGATCAATATCTGAAATCTGCTTCTAAAGAAACTGCTCCTGTTATTGATACTCTGGCTGCTGGTTATGGTAAAATTCTGGGTAAAGGTCGTATTCCTAATGTTCCTGTTATTGTTAAAGCTCGTTTTGTTTCTAAACTGGCTGAAGAAAAAATTCGTGCTGCTGGTGGTGTTGTTGAACTGATTGCTTAAACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\n"
+
+nextflow_workflow {
+
+    name "Test Subworkflow METAEUK"
+    script "../main.nf"
+    workflow "METAEUK"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "metaeuk"
+
+    test("calls and reformats ORFs with a pre-built database") {
+
+        when {
+            def contigs = new File("$outputDir/input/contigs.fna.gz")
+            writeGzip(contigs, contigFasta)
+            workflow {
+                """
+                def db = params.pipelines_testdata_base_path + 'test_data/metaeuk/rpl28_reference_db.faa'
+                input[0] = channel.of([ [ id: 'test.metaeuk', caller: 'metaeuk' ], file("${contigs.absolutePath}") ])
+                input[1] = db
+                input[2] = null
+                input[3] = '10.MB'
+                """
+            }
+        }
+
+        then {
+            def faaLines = path(workflow.out.faa[0][1]).linesGzip
+            def gffLines = path(workflow.out.gff[0][1]).linesGzip
+            def ranDownload = workflow.trace.tasks().any { t -> t.name.contains('METAEUK_DOWNLOAD') }
+            assertAll(
+                { assert workflow.success },
+                { assert ! ranDownload },
+                { assert workflow.out.faa.size() == 1 },
+                { assert workflow.out.gff.size() == 1 },
+                { assert faaLines.any { l -> l.startsWith('>') } },
+                { assert gffLines.any { l -> l.contains('CDS') } },
+                { assert snapshot(faaLines, gffLines).match() }
+            )
+        }
+    }
+
+    test("stub runs METAEUK with a pre-built database - stub") {
+
+        options "-stub"
+
+        when {
+            def contigs = new File("$outputDir/input/contigs.fna.gz")
+            def db = new File("$outputDir/input/ref.faa")
+            writeGzip(contigs, contigFasta)
+            db.text = ''
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 'test.metaeuk', caller: 'metaeuk' ], file("${contigs.absolutePath}") ])
+                input[1] = "${db.absolutePath}"
+                input[2] = null
+                input[3] = '10.MB'
+                """
+            }
+        }
+
+        then {
+            def ranDownload = workflow.trace.tasks().any { t -> t.name.contains('METAEUK_DOWNLOAD') }
+            assertAll(
+                { assert workflow.success },
+                { assert ! ranDownload },
+                { assert snapshot(namesOf(workflow.out.faa), namesOf(workflow.out.gff)).match() }
+            )
+        }
+    }
+
+    test("stub runs METAEUK_DOWNLOAD when db_path is null - stub") {
+
+        options "-stub"
+
+        when {
+            def contigs = new File("$outputDir/input/contigs.fna.gz")
+            writeGzip(contigs, contigFasta)
+            params {
+                metaeuk_dbpath = "$outputDir/metaeuk_db"
+            }
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 'test.metaeuk', caller: 'metaeuk' ], file("${contigs.absolutePath}") ])
+                input[1] = null
+                input[2] = 'UniRef50'
+                input[3] = '10.MB'
+                """
+            }
+        }
+
+        then {
+            def ranDownload = workflow.trace.tasks().any { t -> t.name.contains('METAEUK_DOWNLOAD') }
+            assertAll(
+                { assert workflow.success },
+                { assert ranDownload },
+                { assert snapshot(namesOf(workflow.out.faa), namesOf(workflow.out.gff)).match() }
+            )
+        }
+    }
+}
