@@ -115,4 +115,28 @@ nextflow_workflow {
             )
         }
     }
+
+    test("gzipped FASTA without sequences fails before any task") {
+
+        when {
+            params {
+                batchsize = 2000
+            }
+            workflow {
+                inputs + """
+                    def emptyGz = file("\${workDir}/empty.faa.gz")
+                    new java.util.zip.GZIPOutputStream(emptyGz.newOutputStream()).withWriter { w -> w << '' }
+                    input[0] = channel.of([ meta, emptyGz ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains('contains no sequences') } }
+            )
+        }
+    }
 }

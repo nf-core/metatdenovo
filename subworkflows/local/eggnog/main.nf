@@ -5,6 +5,7 @@
 include { EGGNOG_DOWNLOAD } from '../../../modules/local/eggnog/download/main'
 include { EGGNOGMAPPER    } from '../../../modules/nf-core/eggnogmapper/main'
 include { EGGNOG_FORMAT   } from '../../../modules/local/eggnog/format/main'
+include { assertNonEmptyFasta; isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow EGGNOG {
     take:
@@ -34,8 +35,9 @@ workflow EGGNOG {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_eggnog_split = faa
+        .map { meta, f -> assertNonEmptyFasta(meta, f) }
         .branch { _meta, f ->
-            empty: f.size() == 0
+            empty: isEmptyFasta(f)
             gz:    f.name.endsWith('.gz')
             plain: true
         }
