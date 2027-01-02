@@ -376,7 +376,7 @@ member databases (Pfam and PANTHER by default, configurable with `--interproscan
 <summary>Output files</summary>
 
 - `interproscan/`
-  - `<assembly_name>.<orfcaller_name>.<nnnnn>.{tsv,xml,gff3,json}`: raw InterProScan output in each of its supported formats, one set per batch of proteins, numbered `00001`, `00002`, ... (see `--interproscan_batchsize`).
+  - `<assembly_name>.<orfcaller_name>.<nnnnn>.tsv`: raw InterProScan TSV output, one file per batch of proteins, numbered `00001`, `00002`, ... (see `--interproscan_batchsize`).
 - `summary_tables/`
   - `<assembly_name>.<orfcaller_name>.interproscan.tsv.gz`: reformatted InterProScan output, with a header row added
 
