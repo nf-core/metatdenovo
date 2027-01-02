@@ -1,0 +1,120 @@
+{
+    "stub runs FastQC and Trim Galore - stub": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        "s1_1_trimmed.fq.gz",
+                        "s1_2_trimmed.fq.gz"
+                    ]
+                ],
+                "fastqc_html": [
+                    [
+                        "s1.html"
+                    ]
+                ],
+                "fastqc_zip": [
+                    [
+                        "s1.zip"
+                    ]
+                ],
+                "trim_html": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "trim_log": [
+                    [
+                        "s1_1.fastq.gz_trimming_report.txt",
+                        "s1_2.fastq.gz_trimming_report.txt"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2027-01-02T20:49:40.896838707",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "runs FastQC and Trim Galore on paired-end reads": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        "s1_1_val_1.fq.gz",
+                        "s1_2_val_2.fq.gz"
+                    ]
+                ],
+                "fastqc_html": [
+                    [
+                        "s1_1_fastqc.html",
+                        "s1_2_fastqc.html"
+                    ]
+                ],
+                "fastqc_zip": [
+                    [
+                        "s1_1_fastqc.zip",
+                        "s1_2_fastqc.zip"
+                    ]
+                ],
+                "trim_html": [
+                    [
+                        "s1_1_val_1_fastqc.html",
+                        "s1_2_val_2_fastqc.html"
+                    ]
+                ],
+                "trim_zip": [
+                    [
+                        "s1_1_val_1_fastqc.zip",
+                        "s1_2_val_2_fastqc.zip"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        "s1_1.fastq.gz_trimming_report.txt",
+                        "s1_2.fastq.gz_trimming_report.txt"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2027-01-02T20:48:59.763233862",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
+    "skips FastQC and Trim Galore when both flags are true": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        "s1_1.fastq.gz",
+                        "s1_2.fastq.gz"
+                    ]
+                ],
+                "fastqc_html": [
+                    
+                ],
+                "fastqc_zip": [
+                    
+                ],
+                "trim_html": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "trim_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2027-01-02T20:49:18.56318654",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    }
+}

@@ -1,0 +1,142 @@
+def writeGzip = { File target, String content ->
+    target.parentFile.mkdirs()
+    new java.util.zip.GZIPOutputStream(new FileOutputStream(target)).withWriter('UTF-8') { w ->
+        w << content
+    }
+}
+
+def seq = 'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTAC'
+def qual = 'I' * seq.size()
+def makeFastq = { String prefix ->
+    (1..4).collect { i -> "@${prefix}_${i}\n${seq}\n+\n${qual}\n" }.join('')
+}
+
+def namesOf = { channelOut ->
+    channelOut.collect { _meta, files ->
+        def items = (files instanceof List) ? files : [ files ]
+        items.collect { f -> file(f).name }.sort()
+    }.sort()
+}
+
+nextflow_workflow {
+
+    name "Test Subworkflow FASTQC_TRIMGALORE"
+    script "../main.nf"
+    workflow "FASTQC_TRIMGALORE"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "fastqc"
+    tag "trimgalore"
+
+    test("runs FastQC and Trim Galore on paired-end reads") {
+
+        when {
+            def r1 = new File("$outputDir/reads/s1_1.fastq.gz")
+            def r2 = new File("$outputDir/reads/s1_2.fastq.gz")
+            writeGzip(r1, makeFastq('s1_r1'))
+            writeGzip(r2, makeFastq('s1_r2'))
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 's1', single_end: false ], [ file("${r1.absolutePath}"), file("${r2.absolutePath}") ] ])
+                input[1] = false
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def summary = [
+                reads      : namesOf(workflow.out.reads),
+                fastqc_html: namesOf(workflow.out.fastqc_html),
+                fastqc_zip : namesOf(workflow.out.fastqc_zip),
+                trim_html  : namesOf(workflow.out.trim_html),
+                trim_zip   : namesOf(workflow.out.trim_zip),
+                trim_log   : namesOf(workflow.out.trim_log)
+            ]
+            assertAll(
+                { assert workflow.success },
+                { assert summary.reads[0].size() == 2 },
+                { assert summary.fastqc_html[0].size() == 2 },
+                { assert summary.fastqc_zip[0].size() == 2 },
+                { assert summary.trim_html[0].size() == 2 },
+                { assert summary.trim_zip[0].size() == 2 },
+                { assert summary.trim_log[0].size() == 2 },
+                { assert snapshot(summary).match() }
+            )
+        }
+    }
+
+    test("skips FastQC and Trim Galore when both flags are true") {
+
+        when {
+            def r1 = new File("$outputDir/reads/s1_1.fastq.gz")
+            def r2 = new File("$outputDir/reads/s1_2.fastq.gz")
+            writeGzip(r1, makeFastq('s1_r1'))
+            writeGzip(r2, makeFastq('s1_r2'))
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 's1', single_end: false ], [ file("${r1.absolutePath}"), file("${r2.absolutePath}") ] ])
+                input[1] = true
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            def summary = [
+                reads      : namesOf(workflow.out.reads),
+                fastqc_html: workflow.out.fastqc_html,
+                fastqc_zip : workflow.out.fastqc_zip,
+                trim_html  : workflow.out.trim_html,
+                trim_zip   : workflow.out.trim_zip,
+                trim_log   : workflow.out.trim_log
+            ]
+            assertAll(
+                { assert workflow.success },
+                { assert summary.reads == [ [ 's1_1.fastq.gz', 's1_2.fastq.gz' ] ] },
+                { assert summary.fastqc_html == [] },
+                { assert summary.fastqc_zip == [] },
+                { assert summary.trim_html == [] },
+                { assert summary.trim_zip == [] },
+                { assert summary.trim_log == [] },
+                { assert snapshot(summary).match() }
+            )
+        }
+    }
+
+    test("stub runs FastQC and Trim Galore - stub") {
+
+        options "-stub"
+
+        when {
+            def r1 = new File("$outputDir/reads/s1_1.fastq.gz")
+            def r2 = new File("$outputDir/reads/s1_2.fastq.gz")
+            r1.parentFile.mkdirs()
+            r1.text = ''
+            r2.text = ''
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 's1', single_end: false ], [ file("${r1.absolutePath}"), file("${r2.absolutePath}") ] ])
+                input[1] = false
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def summary = [
+                reads      : namesOf(workflow.out.reads),
+                fastqc_html: namesOf(workflow.out.fastqc_html),
+                fastqc_zip : namesOf(workflow.out.fastqc_zip),
+                trim_html  : namesOf(workflow.out.trim_html),
+                trim_zip   : namesOf(workflow.out.trim_zip),
+                trim_log   : namesOf(workflow.out.trim_log)
+            ]
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(summary).match() }
+            )
+        }
+    }
+}
