@@ -29,9 +29,15 @@
                     "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
                     "fa_icon": "fas fa-folder-open"
                 },
+                "skip_parquet": {
+                    "type": "boolean",
+                    "description": "Write the summary tables only as gzipped TSV, not also in Parquet format.",
+                    "fa_icon": "fas fa-table"
+                },
                 "save_parquet": {
                     "type": "boolean",
-                    "description": "Also write the summary tables in Parquet format, alongside the default gzipped TSV.",
+                    "description": "Deprecated: Parquet is written by default, use `--skip_parquet` to leave it out.",
+                    "hidden": true,
                     "fa_icon": "fas fa-table"
                 },
                 "email": {

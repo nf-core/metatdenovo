@@ -1,7 +1,7 @@
 {
     "-profile test_user_orfs": {
         "content": [
-            79,
+            88,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -43,6 +43,9 @@
                     "readr": "2.2.0",
                     "stringr": "1.6.0",
                     "tidyr": "1.3.1"
+                },
+                "DUCKDB_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "FASTQC": {
                     "fastqc": "0.13.0"
@@ -234,14 +237,23 @@
                 "samtools/user_assembly.SAMPLE2_PE.flagstat",
                 "samtools/user_assembly.SAMPLE3_PE_1.flagstat",
                 "summary_tables",
+                "summary_tables/user_assembly.locus_consolidate.counts.parquet",
                 "summary_tables/user_assembly.locus_consolidate.counts.tsv.gz",
+                "summary_tables/user_assembly.prodigal.counts.parquet",
                 "summary_tables/user_assembly.prodigal.counts.tsv.gz",
+                "summary_tables/user_assembly.prodigal.overall_stats.parquet",
                 "summary_tables/user_assembly.prodigal.overall_stats.tsv.gz",
+                "summary_tables/user_assembly.prodigal_single.counts.parquet",
                 "summary_tables/user_assembly.prodigal_single.counts.tsv.gz",
+                "summary_tables/user_assembly.prodigal_single.overall_stats.parquet",
                 "summary_tables/user_assembly.prodigal_single.overall_stats.tsv.gz",
+                "summary_tables/user_assembly.protein_consolidate_99.counts.parquet",
                 "summary_tables/user_assembly.protein_consolidate_99.counts.tsv.gz",
+                "summary_tables/user_assembly.protein_consolidate_99.overall_stats.parquet",
                 "summary_tables/user_assembly.protein_consolidate_99.overall_stats.tsv.gz",
+                "summary_tables/user_assembly.subset.counts.parquet",
                 "summary_tables/user_assembly.subset.counts.tsv.gz",
+                "summary_tables/user_assembly.subset.overall_stats.parquet",
                 "summary_tables/user_assembly.subset.overall_stats.tsv.gz",
                 "trimgalore",
                 "trimgalore/SAMPLE1_PE_1.fastq.gz_trimming_report.txt",
@@ -271,7 +283,7 @@
                 "orf\tchr\tstart\tend\tstrand\tlength\tsample\tcount\ttpm\tcallers\tn_calls"
             ]
         ],
-        "timestamp": "2026-12-29T10:03:59.863790956",
+        "timestamp": "2027-01-01T12:08:57.375409989",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

@@ -1,7 +1,7 @@
 {
     "-profile test_megahit_prokka": {
         "content": [
-            51,
+            55,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -38,6 +38,9 @@
                     "readr": "2.2.0",
                     "stringr": "1.6.0",
                     "tidyr": "1.3.1"
+                },
+                "DUCKDB_TABLE2PARQUET": {
+                    "duckdb": "1.5.5"
                 },
                 "FAA_CAT": {
                     "coreutils": 9.4,
@@ -203,9 +206,13 @@
                 "samtools/megahit.SAMPLE2_PE.flagstat",
                 "samtools/megahit.SAMPLE3_PE_1.flagstat",
                 "summary_tables",
+                "summary_tables/megahit.locus_consolidate.counts.parquet",
                 "summary_tables/megahit.locus_consolidate.counts.tsv.gz",
+                "summary_tables/megahit.prokka.counts.parquet",
                 "summary_tables/megahit.prokka.counts.tsv.gz",
+                "summary_tables/megahit.prokka.overall_stats.parquet",
                 "summary_tables/megahit.prokka.overall_stats.tsv.gz",
+                "summary_tables/megahit.prokka.prokka-annotations.parquet",
                 "summary_tables/megahit.prokka.prokka-annotations.tsv.gz",
                 "trimgalore",
                 "trimgalore/SAMPLE1_PE_1.fastq.gz_trimming_report.txt",
@@ -242,7 +249,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-29T09:53:34.301594628",
+        "timestamp": "2027-01-01T11:37:00.537791022",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

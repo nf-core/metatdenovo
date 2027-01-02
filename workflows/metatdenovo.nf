@@ -149,13 +149,13 @@ workflow METATDENOVO {
 
     // Typed in main.nf's params block, so these are already real Booleans/Integers
     def annotate_only_consolidated = params.annotate_only_consolidated
-    def save_parquet               = params.save_parquet
     def skip_dbcan                 = params.skip_dbcan
     def skip_eggnog                = params.skip_eggnog
     def skip_eukulele              = params.skip_eukulele
     def skip_fastqc                = params.skip_fastqc
     def skip_interproscan          = params.skip_interproscan
     def skip_kofamscan             = params.skip_kofamscan
+    def skip_parquet               = params.skip_parquet
     def run_protein_consolidation  = ! params.skip_protein_consolidation
     def skip_trimming              = params.skip_trimming
     def min_contig_length          = params.min_contig_length
@@ -889,14 +889,15 @@ workflow METATDENOVO {
     //
     // MODULE: Write summary_tables/ as Parquet, keyed on filename since metas collide
     //
-    if ( save_parquet ) {
+    if ( ! skip_parquet ) {
         DUCKDB_TABLE2PARQUET(
             ch_parquet_tables
                 .mix( ch_counts_per_caller.map { _meta, tsv -> tsv } )
                 .mix( COLLECT_LOCUSCONSOLIDATE.out.counts.map { _meta, tsv -> tsv } )
                 .mix( HMMCLASSIFY.out.hmmrank.map { _meta, tsv -> tsv } )
                 .mix( CUSTOM_COLLECTSTATS.out.overall_stats.map { _meta, tsv -> tsv } )
-                .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '') ], tsv ] }
+                // EUKulele's table is renamed when it is published
+                .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '').replaceAll(/\.taxonomy_classification$/, '.eukulele.taxonomy') ], tsv ] }
         )
     }
 
