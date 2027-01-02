@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#687](https://github.com/nf-core/metatdenovo/pull/687) - Type the remaining numeric parameters in `main.nf` so values passed on the command line are coerced from strings. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#680](https://github.com/nf-core/metatdenovo/pull/680) - The per-profile FASTA files in `hmmer/hits/` no longer include sequences that only hit another profile with a similar name, such as one starting with the name of that profile, and profiles whose names start with `profile` now get a file. Closes [#674](https://github.com/nf-core/metatdenovo/issues/674) (@erikrikarddaniel)
 - [#679](https://github.com/nf-core/metatdenovo/pull/679) - MultiQC no longer fails with `--orf_caller metaeuk` and a downloaded UniProt database, such as the default UniRef50: `metaeuk_db` in the software versions is now the first line of the database's version file, plus the release if the file states one on a `Release:` line. Closes [#678](https://github.com/nf-core/metatdenovo/issues/678) (@erikrikarddaniel)
 - [#677](https://github.com/nf-core/metatdenovo/pull/677) - Report `retrieved=unknown` instead of `1970-01-01` for `EUKULELE_DB` when the database directory does not exist yet. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
