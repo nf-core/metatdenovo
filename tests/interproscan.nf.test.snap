@@ -140,14 +140,8 @@
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv",
                 "featurecounts/SAMPLE3_PE_1.prodigal.featureCounts.tsv.summary",
                 "interproscan",
-                "interproscan/megahit.prodigal.00001.gff3",
-                "interproscan/megahit.prodigal.00001.json",
                 "interproscan/megahit.prodigal.00001.tsv",
-                "interproscan/megahit.prodigal.00001.xml",
-                "interproscan/megahit.prodigal.00002.gff3",
-                "interproscan/megahit.prodigal.00002.json",
                 "interproscan/megahit.prodigal.00002.tsv",
-                "interproscan/megahit.prodigal.00002.xml",
                 "megahit",
                 "megahit/megahit_assembly.contigs.fa.gz",
                 "megahit/megahit_assembly.log",
@@ -251,10 +245,10 @@
                 "multiqc_citations.txt:md5,4d9fdd2cb80640f5d1bd9d8e0ede5b66"
             ]
         ],
-        "timestamp": "2027-01-01T11:27:36.209542244",
+        "timestamp": "2027-01-03T01:34:27.414754294",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.9"
         }
     }
 }

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- `INTERPROSCAN` now runs with `--formats TSV --disable-precalc`. Only raw `.tsv` batch files are written and published to `interproscan/`, and EBI's precalculated match lookup service is no longer queried. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#685](https://github.com/nf-core/metatdenovo/pull/685) - The summary tables are also written as Parquet by default; `--skip_parquet` turns it off. In the Parquet files, names such as `1.10` are no longer changed to `1.1`: only counts, scores and the like are numbers, other columns, including `start` and `end` in the counts tables, are text, and a late unexpected value in a text column no longer fails the conversion. The EUKulele table is now named `*.eukulele.taxonomy.parquet`, like its TSV. Closes [#541](https://github.com/nf-core/metatdenovo/issues/541) (@erikrikarddaniel)
 - [#686](https://github.com/nf-core/metatdenovo/pull/686) - Move `FORMAT_EUKULELE_TAX` onto the shared pinned R 4.5.3 container, dropping the last legacy mulled R container. Closes [#543](https://github.com/nf-core/metatdenovo/issues/543) (@tranphuongminh2346)
 - [#683](https://github.com/nf-core/metatdenovo/pull/683) - Move cross-parameter checks into `PIPELINE_INITIALISATION` and simplify protein consolidation guards. Closes [#562](https://github.com/nf-core/metatdenovo/issues/562) (@tranphuongminh2346)
