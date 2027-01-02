@@ -335,6 +335,12 @@
                     "fa_icon": "fas fa-object-ungroup",
                     "description": "Only annotate the consolidated cluster representatives, not every individual ORF source as well",
                     "help_text": "Every active `--orf_caller`/`--user_orfs` source is annotated as its own caller by default -- with N sources active alongside consolidation, that repeats the same annotation search up to N+1 times for whatever fraction of the genes every source agrees on. With this on (the default), EGGNOG, KOFAMSCAN, DBCAN, EUKULELE, DIAMOND_TAXONOMY and HMMCLASSIFY only see the cluster representatives, not each individual source's full protein set. Silently has no effect (falls back to annotating every source, same as before this option existed) whenever there is nothing consolidated to restrict to: only one ORF source active, or `--skip_protein_consolidation` given."
+                },
+                "skip_orf_source_counts": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Count reads only for the consolidated loci, not for every individual ORF source as well",
+                    "help_text": "With several ORF sources, featureCounts counts reads for each source and for the consolidated loci. With this on, it counts only the loci, which saves a run per sample and source on large assemblies. The counts tables and overall statistics of the individual sources are then not written. Has no effect with only one ORF source or with `--skip_protein_consolidation`."
                 }
             },
             "fa_icon": "fas fa-object-group"

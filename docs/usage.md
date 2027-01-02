@@ -293,6 +293,11 @@ With more than one ORF source active, only the cluster representatives are annot
 Set `--annotate_only_consolidated false` to also annotate every source's own proteins.
 With a single ORF source, or with `--skip_protein_consolidation`, every source is annotated on its own.
 
+featureCounts also counts the reads of every source, which takes one run per sample and source.
+If you only need the consolidated counts tables, `--skip_orf_source_counts` leaves out the runs for the individual sources, and with them their counts tables and overall statistics.
+The two options are independent: with `--annotate_only_consolidated false` as well, each source is still annotated, but its annotations come without read counts.
+Like `--annotate_only_consolidated`, the option has no effect with a single ORF source or with `--skip_protein_consolidation`.
+
 ```bash
 nextflow run nf-core/metatdenovo -profile docker --outdir results/ --input samplesheet.csv --assembler megahit --orf_caller metaeuk,transdecoder --metaeuk_db /path/to/db --cluster_min_seq_id 0.95
 ```

@@ -52,4 +52,76 @@ nextflow_pipeline {
             )
         }
     }
+
+    // The profile has three ORF callers, protein consolidation and annotation of every source
+
+    def tasksFor = { workflow, String processName -> workflow.trace.succeeded().count { t -> t.name.replaceAll(/ \(.*\)$/, '').endsWith(":${processName}") } }
+
+    test("--skip_orf_source_counts, several sources - only the loci are counted, every source is still annotated") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir                 = "$outputDir"
+                skip_orf_source_counts = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // 3 samples x loci
+                { assert tasksFor(workflow, 'FEATURECOUNTS_CDS') == 3 },
+                { assert tasksFor(workflow, 'CUSTOM_COLLECTFEATURECOUNTS') == 0 },
+                { assert ! new File("$outputDir/summary_tables/megahit.prodigal.counts.tsv.gz").exists() },
+                { assert new File("$outputDir/summary_tables/megahit.protein_consolidate_99.counts.tsv.gz").exists() },
+                // 3 callers + the consolidated set
+                { assert tasksFor(workflow, 'KOFAMSCAN_SCAN') == 4 },
+            )
+        }
+    }
+
+    test("--skip_orf_source_counts, several sources without protein consolidation - every source is counted") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir                     = "$outputDir"
+                skip_orf_source_counts     = true
+                skip_protein_consolidation = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // 3 samples x (3 callers + loci)
+                { assert tasksFor(workflow, 'FEATURECOUNTS_CDS') == 12 },
+                { assert new File("$outputDir/summary_tables/megahit.prodigal.counts.tsv.gz").exists() },
+            )
+        }
+    }
+
+    test("--skip_orf_source_counts, one source - it is counted") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir                 = "$outputDir"
+                orf_caller             = 'prodigal'
+                skip_orf_source_counts = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert tasksFor(workflow, 'FEATURECOUNTS_CDS') == 3 },
+                { assert new File("$outputDir/summary_tables/megahit.prodigal.counts.tsv.gz").exists() },
+            )
+        }
+    }
 }

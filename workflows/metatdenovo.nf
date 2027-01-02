@@ -155,6 +155,7 @@ workflow METATDENOVO {
     def skip_fastqc                = params.skip_fastqc
     def skip_interproscan          = params.skip_interproscan
     def skip_kofamscan             = params.skip_kofamscan
+    def skip_orf_source_counts     = params.skip_orf_source_counts
     def skip_parquet               = params.skip_parquet
     def run_protein_consolidation  = ! params.skip_protein_consolidation
     def skip_trimming              = params.skip_trimming
@@ -616,10 +617,12 @@ workflow METATDENOVO {
 
     SAMTOOLS_TRIMHEADER ( ch_sorted_bam.trim.map { meta, bam, bai, _idxstats -> [ meta, bam, bai ] } )
 
-    // One source gives one locus per call, with the call's own ID, so counting the loci would repeat the source's counts
+    // One source gives one locus per call, with the call's own ID, so counting the loci would repeat the source's counts.
+    // The sources' own counts can only be left out if protein consolidation gives statistics and counts from the loci.
+    def count_loci_only = skip_orf_source_counts && run_protein_consolidation && total_orf_sources > 1
     def ch_featurecounts = SAMTOOLS_TRIMHEADER.out.bam
         .mix( ch_sorted_bam.keep.map { meta, bam, _bai, _idxstats -> [ meta, bam ] } )
-        .combine( ch_gff.filter { callerMeta, _gff -> total_orf_sources > 1 || callerMeta.caller != 'locus_consolidate' } )   // every sample x every caller
+        .combine( ch_gff.filter { callerMeta, _gff -> callerMeta.caller == 'locus_consolidate' ? total_orf_sources > 1 : ! count_loci_only } )   // every sample x every counted caller
         .map { sampleMeta, bam, callerMeta, gff ->
             // Keep sample meta: FEATURECOUNTS_CDS reads single_end from it
             [ sampleMeta + [ id: "${sampleMeta.id}.${callerMeta.caller}", caller: callerMeta.caller ], bam, gff ]

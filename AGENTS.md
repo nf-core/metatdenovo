@@ -22,7 +22,7 @@ ORF sources are additive.
 Each user ORF set then acts as one more caller, so its name must not clash with a caller name or contain a dot.
 User ORFs refer to contig ids, so they require `--user_assembly`.
 
-Every source is counted on its own.
+Every source is counted on its own, unless `--skip_orf_source_counts` leaves only the consolidated loci to count.
 `FORMAT_LOCUSCONSOLIDATE` then merges overlapping calls from different sources into loci; calls from one source never merge with each other.
 Unless `--skip_protein_consolidation` is set, `MMSEQS_FASTA_CLUSTER` clusters the locus proteins, and the counts table sums the locus counts per cluster.
 `--annotate_only_consolidated` restricts annotation to the consolidated set.
