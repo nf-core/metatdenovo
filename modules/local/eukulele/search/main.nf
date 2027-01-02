@@ -24,11 +24,18 @@ process EUKULELE_SEARCH {
     // Without --no_busco every run exits 1.
     // EUKulele's taxonomy_counts tables are not output: it shuffles the ranks, so most of them are wrong.
     // EUKulele writes its errors only to ${prefix}/log/*.err, hence the tail on failure.
+    // EUKulele does not pass --CPUs on to DIAMOND and takes every core of the host, so sitecustomize.py, which
+    // Python imports at startup, sets the core count it sees: https://github.com/AlexanderLabWHOI/EUKulele/pull/79
+    // EUKulele calls plt.show(), which on a desktop (conda) opens windows and waits, hence MPLBACKEND.
     // On import, EUKulele reads the `free` column of `free -m` and retries forever if it is missing, as in a non-English locale.
     """
     export LC_ALL=C
     mkdir contigs
     $gunzip
+    mkdir pycustom
+    echo 'import os; os.cpu_count = lambda: ${task.cpus}' > pycustom/sitecustomize.py
+    export PYTHONPATH=\$PWD/pycustom
+    export MPLBACKEND=Agg
     EUKulele \\
         $args \\
         $database \\

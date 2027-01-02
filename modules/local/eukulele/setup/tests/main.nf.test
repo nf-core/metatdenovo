@@ -53,6 +53,40 @@ nextflow_process {
         }
     }
 
+    // 2 is fewer than the cores of any machine that runs the tests
+    test("downloaded database - index is built with the CPUs of the task") {
+
+        config "./nextflow.download.config"
+
+        when {
+            process {
+                """
+                def db  = file("\${workDir}/eukdb")
+                def bin = db.resolve('fakebin')
+                bin.mkdirs()
+                // Stands in for EUKulele's own download script: arguments are name, two URLs and the directory
+                bin.resolve('download_database.sh').text = [
+                    '#!/bin/bash',
+                    'mkdir -p "\\\$4/\\\$1"',
+                    'printf ">p0/SOURCE_ID=S0\\\\nMKVLAAGIVGLCAKAYWDERT\\\\n" | gzip > "\\\$4/\\\$1/reference.pep.fa.gz"',
+                    'printf "Source_ID\\\\tDomain\\\\tSupergroup\\\\tDivision\\\\tClass\\\\tOrder\\\\tFamily\\\\tGenus\\\\tSpecies\\\\nS0\\\\tEukaryota\\\\tSAR\\\\tO\\\\tB\\\\tO0\\\\tF0\\\\tG0\\\\tG0_sp\\\\n" > "\\\$4/\\\$1/taxonomy-table.txt"'
+                ].join('\\n') + '\\n'
+                bin.resolve('download_database.sh').toFile().setExecutable(true)
+
+                input[0] = [ 'gtdb', db ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def logs = path(process.out.header[0]).parent.resolve('setup/log').toFile().listFiles()
+            def threads = logs.findAll { f -> f.isFile() }
+                .collectMany { f -> f.readLines().findAll { l -> l.startsWith('#CPU threads:') } }
+            assert threads && threads.every { l -> l == '#CPU threads: 2' }
+        }
+    }
+
     // EUKulele itself exits 0 here
     test("reference that is not FASTA - fails") {
 

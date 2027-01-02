@@ -53,6 +53,39 @@ nextflow_process {
         }
     }
 
+    // 2 is fewer than the cores of any machine that runs the tests
+    test("DIAMOND uses the CPUs of the task, not those of the host") {
+
+        config "./nextflow.cpus.config"
+
+        when {
+            process { inputs('Source_ID') }
+        }
+
+        then {
+            assert process.success
+            def logs = path(process.out.taxonomy_estimation[0][1]).parent.parent.resolve('log').toFile().listFiles()
+            def threads = logs.findAll { f -> f.isFile() }
+                .collectMany { f -> f.readLines().findAll { l -> l.startsWith('#CPU threads:') } }
+            // one line from building the database, one from the alignment
+            assert threads == ['#CPU threads: 2', '#CPU threads: 2']
+        }
+    }
+
+    // A desktop environment names a backend that opens windows, and the task would wait for them to be closed
+    test("plots are drawn without a display, whatever backend the environment names") {
+
+        config "./nextflow.backend.config"
+
+        when {
+            process { inputs('Source_ID') }
+        }
+
+        then {
+            assert process.success
+        }
+    }
+
     // EUKulele names its Diamond directory after the method
     test("custom database - mags method") {
 
