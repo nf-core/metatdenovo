@@ -204,6 +204,7 @@ The short Prodigal calls are not necessarily wrong -- small proteins are real, a
 #### Provide your own ORFs
 
 You can add one or more sets of pre-called ORFs with `--user_orfs orfs.csv`, a comma-separated file with a header row and three columns: `name`, `gff`, `faa`.
+The sheet can also be tab-separated (`.tsv`), JSON or YAML.
 Each row supplies one named set of ORFs (a gff file and its matching amino acid fasta), and is treated exactly like another `--orf_caller` value: it takes part in locus consolidation, protein consolidation and feature counting alongside any built-in callers.
 For a single set, `--user_orfs_gff` and `--user_orfs_faa` (optionally with `--user_orfs_name`) are a shorter alternative.
 

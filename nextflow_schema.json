@@ -358,8 +358,8 @@
                     "exists": true,
                     "schema": "assets/schema_user_orfs.json",
                     "pattern": "^\\S+\\.(csv|tsv|json|yaml|yml)$",
-                    "description": "Path to comma-separated file listing user-provided ORF calls to add alongside (or instead of) `--orf_caller`.",
-                    "help_text": "This has to be a comma-separated file with a header row and three mandatory columns: name, gff, faa. Each row adds one named set of ORF calls to the run, treated exactly like another `--orf_caller` value downstream. `name` cannot collide with an active `--orf_caller` value, `--user_orfs_name`, or with another row's `name`. Use this for more than one user-supplied set; for a single set, `--user_orfs_gff`/`--user_orfs_faa` below is a lighter-weight alternative -- both may be combined.",
+                    "description": "Path to a CSV, TSV, JSON or YAML file listing user-provided ORF calls to add alongside (or instead of) `--orf_caller`.",
+                    "help_text": "This is a comma-separated file with a header row and three mandatory columns: name, gff, faa; tab-separated, JSON and YAML sheets work too. Each row adds one named set of ORF calls to the run, treated exactly like another `--orf_caller` value downstream. `name` cannot collide with an active `--orf_caller` value, `--user_orfs_name`, or with another row's `name`. Use this for more than one user-supplied set; for a single set, `--user_orfs_gff`/`--user_orfs_faa` below is a lighter-weight alternative -- both may be combined.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "user_orfs_faa": {

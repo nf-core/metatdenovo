@@ -104,6 +104,30 @@ nextflow_pipeline {
         }
     }
 
+    // The dotted name shows that the names of the sheet were read: the run stops for that name only
+    test("--user_orfs as a tab-separated sheet - the names are read") {
+
+        when {
+            def d = dummyFiles("$outputDir/data")
+            new File("$d/sheet.tsv").text = "name\tgff\tfaa\nsetA\t$d/set.gff\t$d/set.faa\nset.B\t$d/set.gff\t$d/set.faa\n"
+            params {
+                outdir        = "$outputDir"
+                user_assembly = "$d/contigs.fa"
+                user_orfs     = "$d/sheet.tsv"
+                user_orfs_gff = null
+                user_orfs_faa = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("name(s) set.B contain a '.'") } }
+            )
+        }
+    }
+
     test("--user_orfs_gff without --user_orfs_faa - stops before any task") {
 
         when {
