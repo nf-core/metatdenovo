@@ -6,7 +6,7 @@ include { KOFAMSCAN_DOWNLOAD }         from '../../../modules/local/kofamscan/do
 include { KOFAMSCAN as KOFAMSCAN_SCAN } from '../../../modules/nf-core/kofamscan/main'
 include { KOFAMSCAN_FORMAT }           from '../../../modules/local/kofamscan/format/main'
 include { KOFAMSCAN_UNIQUE }           from '../../../modules/local/kofamscan/unique/main'
-include { isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
+include { assertNonEmptyFasta; isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow KOFAMSCAN {
 
@@ -23,12 +23,7 @@ workflow KOFAMSCAN {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_kofamscan_split = kofamscan
-        .map { meta, faa ->
-            if ( ! workflow.stubRun && isEmptyFasta(faa) ) {
-                error "Input FASTA '${faa.name}' for '${meta.id}' contains no sequences."
-            }
-            [ meta, faa ]
-        }
+        .map { meta, faa -> assertNonEmptyFasta(meta, faa) }
         .branch { _meta, faa ->
             empty: isEmptyFasta(faa)
             gz:    faa.name.endsWith('.gz')

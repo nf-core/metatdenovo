@@ -223,6 +223,16 @@ def isEmptyFasta(f) {
 }
 
 //
+// Fail in non-stub runs when a FASTA input contains no sequences; pass through otherwise.
+//
+def assertNonEmptyFasta(meta, f) {
+    if ( ! workflow.stubRun && isEmptyFasta(f) ) {
+        error "Input FASTA '${f.name}' for '${meta.id}' contains no sequences."
+    }
+    return [ meta, f ]
+}
+
+//
 // Return the trimmed list of requested ORF callers
 //
 def orfCallers() {
