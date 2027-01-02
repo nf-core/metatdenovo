@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#691](https://github.com/nf-core/metatdenovo/pull/691) - Add subworkflow tests for `METAEUK`. (@tranphuongminh2346)
 - [#690](https://github.com/nf-core/metatdenovo/pull/690) - Add subworkflow tests for `FASTQC_TRIMGALORE`. (@tranphuongminh2346)
 - [#682](https://github.com/nf-core/metatdenovo/pull/682) - Add module tests for `KOFAMSCAN_DOWNLOAD` and `EGGNOG_DOWNLOAD`. Closes [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
 - [#676](https://github.com/nf-core/metatdenovo/pull/676) - Add module tests for `INTERPROSCAN_DATABASE`. Part of [#552](https://github.com/nf-core/metatdenovo/issues/552) (@tranphuongminh2346)
