@@ -7,6 +7,7 @@ include { TAXONKIT_LINEAGE                           } from '../../../modules/nf
 include { PIGZ_COMPRESS as PIGZ_DIAMOND_LINEAGE      } from '../../../modules/nf-core/pigz/compress/main'
 include { FORMAT_DIAMOND_TAX_RANKLIST                } from '../../../modules/local/format/diamond/tax/ranklist/main'
 include { FORMAT_DIAMOND_TAX_TAXDUMP                 } from '../../../modules/local/format/diamond/tax/taxdump/main'
+include { isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow DIAMONDTAX {
 
@@ -20,6 +21,12 @@ workflow DIAMONDTAX {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     def ch_proteins_split = proteins
+        .map { meta, faa ->
+            if ( faa.size() > 0 && isEmptyFasta(faa) ) {
+                error "Input FASTA '${faa.name}' for '${meta.id}' contains no sequences."
+            }
+            [ meta, faa ]
+        }
         .branch { _meta, faa ->
             empty: faa.size() == 0
             gz:    faa.name.endsWith('.gz')

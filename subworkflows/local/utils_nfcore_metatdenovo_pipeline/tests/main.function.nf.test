@@ -105,4 +105,114 @@ nextflow_function {
             )
         }
     }
+
+    test("isEmptyFasta - zero-byte file returns true") {
+
+        function "isEmptyFasta"
+
+        when {
+            function {
+                """
+                def faa = file('empty.faa')
+                faa.text = ''
+                input[0] = faa
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == true }
+            )
+        }
+    }
+
+    test("isEmptyFasta - gzipped empty file returns true") {
+
+        function "isEmptyFasta"
+
+        when {
+            function {
+                """
+                def faa = file('empty.faa.gz')
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter { w -> w << '' }
+                input[0] = faa
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == true }
+            )
+        }
+    }
+
+    test("isEmptyFasta - plain file with only whitespace returns true") {
+
+        function "isEmptyFasta"
+
+        when {
+            function {
+                """
+                def faa = file('whitespace.faa')
+                faa.text = '  \\n\\t\\n'
+                input[0] = faa
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == true }
+            )
+        }
+    }
+
+    test("isEmptyFasta - gzipped FASTA with a sequence returns false") {
+
+        function "isEmptyFasta"
+
+        when {
+            function {
+                """
+                def faa = file('seq.faa.gz')
+                new java.util.zip.GZIPOutputStream(faa.newOutputStream()).withWriter { w -> w << '>orf1\\nACDE\\n' }
+                input[0] = faa
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == false }
+            )
+        }
+    }
+
+    test("isEmptyFasta - plain FASTA with a sequence returns false") {
+
+        function "isEmptyFasta"
+
+        when {
+            function {
+                """
+                def faa = file('seq.faa')
+                faa.text = '>orf1\\nACDE\\n'
+                input[0] = faa
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == false }
+            )
+        }
+    }
 }

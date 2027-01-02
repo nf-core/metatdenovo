@@ -5,6 +5,7 @@
 include { EUKULELE_SETUP                       } from '../../../modules/local/eukulele/setup'
 include { EUKULELE_SEARCH                      } from '../../../modules/local/eukulele/search'
 include { FORMAT_EUKULELE_TAX                  } from '../../../modules/local/eukulele/format_tax'
+include { isEmptyFasta } from '../utils_nfcore_metatdenovo_pipeline'
 
 workflow EUKULELE {
 
@@ -20,6 +21,12 @@ workflow EUKULELE {
     // splitFasta cannot read a zero-byte gzip, which stub runs produce.
     // Once a splitFasta has read a gzip file it reads every later file as gzip, so plain files get their own.
     ch_proteins_split = proteins
+        .map { meta, faa ->
+            if ( faa.size() > 0 && isEmptyFasta(faa) ) {
+                error "Input FASTA '${faa.name}' for '${meta.id}' contains no sequences."
+            }
+            [ meta, faa ]
+        }
         .branch { _meta, faa ->
             empty: faa.size() == 0
             gz:    faa.name.endsWith('.gz')
