@@ -324,7 +324,6 @@ If the directory is in cloud storage, e.g. `s3://`, make sure that it contains a
 EUKulele runs on batches of proteins, by default 500 million amino acids each (`--eukulele_batchsize`), so a large protein set runs as parallel tasks and an interrupted run only repeats the unfinished batches.
 In our tests, 500 million amino acids took about 2 hours with 12 CPUs and the GTDB database, well within the default 16 hour time limit for `EUKULELE_SEARCH`.
 The time depends on your hardware and grows with the batch size, so raise the time limit too if you raise the batch size.
-EUKulele starts one thread per core of the machine, regardless of how many CPUs the task has, so batches that run side by side on one machine compete for the cores.
 The batch size has practically no effect on the taxonomy.
 
 > Please, check the [EUKulele documentation](https://eukulele.readthedocs.io/en/latest/#) for more information about the databases.

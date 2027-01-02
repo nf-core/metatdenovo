@@ -21,11 +21,16 @@ process EUKULELE_SETUP {
     def database = dbname ? "--database ${dbname}" : ''
 
     // EUKulele downloads and indexes inside ${eukdb}, and only what is missing. It exits 0 when the indexing fails, hence the ls.
+    // After a download, EUKulele builds the index with every core of the host whatever --CPUs says, so sitecustomize.py,
+    // which Python imports at startup, sets the core count it sees.
     // On import, EUKulele reads the `free` column of `free -m` and retries forever if it is missing, as in a non-English locale.
     """
     export LC_ALL=C
     mkdir contigs
     printf '>none\\nM\\n' > contigs/none.faa
+    mkdir pycustom
+    echo 'import os; os.cpu_count = lambda: ${task.cpus}' > pycustom/sitecustomize.py
+    export PYTHONPATH=\$PWD/pycustom
     EUKulele \\
         setup \\
         -m mets \\

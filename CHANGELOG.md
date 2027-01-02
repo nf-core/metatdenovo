@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#694](https://github.com/nf-core/metatdenovo/pull/694) - EUKulele uses only the CPUs of its task, instead of every core of the machine, and no longer waits for plot windows to be closed when run with conda on a desktop. Closes [#595](https://github.com/nf-core/metatdenovo/issues/595) (@erikrikarddaniel)
 - [#689](https://github.com/nf-core/metatdenovo/pull/689) - Fail with an error when a non-empty plain or gzipped FASTA contains no sequences, instead of silently dropping the caller after `splitFasta`. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
 - [#688](https://github.com/nf-core/metatdenovo/pull/688) - A `--user_orfs` sheet in TSV, JSON or YAML format, or with quoted column names, no longer stops the run at launch with an error about duplicate or missing names. Closes [#684](https://github.com/nf-core/metatdenovo/issues/684) (@erikrikarddaniel)
 - [#687](https://github.com/nf-core/metatdenovo/pull/687) - Type the remaining numeric parameters in `main.nf` so values passed on the command line are coerced from strings. Part of [#636](https://github.com/nf-core/metatdenovo/issues/636) (@tranphuongminh2346)
