@@ -105,6 +105,31 @@ nextflow_workflow {
         }
     }
 
+    test("skips FastQC only - Trim Galore still runs") {
+
+        when {
+            def r1 = new File("$outputDir/reads/s1_1.fastq.gz")
+            def r2 = new File("$outputDir/reads/s1_2.fastq.gz")
+            writeGzip(r1, makeFastq('s1_r1'))
+            writeGzip(r2, makeFastq('s1_r2'))
+            workflow {
+                """
+                input[0] = channel.of([ [ id: 's1', single_end: false ], [ file("${r1.absolutePath}"), file("${r2.absolutePath}") ] ])
+                input[1] = true
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fastqc_html == [] },
+                { assert namesOf(workflow.out.reads) == [ [ 's1_1_val_1.fq.gz', 's1_2_val_2.fq.gz' ] ] }
+            )
+        }
+    }
+
     test("stub runs FastQC and Trim Galore - stub") {
 
         options "-stub"
